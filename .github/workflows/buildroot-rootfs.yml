@@ -1,0 +1,63 @@
+name: Build NEXUS OS root filesystem
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "external/**"
+      - "scripts/build-rootfs.sh"
+      - ".github/workflows/buildroot-rootfs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  rootfs:
+    name: AArch64 rootfs (not bootable image)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout NEXUS OS
+        uses: actions/checkout@v4
+
+      - name: Install Buildroot host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential cpio file flex g++ gcc git \
+            libncurses-dev libssl-dev make patch perl python3 rsync unzip wget xz-utils
+
+      - name: Fetch pinned Buildroot
+        run: |
+          git clone --depth 1 --branch 2026.11 \
+            https://gitlab.com/buildroot.org/buildroot.git buildroot
+
+      - name: Configure NEXUS
+        run: |
+          make -C buildroot O="$GITHUB_WORKSPACE/out" \
+            BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
+            BR2_DL_DIR="$GITHUB_WORKSPACE/dl" \
+            nexus_rg40xx_h_defconfig
+
+      - name: Build root filesystem
+        run: |
+          make -C buildroot O="$GITHUB_WORKSPACE/out" \
+            BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
+            BR2_DL_DIR="$GITHUB_WORKSPACE/dl" -j2
+
+      - name: Verify rootfs outputs
+        run: |
+          test -s out/images/rootfs.tar
+          test -s out/images/rootfs.ext4
+          sha256sum out/images/rootfs.tar out/images/rootfs.ext4 | tee out/images/SHA256SUMS
+
+      - name: Upload rootfs-only artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-os-rootfs-only-not-bootable
+          path: |
+            out/images/rootfs.tar
+            out/images/rootfs.ext4
+            out/images/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
