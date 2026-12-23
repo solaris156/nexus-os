@@ -12,7 +12,7 @@ sudo apt-get update
 echo "Installing NEXUS OS build dependencies..."
 sudo apt-get install -y --no-install-recommends \
   bc bison build-essential ca-certificates cpio file flex g++ gcc git \
-  lib ncurses-dev libssl-dev make patch perl python3 python3-pip \
+  libncurses-dev libssl-dev make patch perl python3 python3-pip \
   rsync unzip wget xz-utils
 
 mkdir -p "$HOME/nexus-work"/{src,dl,output,backup}
