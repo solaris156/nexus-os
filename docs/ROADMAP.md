@@ -3,14 +3,16 @@
 ## Phase 0 — Repository and build foundation
 - [x] Create initial repository structure.
 - [x] Add Buildroot external tree and base utilities.
-- [x] Pin Buildroot 2026.11.
+- [x] Pin Buildroot 2026.11 and Bootlin AArch64 toolchain.
 - [x] Add mainline Linux 7.3.5 config and pinned H700 patch series.
 - [x] Add RG40XX H standard and v2-panel DTBs.
 - [x] Add U-Boot/TF-A with LPDDR3 and LPDDR4 variants.
 - [x] Add experimental SD image layout and persistent userdata partition.
 - [x] Add Panfrost/Mesa and SDL2 KMSDRM stack.
 - [x] Add RTL8821CS firmware, Wi-Fi and Bluetooth userland.
+- [x] Add ALSA tools and initial Wi-Fi management scripts.
 - [x] Add first SDL2 launcher prototype.
+- [x] Add RetroArch KMS/DRM + OpenGL ES package.
 - [ ] Obtain successful end-to-end CI build and fix package/build issues.
 
 ## Phase 1 — Hardware audit
@@ -30,7 +32,7 @@
 - [ ] Record boot logs and fix device-specific issues.
 
 ## Phase 3 — Gaming experience
-- [ ] Package RetroArch and selected libretro cores.
+- [ ] Package libretro cores for supported systems.
 - [ ] Add emulator launch configuration and BIOS checks.
 - [ ] Improve launcher navigation, themes, metadata and favorites.
 - [ ] Add PortMaster after dependency and ABI audit.
