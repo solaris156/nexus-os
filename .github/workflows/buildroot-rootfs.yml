@@ -1,4 +1,4 @@
-name: Build NEXUS OS kernel and root filesystem
+name: Build NEXUS OS experimental SD images
 
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   rootfs:
-    name: AArch64 kernel + rootfs (not bootable image)
+    name: AArch64 kernel + rootfs + H700 bootloader candidates
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -49,8 +49,15 @@ jobs:
             BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
             BR2_DL_DIR="$GITHUB_WORKSPACE/dl" -j2
 
-      - name: Verify kernel and rootfs outputs
+      - name: Assemble LPDDR3 and LPDDR4 SD image candidates
         run: |
+          bash scripts/make-sd-images.sh "$GITHUB_WORKSPACE/out"
+
+      - name: Verify kernel, bootloader and SD image outputs
+        run: |
+          test -s out/images/nexus-os-rg40xx-h-lpddr3.img
+          test -s out/images/nexus-os-rg40xx-h-lpddr4.img
+          test -s out/images/NEXUS-SD-IMAGES-SHA256SUMS
           test -s out/images/Image
           test -s out/images/rootfs.tar
           test -s out/images/rootfs.ext4
@@ -62,11 +69,14 @@ jobs:
           test -s out/images/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo
           sha256sum out/images/Image out/images/*.dtb out/images/*/u-boot-sunxi-with-spl.bin out/images/boot.scr out/images/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo out/images/rootfs.tar out/images/rootfs.ext4 | tee out/images/SHA256SUMS
 
-      - name: Upload kernel and rootfs artifacts (not bootable)
+      - name: Upload experimental SD image candidates
         uses: actions/upload-artifact@v4
         with:
-          name: nexus-os-kernel-rootfs-not-bootable
+          name: nexus-os-experimental-sd-images-not-hardware-validated
           path: |
+            out/images/nexus-os-rg40xx-h-lpddr3.img
+            out/images/nexus-os-rg40xx-h-lpddr4.img
+            out/images/NEXUS-SD-IMAGES-SHA256SUMS
             out/images/Image
             out/images/*.dtb
             out/images/*/u-boot-sunxi-with-spl.bin
