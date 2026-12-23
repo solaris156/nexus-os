@@ -30,9 +30,10 @@ for dram in lpddr4 lpddr3; do
   input="$work/input"
   output="$work/output"
   tmp="$work/tmp"
+  rootpath="$work/root"
   cfg="$work/genimage.cfg"
   rm -rf "$work"
-  mkdir -p "$input" "$output" "$tmp"
+  mkdir -p "$input" "$output" "$tmp" "$rootpath"
 
   cp "$BINARIES_DIR/Image" "$input/Image"
   cp "$BINARIES_DIR/boot.scr" "$input/boot.scr"
@@ -69,7 +70,7 @@ EOF
 
   "$GENIMAGE" \
     --config "$cfg" \
-    --rootpath "$OUT_DIR/target" \
+    --rootpath "$rootpath" \
     --inputpath "$input" \
     --outputpath "$output" \
     --tmppath "$tmp"
