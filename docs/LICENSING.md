@@ -14,7 +14,7 @@ Before redistributing an image:
 - Review emulator core licenses individually. Cores with non-commercial or
   otherwise restrictive licenses are excluded from the default build.
 
-The initial included cores are Gambatte and FCEUmm, both GPL-2.0. RetroArch is
+The initial included cores are Gambatte and FCEUmm, both GPL-2.0+. RetroArch is
 GPL-3.0+. The H700 device-tree and kernel patch provenance is documented in
 DEVICE_TREE_PROVENANCE.md and KERNEL_PATCHES.md.
 
