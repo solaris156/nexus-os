@@ -1,0 +1,4 @@
+menu "NEXUS OS packages"
+# Custom package menus will be added after the hardware and userspace
+# architecture has been audited.
+endmenu
