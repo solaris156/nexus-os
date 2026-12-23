@@ -1,0 +1,34 @@
+#!/bin/sh
+#
+# Mount persistent user data from the third SD-card partition.
+#
+
+case "$1" in
+  start)
+    mkdir -p /userdata
+    n=0
+    while [ ! -b /dev/mmcblk0p3 ] && [ "$n" -lt 10 ]; do
+      sleep 1
+      n=$((n + 1))
+    done
+    if [ -b /dev/mmcblk0p3 ]; then
+      if ! grep -q ' /userdata ' /proc/mounts; then
+        mount -t ext4 -o noatime /dev/mmcblk0p3 /userdata || echo "NEXUS: could not mount userdata partition"
+      fi
+    else
+      echo "NEXUS: userdata partition /dev/mmcblk0p3 not found; using root filesystem"
+    fi
+    mkdir -p /userdata/roms /userdata/bios /userdata/saves /userdata/states /userdata/system
+    chmod 0755 /userdata /userdata/roms /userdata/bios /userdata/saves /userdata/states /userdata/system
+    ;;
+  stop)
+    if grep -q ' /userdata ' /proc/mounts; then
+      umount /userdata || true
+    fi
+    ;;
+  *)
+    echo "Usage: $0 {start|stop}"
+    exit 1
+    ;;
+esac
+exit 0
