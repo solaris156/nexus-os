@@ -25,15 +25,22 @@ not a stack to mix with mainline components.
 ## Current NEXUS implementation
 - Buildroot baseline: 2026.11.
 - Linux kernel baseline: 7.3.5.
+- Kernel config and H700 patch series pinned to Batocera commit
+  9d095092efac5fcda7478e77b3becdba81a01006.
 - Architecture: AArch64 Cortex-A53.
 - GPU kernel driver: Panfrost.
 - Device trees: RG40XX H standard panel and v2-panel variant.
+- H700 patches include the MIPI panel driver, Rocknix joypad, PWM/backlight,
+  H616/H700 clock/thermal/PM fixes, battery/charger updates and media support.
+- Wi-Fi: RTL8821CS using rtw88_8821cs kernel support and matching firmware.
+- Bluetooth: RTL8821CS HCI UART and matching Realtek firmware.
 - U-Boot: mainline v2026.04 integration package.
 - TF-A: lts-v2.14.3.
 - H700 suspend stub: pinned source commit in the U-Boot package.
 - Root filesystem: ext4 label NEXUSROOT.
 - Boot partition: FAT32 label NEXUSBOOT.
 - Raw SPL placement: 8 KiB offset, following the H700 image layout reference.
+- Kernel root argument: /dev/mmcblk0p2 (SD root partition).
 
 ## Critical bootloader detail: DRAM
 The H700 U-Boot package builds separate LPDDR3 and LPDDR4 SPL/U-Boot
@@ -52,7 +59,7 @@ panel is set in nexus-boot.conf.
 The CI build and image assembly must pass before any candidate is downloaded.
 Even after CI passes, the images remain experimental until tested on the
 physical RG40XX H. The repository does not yet claim working suspend/resume,
-audio, Wi-Fi, Bluetooth, battery telemetry or emulator performance.
+audio, battery telemetry or emulator performance.
 
 ## Upstream references
 - ROCKNIX RG40XX H: https://rocknix.org/devices/anbernic/rg40xx-h/
