@@ -1,4 +1,4 @@
-name: Build NEXUS OS root filesystem
+name: Build NEXUS OS kernel and root filesystem
 
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   rootfs:
-    name: AArch64 rootfs (not bootable image)
+    name: AArch64 kernel + rootfs (not bootable image)
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -45,17 +45,22 @@ jobs:
             BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
             BR2_DL_DIR="$GITHUB_WORKSPACE/dl" -j2
 
-      - name: Verify rootfs outputs
+      - name: Verify kernel and rootfs outputs
         run: |
+          test -s out/images/Image
           test -s out/images/rootfs.tar
           test -s out/images/rootfs.ext4
-          sha256sum out/images/rootfs.tar out/images/rootfs.ext4 | tee out/images/SHA256SUMS
+          test -s out/images/sun50i-h700-anbernic-rg40xx-h.dtb
+          test -s out/images/sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb
+          sha256sum out/images/Image out/images/*.dtb out/images/rootfs.tar out/images/rootfs.ext4 | tee out/images/SHA256SUMS
 
-      - name: Upload rootfs-only artifacts
+      - name: Upload kernel and rootfs artifacts (not bootable)
         uses: actions/upload-artifact@v4
         with:
-          name: nexus-os-rootfs-only-not-bootable
+          name: nexus-os-kernel-rootfs-not-bootable
           path: |
+            out/images/Image
+            out/images/*.dtb
             out/images/rootfs.tar
             out/images/rootfs.ext4
             out/images/SHA256SUMS
