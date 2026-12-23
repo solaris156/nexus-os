@@ -38,6 +38,6 @@ NEXUS_LIBRETRO_MGBA_CONF_OPTS = \
 	-DUSE_EPOXY=OFF \
 	-DUSE_ZLIB=ON \
 	-DUSE_PNG=ON \
-	-DLIBRETRO_LIBDIR=/usr/lib/libretro
+	-DLIBRETRO_LIBDIR=lib/libretro
 
 $(eval $(cmake-package))
