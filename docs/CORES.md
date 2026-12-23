@@ -4,8 +4,8 @@ NEXUS currently builds these cores:
 
 | System | Core | Installed library | License |
 |---|---|---|---|
-| Game Boy / Game Boy Color | Gambatte | gambatte_libretro.so | GPL-2.0 |
-| Nintendo Entertainment System | FCEUmm | fceumm_libretro.so | GPL-2.0 |
+| Game Boy / Game Boy Color | Gambatte | gambatte_libretro.so | GPL-2.0+ |
+| Nintendo Entertainment System | FCEUmm | fceumm_libretro.so | GPL-2.0+ |
 
 The source repositories are pinned to immutable commits in their package
 makefiles:
