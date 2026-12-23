@@ -23,10 +23,12 @@ Keyboard controls are available for early development.
 
 ## Systems currently enabled
 - Game Boy / Game Boy Color: Gambatte.
+- Game Boy Advance: mGBA.
 - Nintendo Entertainment System: FCEUmm.
 
 ## ROM directories
 - /userdata/roms/gb
+- /userdata/roms/gba
 - /userdata/roms/nes
 
 Optional Game Boy BIOS files belong in /userdata/bios. The launcher package
