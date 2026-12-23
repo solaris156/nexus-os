@@ -21,15 +21,14 @@ The first NEXUS launcher is a native SDL2/KMS application intended for the
 Controller mappings still require validation on the physical handheld.
 Keyboard controls are available for early development.
 
+## Systems currently enabled
+- Game Boy / Game Boy Color: Gambatte.
+- Nintendo Entertainment System: FCEUmm.
+
 ## ROM directories
 - /userdata/roms/gb
-- /userdata/roms/gba
 - /userdata/roms/nes
-- /userdata/roms/snes
-- /userdata/roms/megadrive
-- /userdata/roms/psx
 
-The launcher package contains the system list and UI, but libretro core
-packages and BIOS files are not included yet. A system can show its ROMs
-before its emulator core is available; launch then displays a missing-core
-message rather than pretending the game can run.
+Optional Game Boy BIOS files belong in /userdata/bios. The launcher package
+contains the system list and UI, while the selected libretro core is launched
+by RetroArch. NEXUS does not ship ROMs, BIOS files or copyrighted game content.
