@@ -1,0 +1,335 @@
+#include <SDL.h>
+#include <SDL_ttf.h>
+
+#include <algorithm>
+#include <cctype>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <string>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <vector>
+
+namespace fs = std::filesystem;
+
+struct SystemEntry {
+    std::string id;
+    std::string name;
+    std::string core;
+    std::vector<std::string> extensions;
+    std::vector<fs::path> roms;
+};
+
+static const SDL_Color C_BG{13, 18, 27, 255};
+static const SDL_Color C_PANEL{23, 31, 44, 255};
+static const SDL_Color C_CARD{31, 42, 58, 255};
+static const SDL_Color C_SELECTED{28, 105, 111, 255};
+static const SDL_Color C_ACCENT{64, 218, 194, 255};
+static const SDL_Color C_TEXT{239, 244, 249, 255};
+static const SDL_Color C_MUTED{151, 166, 184, 255};
+static const SDL_Color C_WARN{255, 190, 90, 255};
+
+static std::string trim(const std::string &s) {
+    const auto first = s.find_first_not_of(" \t\r\n");
+    if (first == std::string::npos) return {};
+    const auto last = s.find_last_not_of(" \t\r\n");
+    return s.substr(first, last - first + 1);
+}
+
+static std::vector<std::string> split(const std::string &s, char delim) {
+    std::vector<std::string> out;
+    std::string part;
+    for (char ch : s) {
+        if (ch == delim) {
+            out.push_back(trim(part));
+            part.clear();
+        } else {
+            part += ch;
+        }
+    }
+    out.push_back(trim(part));
+    return out;
+}
+
+static std::string lower(std::string s) {
+    std::transform(s.begin(), s.end(), s.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return s;
+}
+
+static std::vector<SystemEntry> loadSystems() {
+    std::vector<SystemEntry> systems;
+    std::ifstream in("/etc/nexus/systems.conf");
+    std::string line;
+    while (std::getline(in, line)) {
+        line = trim(line);
+        if (line.empty() || line[0] == '#') continue;
+        auto fields = split(line, '|');
+        if (fields.size() != 4) continue;
+        SystemEntry item;
+        item.id = fields[0];
+        item.name = fields[1];
+        item.core = fields[2];
+        item.extensions = split(fields[3], ',');
+        systems.push_back(std::move(item));
+    }
+    return systems;
+}
+
+static void scanRoms(SystemEntry &system) {
+    system.roms.clear();
+    const fs::path dir = fs::path("/userdata/roms") / system.id;
+    std::error_code ec;
+    fs::create_directories(dir, ec);
+    if (!fs::exists(dir, ec)) return;
+    for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
+        if (!it->is_regular_file(ec)) continue;
+        const std::string ext = lower(it->path().extension().string());
+        if (std::find(system.extensions.begin(), system.extensions.end(), ext) != system.extensions.end())
+            system.roms.push_back(it->path());
+    }
+    std::sort(system.roms.begin(), system.roms.end());
+}
+
+static TTF_Font *openFont(int size) {
+    const char *paths[] = {
+        "/usr/share/fonts/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/dejavu/DejaVuSansCondensed.ttf"
+    };
+    for (const char *path : paths) {
+        if (fs::exists(path)) {
+            if (TTF_Font *font = TTF_OpenFont(path, size)) return font;
+        }
+    }
+    return nullptr;
+}
+
+static void text(SDL_Renderer *renderer, TTF_Font *font, const std::string &value,
+                 int x, int y, SDL_Color color) {
+    if (!font || value.empty()) return;
+    SDL_Surface *surface = TTF_RenderUTF8_Blended(font, value.c_str(), color);
+    if (!surface) return;
+    SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, surface);
+    if (texture) {
+        SDL_Rect dst{x, y, surface->w, surface->h};
+        SDL_RenderCopy(renderer, texture, nullptr, &dst);
+        SDL_DestroyTexture(texture);
+    }
+    SDL_FreeSurface(surface);
+}
+
+static void rect(SDL_Renderer *renderer, int x, int y, int w, int h, SDL_Color color) {
+    SDL_Rect r{x, y, w, h};
+    SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
+    SDL_RenderFillRect(renderer, &r);
+}
+
+static void launchGame(const SystemEntry &system, const fs::path &rom, std::string &message) {
+    if (!fs::exists("/usr/bin/retroarch")) {
+        message = "RetroArch nie jest jeszcze zainstalowany.";
+        return;
+    }
+    if (!fs::exists(system.core)) {
+        message = "Brak rdzenia emulatora: " + system.core;
+        return;
+    }
+    pid_t pid = fork();
+    if (pid == 0) {
+        execl("/usr/bin/retroarch", "retroarch", "-L", system.core.c_str(),
+              rom.c_str(), static_cast<char *>(nullptr));
+        _exit(127);
+    }
+    if (pid < 0) {
+        message = "Nie można uruchomić emulatora.";
+        return;
+    }
+    int status = 0;
+    waitpid(pid, &status, 0);
+    message = "Powrót do NEXUS OS.";
+}
+
+int main() {
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) {
+        std::cerr << "SDL_Init: " << SDL_GetError() << std::endl;
+        return 1;
+    }
+    if (TTF_Init() != 0) {
+        std::cerr << "TTF_Init: " << TTF_GetError() << std::endl;
+        SDL_Quit();
+        return 1;
+    }
+
+    SDL_SetHint(SDL_HINT_RENDER_DRIVER, "opengles2");
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
+    SDL_Window *window = SDL_CreateWindow("NEXUS OS", SDL_WINDOWPOS_UNDEFINED,
+        SDL_WINDOWPOS_UNDEFINED, 640, 480, SDL_WINDOW_FULLSCREEN);
+    if (!window) {
+        std::cerr << "SDL_CreateWindow: " << SDL_GetError() << std::endl;
+        TTF_Quit();
+        SDL_Quit();
+        return 1;
+    }
+    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1,
+        SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    if (!renderer) renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
+    if (!renderer) {
+        std::cerr << "SDL_CreateRenderer: " << SDL_GetError() << std::endl;
+        SDL_DestroyWindow(window);
+        TTF_Quit();
+        SDL_Quit();
+        return 1;
+    }
+
+    TTF_Font *font = openFont(16);
+    TTF_Font *small = openFont(12);
+    TTF_Font *large = openFont(25);
+    std::vector<SystemEntry> systems = loadSystems();
+    for (auto &system : systems) scanRoms(system);
+
+    SDL_GameController *controller = nullptr;
+    for (int i = 0; i < SDL_NumJoysticks(); ++i) {
+        if (SDL_IsGameController(i)) {
+            controller = SDL_GameControllerOpen(i);
+            if (controller) break;
+        }
+    }
+
+    bool running = true;
+    bool inGames = false;
+    bool powerConfirm = false;
+    int selectedSystem = 0;
+    int selectedGame = 0;
+    std::string message = "Witaj w NEXUS OS. Wybierz system.";
+    const int columns = 3;
+
+    while (running) {
+        SDL_Event event;
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_QUIT) running = false;
+            if (event.type == SDL_KEYDOWN) {
+                const SDL_Keycode key = event.key.keysym.sym;
+                if (powerConfirm) {
+                    if (key == SDLK_y || key == SDLK_RETURN) std::system("poweroff");
+                    if (key == SDLK_n || key == SDLK_ESCAPE) powerConfirm = false;
+                } else if (key == SDLK_p) {
+                    powerConfirm = true;
+                } else if (inGames) {
+                    if (key == SDLK_ESCAPE || key == SDLK_BACKSPACE) inGames = false;
+                    else if (key == SDLK_UP && selectedGame > 0) --selectedGame;
+                    else if (key == SDLK_DOWN && selectedSystem >= 0 &&
+                             selectedGame + 1 < static_cast<int>(systems[selectedSystem].roms.size())) ++selectedGame;
+                    else if (key == SDLK_RETURN && selectedSystem >= 0 &&
+                             selectedGame < static_cast<int>(systems[selectedSystem].roms.size())) {
+                        launchGame(systems[selectedSystem], systems[selectedSystem].roms[selectedGame], message);
+                        scanRoms(systems[selectedSystem]);
+                    }
+                } else {
+                    if (key == SDLK_LEFT && selectedSystem > 0) --selectedSystem;
+                    else if (key == SDLK_RIGHT && selectedSystem + 1 < static_cast<int>(systems.size())) ++selectedSystem;
+                    else if (key == SDLK_UP && selectedSystem >= columns) selectedSystem -= columns;
+                    else if (key == SDLK_DOWN && selectedSystem + columns < static_cast<int>(systems.size())) selectedSystem += columns;
+                    else if (key == SDLK_RETURN && !systems.empty()) {
+                        scanRoms(systems[selectedSystem]);
+                        selectedGame = 0;
+                        inGames = true;
+                    } else if (key == SDLK_ESCAPE) running = false;
+                }
+            }
+            if (event.type == SDL_CONTROLLERBUTTONDOWN) {
+                const auto button = event.cbutton.button;
+                if (powerConfirm) {
+                    if (button == SDL_CONTROLLER_BUTTON_A) std::system("poweroff");
+                    if (button == SDL_CONTROLLER_BUTTON_B) powerConfirm = false;
+                } else if (button == SDL_CONTROLLER_BUTTON_START) {
+                    powerConfirm = true;
+                } else if (inGames) {
+                    auto &roms = systems[selectedSystem].roms;
+                    if (button == SDL_CONTROLLER_BUTTON_B) inGames = false;
+                    else if (button == SDL_CONTROLLER_BUTTON_DPAD_UP && selectedGame > 0) --selectedGame;
+                    else if (button == SDL_CONTROLLER_BUTTON_DPAD_DOWN && selectedGame + 1 < static_cast<int>(roms.size())) ++selectedGame;
+                    else if (button == SDL_CONTROLLER_BUTTON_A && selectedGame < static_cast<int>(roms.size())) {
+                        launchGame(systems[selectedSystem], roms[selectedGame], message);
+                        scanRoms(systems[selectedSystem]);
+                    }
+                } else if (!systems.empty()) {
+                    if (button == SDL_CONTROLLER_BUTTON_DPAD_LEFT && selectedSystem > 0) --selectedSystem;
+                    else if (button == SDL_CONTROLLER_BUTTON_DPAD_RIGHT && selectedSystem + 1 < static_cast<int>(systems.size())) ++selectedSystem;
+                    else if (button == SDL_CONTROLLER_BUTTON_DPAD_UP && selectedSystem >= columns) selectedSystem -= columns;
+                    else if (button == SDL_CONTROLLER_BUTTON_DPAD_DOWN && selectedSystem + columns < static_cast<int>(systems.size())) selectedSystem += columns;
+                    else if (button == SDL_CONTROLLER_BUTTON_A) {
+                        scanRoms(systems[selectedSystem]);
+                        selectedGame = 0;
+                        inGames = true;
+                    }
+                    else if (button == SDL_CONTROLLER_BUTTON_B) powerConfirm = true;
+                }
+            }
+        }
+
+        SDL_SetRenderDrawColor(renderer, C_BG.r, C_BG.g, C_BG.b, 255);
+        SDL_RenderClear(renderer);
+        rect(renderer, 0, 0, 640, 58, C_PANEL);
+        rect(renderer, 0, 56, 640, 2, C_ACCENT);
+        text(renderer, large, "NEXUS OS", 22, 14, C_TEXT);
+        text(renderer, small, "SYSTEM DO GIER  |  WERSJA ROZWOJOWA", 210, 22, C_MUTED);
+
+        if (powerConfirm) {
+            rect(renderer, 90, 150, 460, 160, C_PANEL);
+            text(renderer, large, "Wyłączyć konsolę?", 135, 185, C_TEXT);
+            text(renderer, font, "A / ENTER — wyłącz", 145, 235, C_ACCENT);
+            text(renderer, font, "B / ESC — wróć", 145, 270, C_MUTED);
+        } else if (inGames && selectedSystem < static_cast<int>(systems.size())) {
+            auto &system = systems[selectedSystem];
+            text(renderer, large, system.name, 24, 82, C_TEXT);
+            text(renderer, small, std::to_string(system.roms.size()) + " gier", 24, 116, C_MUTED);
+            if (system.roms.empty()) {
+                text(renderer, font, "Brak gier w /userdata/roms/" + system.id, 34, 190, C_WARN);
+                text(renderer, small, "Skopiuj pliki ROM do tego katalogu i wróć do menu.", 34, 225, C_MUTED);
+            } else {
+                const int start = std::max(0, selectedGame - 9);
+                for (int i = start; i < static_cast<int>(system.roms.size()) && i < start + 12; ++i) {
+                    const int y = 150 + (i - start) * 23;
+                    if (i == selectedGame) rect(renderer, 24, y - 2, 592, 22, C_SELECTED);
+                    text(renderer, font, system.roms[i].filename().string(), 34, y, i == selectedGame ? C_TEXT : C_MUTED);
+                }
+            }
+            text(renderer, small, "A: uruchom   B: wróć", 24, 448, C_MUTED);
+        } else {
+            text(renderer, large, "Wybierz platformę", 24, 82, C_TEXT);
+            if (systems.empty()) {
+                text(renderer, font, "Brak konfiguracji systemów.", 24, 150, C_WARN);
+            }
+            for (int i = 0; i < static_cast<int>(systems.size()); ++i) {
+                const int col = i % columns;
+                const int row = i / columns;
+                const int x = 24 + col * 202;
+                const int y = 145 + row * 92;
+                rect(renderer, x, y, 184, 76, i == selectedSystem ? C_SELECTED : C_CARD);
+                text(renderer, font, systems[i].name, x + 12, y + 12, C_TEXT);
+                text(renderer, small, std::to_string(systems[i].roms.size()) + " gier", x + 12, y + 43, C_MUTED);
+            }
+            text(renderer, small, "A: wybierz   START: zasilanie   P: wyłącz", 24, 448, C_MUTED);
+        }
+
+        if (!message.empty() && !powerConfirm) {
+            rect(renderer, 0, 416, 640, 24, C_PANEL);
+            text(renderer, small, message, 18, 421, C_WARN);
+        }
+        SDL_RenderPresent(renderer);
+        SDL_Delay(16);
+    }
+
+    if (controller) SDL_GameControllerClose(controller);
+    if (font) TTF_CloseFont(font);
+    if (small) TTF_CloseFont(small);
+    if (large) TTF_CloseFont(large);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    TTF_Quit();
+    SDL_Quit();
+    return 0;
+}
