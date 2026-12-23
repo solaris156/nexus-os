@@ -1,0 +1,73 @@
+#!/bin/sh
+set -eu
+
+IFACE="${NEXUS_WIFI_IFACE:-wlan0}"
+
+need_cli() {
+  command -v wpa_cli >/dev/null 2>&1 || {
+    echo "wpa_cli is not installed." >&2
+    exit 1
+  }
+}
+
+quote_value() {
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
+}
+
+case "${1:-}" in
+  status)
+    need_cli
+    wpa_cli -i "$IFACE" status
+    ;;
+  scan)
+    need_cli
+    wpa_cli -i "$IFACE" scan
+    sleep 4
+    wpa_cli -i "$IFACE" scan_results
+    ;;
+  disconnect)
+    need_cli
+    wpa_cli -i "$IFACE" disconnect
+    ;;
+  connect)
+    need_cli
+    if [ $# -lt 2 ]; then
+      echo "Usage: nexus-wifi connect <SSID>" >&2
+      exit 2
+    fi
+    ssid="$2"
+    printf "Hasło Wi-Fi (puste dla sieci otwartej): "
+    stty -echo
+    IFS= read -r password
+    stty echo
+    printf '\n'
+
+    id="$(wpa_cli -i "$IFACE" add_network | tail -n 1)"
+    case "$id" in
+      ''|*[!0-9]*) echo "Could not create Wi-Fi network entry." >&2; exit 1 ;;
+    esac
+    ssid_q="$(quote_value "$ssid")"
+    wpa_cli -i "$IFACE" set_network "$id" ssid "\"$ssid_q\"" >/dev/null
+    if [ -n "$password" ]; then
+      psk_q="$(quote_value "$password")"
+      wpa_cli -i "$IFACE" set_network "$id" psk "\"$psk_q\"" >/dev/null
+    else
+      wpa_cli -i "$IFACE" set_network "$id" key_mgmt NONE >/dev/null
+    fi
+    unset password psk_q
+    wpa_cli -i "$IFACE" enable_network "$id" >/dev/null
+    wpa_cli -i "$IFACE" save_config >/dev/null
+    sleep 6
+    if wpa_cli -i "$IFACE" status | grep -q '^wpa_state=COMPLETED'; then
+      udhcpc -b -i "$IFACE" -p "/run/udhcpc.$IFACE.pid" || true
+      echo "Połączono z siecią Wi-Fi."
+    else
+      echo "Nie udało się połączyć. Sprawdź hasło i zasięg."
+      exit 1
+    fi
+    ;;
+  *)
+    echo "Użycie: nexus-wifi {status|scan|connect <SSID>|disconnect}"
+    exit 2
+    ;;
+esac
