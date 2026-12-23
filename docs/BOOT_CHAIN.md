@@ -10,7 +10,7 @@ physical RG40XX H.
 3. U-Boot loads boot.scr from the FAT32 boot partition.
 4. boot.scr reads nexus-boot.conf and selects the panel DTB.
 5. U-Boot loads the Linux Image and DTB.
-6. Linux mounts the ext4 root partition by label NEXUSROOT.
+6. Linux mounts /dev/mmcblk0p2 as its ext4 root filesystem.
 
 ## Candidate partition layout
 - Raw SPL: offset 8 KiB, outside the partition table.
@@ -18,7 +18,12 @@ physical RG40XX H.
   optional DDR3 overlay and nexus-boot.conf.
 - Partition 2: ext4, label NEXUSROOT, contains the Buildroot root filesystem.
 
-The image assembly currently produces two files:
+The root argument is currently /dev/mmcblk0p2. This assumes the boot microSD
+is enumerated as mmcblk0, which must be checked in the first serial boot log.
+If the board enumerates it differently, the boot script must be corrected
+before the image is considered usable.
+
+## Candidate image names
 - nexus-os-rg40xx-h-lpddr3.img
 - nexus-os-rg40xx-h-lpddr4.img
 
