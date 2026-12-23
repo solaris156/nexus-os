@@ -5,23 +5,25 @@
 - [x] Add Buildroot external tree.
 - [x] Pin initial Buildroot baseline to 2026.11.
 - [x] Add NEXUS base identity and diagnostic utility package.
-- [x] Add local rootfs build script and GitHub Actions rootfs build.
-- [ ] Obtain first successful CI rootfs build and fix any Kconfig/package issues.
+- [x] Add mainline kernel configuration and RG40XX H panel DTBs.
+- [x] Add local build script and GitHub Actions kernel/rootfs build.
+- [ ] Obtain first successful kernel + rootfs CI build and fix any issues.
 
 ## Phase 1 — Hardware audit
 - [ ] Identify exact board revision and stock firmware.
 - [ ] Identify LPDDR3 vs LPDDR4 DRAM variant.
 - [ ] Identify original vs v2 display panel.
-- [ ] Extract boot chain, kernel, DTBs and partition map from stock media.
-- [ ] Identify Wi-Fi/Bluetooth chipsets and required firmware.
-- [ ] Compare mainline and vendor BSP support on the actual device.
+- [ ] Extract boot chain and partition map from stock media.
+- [ ] Verify Wi-Fi/Bluetooth chipsets and required firmware.
+- [ ] Verify controls, audio codec, battery gauge and suspend/resume.
+- [ ] Compare mainline support on the actual device.
 
-## Phase 2 — Minimal boot
-- [ ] Pin the selected mainline kernel version and configuration.
-- [ ] Integrate the matching RG40XX H DTB.
-- [ ] Integrate the correct H700 U-Boot/TF-A DRAM variant.
+## Phase 2 — Boot chain and minimal boot
+- [ ] Integrate U-Boot 2026.04 and matching TF-A/SPL DRAM configuration.
+- [ ] Build separate LPDDR3 and LPDDR4 bootloader variants.
+- [ ] Add boot script, kernel, initramfs/rootfs and correct DTB selection.
 - [ ] Define and review the SD-card partition layout.
-- [ ] Generate a test image for a separate microSD.
+- [ ] Generate a test image for separate microSD.
 - [ ] Verify boot, display, controls and safe shutdown.
 
 ## Phase 3 — Core experience
