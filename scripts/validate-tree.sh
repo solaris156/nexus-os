@@ -29,6 +29,8 @@ external/package/nexus-libretro-gambatte/Config.in
 external/package/nexus-libretro-gambatte/nexus-libretro-gambatte.mk
 external/package/nexus-libretro-fceumm/Config.in
 external/package/nexus-libretro-fceumm/nexus-libretro-fceumm.mk
+external/package/nexus-libretro-mgba/Config.in
+external/package/nexus-libretro-mgba/nexus-libretro-mgba.mk
 external/board/anbernic/rg40xx-h/linux-sun50i-h700.config
 external/board/anbernic/rg40xx-h/linux-defconfig-fragment.config
 external/package/nexus-base/S02nexus-data
