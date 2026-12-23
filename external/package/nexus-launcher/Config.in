@@ -1,0 +1,8 @@
+config BR2_PACKAGE_NEXUS_LAUNCHER
+	bool "nexus-launcher"
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_PACKAGE_SDL2
+	depends on BR2_PACKAGE_SDL2_TTF
+	help
+	  Native SDL2/KMS frontend for NEXUS OS. It scans the ROM folders and
+	  launches configured RetroArch cores when those cores are installed.
