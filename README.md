@@ -18,7 +18,7 @@ Modularna dystrybucja Linux dla Anbernic RG40XX H (Allwinner H700).
 - Systemowy rootfs, partycja danych NEXUSDATA i diagnostyka.
 - Launcher SDL2 z obsługą kontrolera i listą systemów.
 - RetroArch dla KMS/DRM, OpenGL ES i ALSA.
-- Rdzenie libretro Gambatte (Game Boy) i FCEUmm (NES).
+- Rdzenie libretro Gambatte (Game Boy), mGBA (Game Boy Advance) i FCEUmm (NES).
 
 ## Budowanie
 W Ubuntu x86_64:
@@ -35,8 +35,8 @@ Domyślnie używa dwóch zadań równoległych i katalogu ~/nexus-work.
 Można zmienić katalog przez NEXUS_WORKDIR i liczbę zadań przez JOBS.
 
 ## Co jeszcze nie jest gotowe
-Dostępne są na razie rdzenie Game Boy/Game Boy Color i NES. Kolejne systemy,
-m.in. GBA, SNES i PlayStation, wymagają dodania i przetestowania odpowiednich
+Dostępne są na razie rdzenie Game Boy, Game Boy Advance i NES. Kolejne systemy,
+m.in. SNES i PlayStation, wymagają dodania i przetestowania odpowiednich
 rdzeni. BIOS-y i ROM-y nie są dołączane do projektu.
 
 Kandydackie obrazy wymagają testów sprzętowych: panel, sterowanie, dźwięk,
