@@ -1,0 +1,7 @@
+config BR2_PACKAGE_NEXUS_LIBRETRO_MGBA
+	bool "nexus-libretro-mgba"
+	depends on BR2_PACKAGE_NEXUS_RETROARCH
+	select BR2_PACKAGE_ZLIB
+	select BR2_PACKAGE_LIBPNG
+	help
+	  mGBA libretro core for Game Boy Advance.
