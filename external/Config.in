@@ -5,5 +5,4 @@ source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-launcher/Config.in"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-retroarch/Config.in"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-libretro-gambatte/Config.in"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-libretro-fceumm/Config.in"
-source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-libretro-genesis-plus-gx/Config.in"
 endmenu
