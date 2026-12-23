@@ -28,5 +28,5 @@ if test "${h700_dram}" = "lpddr3"; then
 fi
 
 load ${devtype} ${devnum}:${distro_bootpart} ${kernel_addr_r} Image
-setenv bootargs "root=LABEL=NEXUSROOT rootwait rw console=ttyS0,115200 loglevel=4"
+setenv bootargs "root=/dev/mmcblk0p2 rootwait rw console=ttyS0,115200 loglevel=4"
 booti ${kernel_addr_r} - ${fdt_addr_r}
