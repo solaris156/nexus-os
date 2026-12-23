@@ -1,21 +1,21 @@
 #!/bin/sh
 set -eu
 
-echo "NEXUS OS host check"
-for cmd in git make python3; do
+echo "NEXUS OS Ubuntu host check"
+missing=0
+for cmd in git make python3 gcc g++ gawk bc bison flex cpio file patch perl rsync wget unzip pkg-config openssl; do
   if command -v "$cmd" >/dev/null 2>&1; then
-    printf "OK   %s: " "$cmd"
-    command -v "$cmd"
+    printf "OK   %-12s %s\n" "$cmd" "$(command -v "$cmd")"
   else
     printf "MISS %s\n" "$cmd"
+    missing=1
   fi
 done
 
-if command -v gcc >/dev/null 2>&1; then
-  echo "OK   gcc"
-else
-  echo "INFO gcc not found (may be installed inside the Linux build VM)"
+echo
+if [ "$missing" -ne 0 ]; then
+  echo "Some host tools are missing. Run scripts/provision-ubuntu.sh."
+  exit 1
 fi
 
-echo
-echo "Basic tool check only; this does not validate a Buildroot toolchain."
+echo "Host tools look ready. This does not validate the Buildroot configuration or device hardware."
