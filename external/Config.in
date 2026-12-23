@@ -3,4 +3,7 @@ source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-base/Config.in"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-uboot-h700/Config.in"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-launcher/Config.in"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-retroarch/Config.in"
+source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-libretro-gambatte/Config.in"
+source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-libretro-fceumm/Config.in"
+source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-libretro-genesis-plus-gx/Config.in"
 endmenu
