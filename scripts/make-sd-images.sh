@@ -10,7 +10,7 @@ OUT_DIR="$(cd "$1" && pwd)"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BINARIES_DIR="$OUT_DIR/images"
 GENIMAGE="$OUT_DIR/host/bin/genimage"
-export PATH="$OUT_DIR/host/bin:$PATH"
+export PATH="$OUT_DIR/host/bin:$OUT_DIR/host/sbin:$PATH"
 BOARD_DIR="$ROOT_DIR/external/board/anbernic/rg40xx-h"
 CONFIG="$BOARD_DIR/genimage.cfg"
 
