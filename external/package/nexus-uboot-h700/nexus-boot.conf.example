@@ -1,3 +1,5 @@
 # Select the display panel variant for this RG40XX H.
 # Use rg40xx-h for the original panel or rg40xx-h-v2-panel for the revised panel.
 h700_model=rg40xx-h
+# This value is set per image and must match its SPL variant.
+h700_dram=lpddr4
