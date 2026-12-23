@@ -1,0 +1,6 @@
+config BR2_PACKAGE_NEXUS_LIBRETRO_GENESIS_PLUS_GX
+	bool "nexus-libretro-genesis-plus-gx"
+	depends on BR2_PACKAGE_NEXUS_RETROARCH
+	depends on BR2_INSTALL_LIBSTDCPP
+	help
+	  Genesis Plus GX libretro core for NEXUS OS.
