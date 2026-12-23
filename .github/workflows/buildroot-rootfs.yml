@@ -14,14 +14,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: nexus-os-build-${{ github.ref }}
+  group: nexus-os-build-v2-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   rootfs:
     name: AArch64 kernel + rootfs + H700 bootloader candidates
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
       - name: Checkout NEXUS OS
         uses: actions/checkout@v4
