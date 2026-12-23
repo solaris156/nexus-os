@@ -29,6 +29,7 @@ for dram in lpddr4 lpddr3; do
   input="$work/input"
   output="$work/output"
   tmp="$work/tmp"
+  cfg="$work/genimage.cfg"
   rm -rf "$work"
   mkdir -p "$input" "$output" "$tmp"
 
@@ -38,15 +39,35 @@ for dram in lpddr4 lpddr3; do
   cp "$uboot" "$input/u-boot-sunxi-with-spl.bin"
   cp "$BINARIES_DIR/sun50i-h700-anbernic-rg40xx-h.dtb" "$input/"
   cp "$BINARIES_DIR/sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb" "$input/"
-  cp "$BINARIES_DIR/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo" "$input/"
+
+  if [[ "$dram" == "lpddr3" ]]; then
+    cp "$BINARIES_DIR/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo" "$input/"
+  fi
 
   cat > "$input/nexus-boot.conf" <<EOF
 h700_model=rg40xx-h
 h700_dram=$dram
 EOF
 
+  # genimage expects explicit file declarations inside the vfat section.
+  # The DDR3 overlay is included only in the LPDDR3 image.
+  while IFS= read -r line; do
+    if [[ "$line" == *"@files"* ]]; then
+      for f in Image boot.scr nexus-boot.conf \
+        sun50i-h700-anbernic-rg40xx-h.dtb \
+        sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb; do
+        printf '\t\tfile %s { image = "%s" }\n' "$f" "$f" >> "$cfg"
+      done
+      if [[ "$dram" == "lpddr3" ]]; then
+        printf '\t\tfile sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo { image = "sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo" }\n' >> "$cfg"
+      fi
+    else
+      printf '%s\n' "$line" >> "$cfg"
+    fi
+  done < "$CONFIG"
+
   "$GENIMAGE" \
-    --config "$CONFIG" \
+    --config "$cfg" \
     --rootpath "$OUT_DIR/target" \
     --inputpath "$input" \
     --outputpath "$output" \
