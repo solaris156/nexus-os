@@ -18,6 +18,11 @@ external/package/nexus-base/src/nexus-diagnostics
 external/package/nexus-uboot-h700/Config.in
 external/package/nexus-uboot-h700/nexus-uboot-h700.mk
 external/package/nexus-uboot-h700/boot.cmd
+external/package/nexus-launcher/Config.in
+external/package/nexus-launcher/nexus-launcher.mk
+external/package/nexus-launcher/src/main.cpp
+external/package/nexus-launcher/src/CMakeLists.txt
+external/package/nexus-base/S02nexus-data
 scripts/build-rootfs.sh
 scripts/make-sd-images.sh
 docs/HARDWARE_STACK.md
@@ -47,6 +52,8 @@ fi
 sh -n scripts/check-host.sh
 sh -n scripts/validate-tree.sh
 sh -n external/package/nexus-base/src/nexus-diagnostics
+sh -n external/package/nexus-base/S02nexus-data
+sh -n external/package/nexus-launcher/S99nexus-launcher
 
 echo "Repository structure and shell syntax look valid."
 echo "This does not prove that the images boot on physical RG40XX H hardware."
