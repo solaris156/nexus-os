@@ -11,10 +11,15 @@ external/configs/nexus_rg40xx_h_defconfig
 external/board/anbernic/rg40xx-h/linux.fragment
 external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts
 external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h-v2-panel.dts
+external/board/anbernic/rg40xx-h/genimage.cfg
 external/package/nexus-base/Config.in
 external/package/nexus-base/nexus-base.mk
 external/package/nexus-base/src/nexus-diagnostics
+external/package/nexus-uboot-h700/Config.in
+external/package/nexus-uboot-h700/nexus-uboot-h700.mk
+external/package/nexus-uboot-h700/boot.cmd
 scripts/build-rootfs.sh
+scripts/make-sd-images.sh
 docs/HARDWARE_STACK.md
 docs/VM_SETUP.md
 .github/workflows/buildroot-rootfs.yml
@@ -37,10 +42,11 @@ fi
 
 if command -v bash >/dev/null 2>&1; then
   bash -n scripts/build-rootfs.sh
+  bash -n scripts/make-sd-images.sh
 fi
 sh -n scripts/check-host.sh
 sh -n scripts/validate-tree.sh
 sh -n external/package/nexus-base/src/nexus-diagnostics
 
 echo "Repository structure and shell syntax look valid."
-echo "This does not prove that the kernel builds or the device boots."
+echo "This does not prove that the images boot on physical RG40XX H hardware."
