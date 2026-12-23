@@ -56,7 +56,7 @@ NEXUS_UBOOT_H700_MAKE_OPTS = \
 	BL31=$(NEXUS_UBOOT_H700_BL31) \
 	SCP=/dev/null
 
-UBOOT_BOARDS = \
+NEXUS_UBOOT_H700_BOARDS = \
 	anbernic_rg35xx_h700:anbernic_rg35xx_h700_lpddr4_defconfig \
 	anbernic_rg35xx_h700_lpddr3:anbernic_rg35xx_h700_lpddr3_defconfig
 
@@ -84,7 +84,7 @@ define NEXUS_UBOOT_H700_BUILD_CMDS
 		bl31
 
 	# Build each U-Boot variant
-	for pair in $(UBOOT_BOARDS); do \
+	for pair in $(NEXUS_UBOOT_H700_BOARDS); do \
 		board=$${pair%%:*}; \
 		defconfig=$${pair##*:}; \
 		echo "---- Building Mainline U-Boot for $${board} ($${defconfig}) ----"; \
@@ -105,7 +105,7 @@ define NEXUS_UBOOT_H700_BUILD_CMDS
 endef
 
 define NEXUS_UBOOT_H700_INSTALL_IMAGES_CMDS
-	for pair in $(UBOOT_BOARDS); do \
+	for pair in $(NEXUS_UBOOT_H700_BOARDS); do \
 		board=$${pair%%:*}; \
 		mkdir -p $(BINARIES_DIR)/$${board}; \
 		cp -v $(@D)/staging/$${board}/u-boot-sunxi-with-spl.bin \
