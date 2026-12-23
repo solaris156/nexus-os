@@ -40,7 +40,7 @@ make -C "$SRC_DIR" O="$OUT_DIR" \
   -j"$JOBS"
 
 echo
-echo "Root filesystem build finished."
+echo "Kernel and root filesystem build finished."
 echo "Artifacts are in: $OUT_DIR/images"
-echo "Expected outputs include rootfs.tar and rootfs.ext4."
-echo "WARNING: these are root filesystem artifacts, NOT a bootable SD-card image."
+echo "Expected outputs: Image, RG40XX H DTB variants, rootfs.tar and rootfs.ext4."
+echo "WARNING: no H700 bootloader or flashable SD-card image is produced yet."
