@@ -11,6 +11,7 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <utility>
 #include <vector>
 
 namespace fs = std::filesystem;
@@ -139,7 +140,8 @@ static void launchGame(const SystemEntry &system, const fs::path &rom, std::stri
     }
     pid_t pid = fork();
     if (pid == 0) {
-        execl("/usr/bin/retroarch", "retroarch", "-L", system.core.c_str(),
+        execl("/usr/bin/retroarch", "retroarch", "--config",
+              "/etc/nexus/retroarch.cfg", "-L", system.core.c_str(),
               rom.c_str(), static_cast<char *>(nullptr));
         _exit(127);
     }
