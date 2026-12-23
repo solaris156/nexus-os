@@ -1,4 +1,3 @@
 menu "NEXUS OS packages"
-# Custom package menus will be added after the hardware and userspace
-# architecture has been audited.
+source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-base/Config.in"
 endmenu
