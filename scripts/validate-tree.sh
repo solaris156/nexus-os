@@ -22,7 +22,13 @@ external/package/nexus-launcher/Config.in
 external/package/nexus-launcher/nexus-launcher.mk
 external/package/nexus-launcher/src/main.cpp
 external/package/nexus-launcher/src/CMakeLists.txt
+external/package/nexus-retroarch/Config.in
+external/package/nexus-retroarch/nexus-retroarch.mk
+external/package/nexus-retroarch/retroarch.cfg
+external/package/nexus-retroarch/nexus-retroarch.hash
 external/package/nexus-base/S02nexus-data
+external/package/nexus-base/S40nexus-wifi
+external/package/nexus-base/nexus-wifi
 scripts/build-rootfs.sh
 scripts/make-sd-images.sh
 docs/HARDWARE_STACK.md
@@ -53,6 +59,8 @@ sh -n scripts/check-host.sh
 sh -n scripts/validate-tree.sh
 sh -n external/package/nexus-base/src/nexus-diagnostics
 sh -n external/package/nexus-base/S02nexus-data
+sh -n external/package/nexus-base/S40nexus-wifi
+sh -n external/package/nexus-base/nexus-wifi
 sh -n external/package/nexus-launcher/S99nexus-launcher
 
 echo "Repository structure and shell syntax look valid."
