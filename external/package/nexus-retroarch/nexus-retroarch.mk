@@ -1,0 +1,47 @@
+################################################################################
+# NEXUS RetroArch package
+################################################################################
+
+NEXUS_RETROARCH_VERSION = 4b74434a30c534c763b60ba4cc16f6a94a611c5f
+NEXUS_RETROARCH_SITE = $(call github,libretro,RetroArch,$(NEXUS_RETROARCH_VERSION))
+NEXUS_RETROARCH_LICENSE = GPL-3.0+
+NEXUS_RETROARCH_LICENSE_FILES = COPYING
+NEXUS_RETROARCH_DEPENDENCIES = host-pkgconf dejavu flac sdl2 alsa-lib freetype zlib libdrm mesa3d
+NEXUS_RETROARCH_PATCH = 
+
+NEXUS_RETROARCH_CONF_OPTS = --prefix=/usr --disable-oss --disable-qt --enable-threads \
+	--enable-ozone --enable-xmb --disable-discord --enable-flac --enable-lua \
+	--enable-networking --enable-translate --enable-rgui --disable-cdrom \
+	--enable-zlib --disable-builtinzlib --enable-alsa --enable-freetype \
+	--enable-kms --enable-sdl2 --disable-wayland --disable-x11 --disable-vulkan \
+	--disable-opengl --enable-opengles --enable-opengles3 --enable-egl --enable-neon
+
+NEXUS_RETROARCH_TARGET_CFLAGS = -DEGL_NO_X11
+
+define NEXUS_RETROARCH_CONFIGURE_CMDS
+	(cd $(@D); rm -rf config.cache; \
+		$(TARGET_CONFIGURE_ARGS) \
+		$(TARGET_CONFIGURE_OPTS) \
+		CFLAGS="$(TARGET_CFLAGS) $(NEXUS_RETROARCH_TARGET_CFLAGS)" \
+		LDFLAGS="$(TARGET_LDFLAGS) -lc" \
+		./configure $(NEXUS_RETROARCH_CONF_OPTS))
+endef
+
+define NEXUS_RETROARCH_BUILD_CMDS
+	$(TARGET_CONFIGURE_OPTS) $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" LD="$(TARGET_LD)" -C $(@D)/
+	$(TARGET_CONFIGURE_OPTS) $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" LD="$(TARGET_LD)" -C $(@D)/gfx/video_filters
+	$(TARGET_CONFIGURE_OPTS) $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" LD="$(TARGET_LD)" -C $(@D)/libretro-common/audio/dsp_filters
+endef
+
+define NEXUS_RETROARCH_INSTALL_TARGET_CMDS
+	$(MAKE) CXX="$(TARGET_CXX)" -C $(@D) DESTDIR=$(TARGET_DIR) install
+	mkdir -p $(TARGET_DIR)/usr/share/video_filters
+	cp $(@D)/gfx/video_filters/*.so $(TARGET_DIR)/usr/share/video_filters/
+	cp $(@D)/gfx/video_filters/*.filt $(TARGET_DIR)/usr/share/video_filters/
+	mkdir -p $(TARGET_DIR)/usr/share/audio_filters
+	cp $(@D)/libretro-common/audio/dsp_filters/*.so $(TARGET_DIR)/usr/share/audio_filters/
+	cp $(@D)/libretro-common/audio/dsp_filters/*.dsp $(TARGET_DIR)/usr/share/audio_filters/
+	$(INSTALL) -D -m 0644 $(NEXUS_RETROARCH_PKGDIR)/retroarch.cfg $(TARGET_DIR)/etc/nexus/retroarch.cfg
+endef
+
+$(eval $(generic-package))
