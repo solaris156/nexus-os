@@ -41,6 +41,7 @@ BR2_LINUX_KERNEL_PATCH="https://raw.githubusercontent.com/batocera-linux/batocer
 BR2_LINUX_KERNEL_NEEDS_HOST_OPENSSL=y
 BR2_LINUX_KERNEL_DTS_SUPPORT=y
 BR2_LINUX_KERNEL_INTREE_DTS_NAME="allwinner/sun50i-h700-anbernic-rg40xx-h allwinner/sun50i-h700-anbernic-rg40xx-h-v2-panel"
+BR2_LINUX_KERNEL_INSTALL_TARGET=y
 BR2_LINUX_KERNEL_CUSTOM_DTS_PATH="$(BR2_EXTERNAL_NEXUS_PATH)/board/anbernic/rg40xx-h/dts/allwinner/*.dts"
 
 # Remote access and file sharing stay disabled by default.
