@@ -1,0 +1,3 @@
+# Select the display panel variant for this RG40XX H.
+# Use rg40xx-h for the original panel or rg40xx-h-v2-panel for the revised panel.
+h700_model=rg40xx-h
