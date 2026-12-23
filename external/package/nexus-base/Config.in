@@ -1,0 +1,5 @@
+config BR2_PACKAGE_NEXUS_BASE
+	bool "nexus-base"
+	help
+	  Installs NEXUS OS identity and read-only diagnostic utilities.
+	  This package does not configure device boot or hardware drivers.
