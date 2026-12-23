@@ -1,0 +1,12 @@
+output/
+build/
+dl/
+*.img
+*.img.xz
+*.img.gz
+*.zip
+*.log
+*.swp
+.DS_Store
+.vscode/
+.idea/
