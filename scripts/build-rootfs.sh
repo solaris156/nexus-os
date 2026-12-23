@@ -39,8 +39,10 @@ make -C "$SRC_DIR" O="$OUT_DIR" \
   BR2_DL_DIR="$DL_DIR" \
   -j"$JOBS"
 
+bash "$ROOT_DIR/scripts/make-sd-images.sh" "$OUT_DIR"
+
 echo
-echo "Kernel and root filesystem build finished."
+echo "NEXUS kernel, root filesystem and experimental SD image build finished."
 echo "Artifacts are in: $OUT_DIR/images"
-echo "Expected outputs: Image, RG40XX H DTB variants, rootfs.tar and rootfs.ext4."
-echo "WARNING: no H700 bootloader or flashable SD-card image is produced yet."
+echo "SD image candidates: nexus-os-rg40xx-h-lpddr3.img and nexus-os-rg40xx-h-lpddr4.img"
+echo "WARNING: candidates are not tested on physical hardware. Select the matching DRAM and panel variant before use."
