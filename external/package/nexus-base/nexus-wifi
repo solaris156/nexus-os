@@ -1,13 +1,24 @@
 #!/bin/sh
 set -eu
 
-IFACE="${NEXUS_WIFI_IFACE:-wlan0}"
+IFACE="${NEXUS_WIFI_IFACE:-}"
 
 need_cli() {
   command -v wpa_cli >/dev/null 2>&1 || {
     echo "wpa_cli is not installed." >&2
     exit 1
   }
+  if [ -z "$IFACE" ]; then
+    for p in /sys/class/net/wlan*; do
+      [ -e "$p" ] || continue
+      IFACE="${p##*/}"
+      break
+    done
+  fi
+  if [ -z "$IFACE" ]; then
+    echo "No wlan interface found." >&2
+    exit 1
+  fi
 }
 
 quote_value() {
@@ -28,6 +39,10 @@ case "${1:-}" in
   disconnect)
     need_cli
     wpa_cli -i "$IFACE" disconnect
+    if [ -s "/run/udhcpc.$IFACE.pid" ]; then
+      kill "$(cat "/run/udhcpc.$IFACE.pid")" 2>/dev/null || true
+      rm -f "/run/udhcpc.$IFACE.pid"
+    fi
     ;;
   connect)
     need_cli
@@ -59,6 +74,9 @@ case "${1:-}" in
     wpa_cli -i "$IFACE" save_config >/dev/null
     sleep 6
     if wpa_cli -i "$IFACE" status | grep -q '^wpa_state=COMPLETED'; then
+      if [ -s "/run/udhcpc.$IFACE.pid" ]; then
+        kill "$(cat "/run/udhcpc.$IFACE.pid")" 2>/dev/null || true
+      fi
       udhcpc -b -i "$IFACE" -p "/run/udhcpc.$IFACE.pid" || true
       echo "Połączono z siecią Wi-Fi."
     else
