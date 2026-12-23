@@ -18,34 +18,36 @@ the host has enough free capacity. Keep several tens of GB free on macOS.
 1. Download UTM from https://mac.getutm.app/.
 2. Confirm the downloaded build supports the Intel Mac host.
 3. Create a new virtual machine and choose Virtualize if supported, otherwise
-   use the compatible emulation mode and expect slower builds.
+   use compatible emulation mode and expect slower builds.
 4. Select an Ubuntu 24.04 LTS x86_64 ISO.
 5. Start with 2 CPU cores and 3 GB RAM. Increase only if macOS remains stable.
-6. Create a dynamically allocated virtual disk; choose a size based on the
-   actual free space. Aim for 100 GB or more if available, but do not force it.
+6. Create a dynamically allocated virtual disk sized to actual free space.
 7. Install Ubuntu in Polish, with Polish keyboard and Europe/Warsaw timezone.
-8. Keep the Buildroot source, downloads and output directories inside the
-   VM's native ext4 filesystem.
+8. Keep Buildroot source, downloads and output on the VM's native ext4 filesystem.
 
 ## After Ubuntu installation
-Copy this repository into the VM or clone it:
+Clone the repository:
 
     git clone https://github.com/solaris156/nexus-os.git
     cd nexus-os
-    chmod +x scripts/provision-ubuntu.sh
-    ./scripts/provision-ubuntu.sh
+    bash scripts/provision-ubuntu.sh
 
-The script installs common build dependencies and creates ~/nexus-work.
-It does not download or compile Buildroot and does not configure device boot.
+Then validate and build:
+
+    make validate
+    make host-check
+    make build-rootfs
+
+The build script fetches Buildroot 2026.11 and generates kernel, rootfs,
+U-Boot variants and two experimental SD image candidates. It defaults to
+~/nexus-work and two parallel jobs.
 
 ## Build constraints
-The host has 8 GB RAM. Start with:
-
-    make -j2
-
-Do not build in a macOS shared folder or on an exFAT-mounted external disk.
-Use the external SSD for backups and exported images only.
+The host has 8 GB RAM. Start with 2 vCPUs and 3 GB VM RAM. Do not build in a
+macOS shared folder or on an exFAT-mounted external disk. Use the external SSD
+for backups and exported images only.
 
 ## Safety
-The VM setup does not require connecting the Anbernic or writing to its
-internal storage. Hardware testing will use a separate microSD only.
+The VM setup does not require connecting the Anbernic or writing to internal
+storage. Physical tests will use a separate microSD only. The LPDDR3 and LPDDR4
+images are not interchangeable; identify the console's DRAM type first.
