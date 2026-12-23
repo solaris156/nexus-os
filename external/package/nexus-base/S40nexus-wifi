@@ -1,0 +1,60 @@
+#!/bin/sh
+#
+# Start wpa_supplicant for the onboard RTL8821CS SDIO Wi-Fi device.
+#
+
+case "$1" in
+  start)
+    if [ ! -x /usr/sbin/wpa_supplicant ]; then
+      exit 0
+    fi
+    iface=""
+    n=0
+    while [ -z "$iface" ] && [ "$n" -lt 10 ]; do
+      for p in /sys/class/net/wlan*; do
+        [ -e "$p" ] || continue
+        iface="${p##*/}"
+        break
+      done
+      [ -n "$iface" ] || { sleep 1; n=$((n + 1)); }
+    done
+    if [ -z "$iface" ]; then
+      echo "NEXUS Wi-Fi: wlan interface not found"
+      exit 0
+    fi
+    mkdir -p /var/run/wpa_supplicant /run
+    chmod 0700 /var/run/wpa_supplicant
+    if [ ! -s /etc/wpa_supplicant.conf ]; then
+      echo "ctrl_interface=/var/run/wpa_supplicant" >/etc/wpa_supplicant.conf
+      echo "update_config=1" >>/etc/wpa_supplicant.conf
+      echo "country=PL" >>/etc/wpa_supplicant.conf
+      chmod 0600 /etc/wpa_supplicant.conf
+    fi
+    /usr/sbin/wpa_supplicant -B -i "$iface" -c /etc/wpa_supplicant.conf -P "/run/wpa_supplicant.$iface.pid"
+    sleep 4
+    if wpa_cli -i "$iface" status 2>/dev/null | grep -q '^wpa_state=COMPLETED'; then
+      udhcpc -b -i "$iface" -p "/run/udhcpc.$iface.pid" 2>/dev/null || true
+    fi
+    ;;
+  stop)
+    for p in /run/wpa_supplicant.wlan*.pid; do
+      [ -s "$p" ] || continue
+      kill "$(cat "$p")" 2>/dev/null || true
+      rm -f "$p"
+    done
+    for p in /run/udhcpc.wlan*.pid; do
+      [ -s "$p" ] || continue
+      kill "$(cat "$p")" 2>/dev/null || true
+      rm -f "$p"
+    done
+    ;;
+  restart)
+    "$0" stop
+    "$0" start
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+    ;;
+esac
+exit 0
