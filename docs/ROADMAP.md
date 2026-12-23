@@ -13,6 +13,7 @@
 - [x] Add ALSA tools and initial Wi-Fi management scripts.
 - [x] Add first SDL2 launcher prototype.
 - [x] Add RetroArch KMS/DRM + OpenGL ES package.
+- [x] Add Gambatte and FCEUmm libretro cores.
 - [ ] Obtain successful end-to-end CI build and fix package/build issues.
 
 ## Phase 1 — Hardware audit
@@ -32,7 +33,7 @@
 - [ ] Record boot logs and fix device-specific issues.
 
 ## Phase 3 — Gaming experience
-- [ ] Package libretro cores for supported systems.
+- [ ] Package additional libretro cores (GBA, SNES, PS1 and other systems).
 - [ ] Add emulator launch configuration and BIOS checks.
 - [ ] Improve launcher navigation, themes, metadata and favorites.
 - [ ] Add PortMaster after dependency and ABI audit.
