@@ -13,6 +13,9 @@ define NEXUS_BASE_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0644 $(@D)/nexus-release $(TARGET_DIR)/etc/nexus-release
 	$(INSTALL) -D -m 0644 $(@D)/motd $(TARGET_DIR)/etc/motd
 	$(INSTALL) -D -m 0755 $(NEXUS_BASE_PKGDIR)/S02nexus-data $(TARGET_DIR)/etc/init.d/S02nexus-data
+	$(INSTALL) -D -m 0755 $(NEXUS_BASE_PKGDIR)/S40nexus-wifi $(TARGET_DIR)/etc/init.d/S40nexus-wifi
+	$(INSTALL) -D -m 0755 $(NEXUS_BASE_PKGDIR)/nexus-wifi $(TARGET_DIR)/usr/bin/nexus-wifi
+	$(INSTALL) -D -m 0600 $(NEXUS_BASE_PKGDIR)/wpa_supplicant.conf $(TARGET_DIR)/etc/wpa_supplicant.conf
 endef
 
 $(eval $(generic-package))
