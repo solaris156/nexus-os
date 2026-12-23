@@ -1,2 +1,2 @@
-# NEXUS OS Buildroot external packages.
-# Package .mk files will be included here as they are introduced.
+# Include all NEXUS OS Buildroot package makefiles.
+include $(sort $(wildcard $(BR2_EXTERNAL_NEXUS_PATH)/package/*/*.mk))
