@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: nexus-os-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   rootfs:
     name: AArch64 kernel + rootfs (not bootable image)
