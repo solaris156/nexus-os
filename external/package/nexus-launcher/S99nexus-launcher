@@ -1,0 +1,35 @@
+#!/bin/sh
+#
+# Start the NEXUS SDL2 launcher on the handheld display.
+#
+
+case "$1" in
+  start)
+    [ -x /usr/bin/nexus-launcher ] || exit 0
+    [ -e /dev/dri/card0 ] || {
+      echo "NEXUS launcher: DRM device not ready; skipping autostart"
+      exit 0
+    }
+    export SDL_VIDEODRIVER=kmsdrm
+    export SDL_AUDIODRIVER=alsa
+    export SDL_RENDER_DRIVER=opengles2
+    mkdir -p /var/log /run
+    /usr/bin/nexus-launcher >/var/log/nexus-launcher.log 2>&1 &
+    echo $! >/run/nexus-launcher.pid
+    ;;
+  stop)
+    if [ -s /run/nexus-launcher.pid ]; then
+      kill "$(cat /run/nexus-launcher.pid)" 2>/dev/null || true
+      rm -f /run/nexus-launcher.pid
+    fi
+    ;;
+  restart)
+    "$0" stop
+    "$0" start
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+    ;;
+esac
+exit 0
