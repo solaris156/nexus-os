@@ -30,19 +30,18 @@ the DRAM type from the product listing. We need to identify the exact unit or
 ship separately labelled, verified variants.
 
 ## Critical display detail: panel revision
-Batocera's H700 device tree collection includes both
+The H700 device-tree collection includes both
 sun50i-h700-anbernic-rg40xx-h and
 sun50i-h700-anbernic-rg40xx-h-v2-panel. The second DTS changes the panel
 compatible string. The correct DTB must be selected for the physical screen.
 Do not guess based on model name alone.
 
 ## Current implementation decision
-1. Pin Buildroot 2026.11 for the initial userspace build.
-2. Build an AArch64 Cortex-A53 root filesystem first.
-3. Keep the initial CI artifact explicitly labelled rootfs-only and non-bootable.
-4. Continue the mainline path with H700 DTB and a matched Anbernic H700 U-Boot.
-5. Keep LPDDR3/LPDDR4 and original/v2 panel variants explicit until the device
-   revision is confirmed.
+1. Pin Buildroot 2026.11 for the initial build baseline.
+2. Build mainline Linux 7.3.5, AArch64 Cortex-A53 kernel and root filesystem.
+3. Include both known RG40XX H panel DTBs in CI artifacts.
+4. Continue with a matched H700 U-Boot/TF-A package that handles LPDDR3 and LPDDR4.
+5. Keep panel variants explicit until the device revision is confirmed.
 6. Do not copy proprietary bootloader binaries into the repository.
 7. Do not assemble or publish a flashable image until the complete boot chain,
    rootfs, DTB, partition layout and recovery path are validated.
