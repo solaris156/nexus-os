@@ -46,7 +46,7 @@
       "source_id": "retroarch",
       "delivery": "Buildroot source package",
       "device_status": "included",
-      "notes": "Własny pakiet NEXUS dla KMS/DRM, OpenGL ES i ALSA."
+      "notes": "Frontend emulatorów. W NEXUS budowany dla KMS/DRM, OpenGL ES i ALSA."
     },
     {
       "id": "gambatte",
@@ -82,7 +82,7 @@
       "source_id": "ppsspp",
       "delivery": "Standalone Buildroot package",
       "device_status": "experimental",
-      "notes": "Pakiet jest w repo; wydajność i zgodność muszą zostać sprawdzone na fizycznej konsoli."
+      "notes": "Pakiet standalone PSP jest już dodany do konfiguracji NEXUS; status eksperymentalny do czasu testów wydajności i sterowania na fizycznym RG40XX H."
     },
     {
       "id": "flycast",
@@ -91,7 +91,7 @@
       "source_id": "flycast",
       "delivery": "Source build candidate",
       "device_status": "candidate",
-      "notes": "Dreamcast/NAOMI; wymaga testów CPU, GPU i pamięci."
+      "notes": "Emulator Dreamcast/NAOMI; kandydat do kompilacji ARM64. Wymaga pomiarów wydajności H700 i testów renderera."
     },
     {
       "id": "mame",
@@ -100,7 +100,7 @@
       "source_id": "mame",
       "delivery": "Selected source build",
       "device_status": "candidate",
-      "notes": "Budować wybrane lekkie konfiguracje; nie zakładać płynności wszystkich automatów."
+      "notes": "Emulator automatów; budować wybrane lekkie konfiguracje i rdzenie, nie zakładać płynności pełnego MAME na H700."
     },
     {
       "id": "dosbox-staging",
@@ -109,7 +109,7 @@
       "source_id": "dosbox-staging",
       "delivery": "Source build candidate",
       "device_status": "candidate",
-      "notes": "Dla wybranych gier DOS; mapowanie sterowania i wydajność do testów."
+      "notes": "Emulator DOS; kandydat do kompilacji, testy sterowania, dźwięku i wydajności."
     },
     {
       "id": "duckstation",
@@ -118,7 +118,7 @@
       "source_id": "duckstation",
       "delivery": "Manual review",
       "device_status": "reference_only",
-      "notes": "Wymagania renderera i CPU mogą przekraczać możliwości H700."
+      "notes": "Emulator PlayStation; pozostaje do ręcznej oceny wymagań CPU/GPU i renderera, nie obiecywać płynnej pracy."
     },
     {
       "id": "dolphin",
@@ -127,7 +127,7 @@
       "source_id": "dolphin",
       "delivery": "Reference only",
       "device_status": "reference_only",
-      "notes": "GameCube/Wii; nie traktować jako realnego celu wydajnościowego RG40XX H."
+      "notes": "Emulator GameCube/Wii; katalog referencyjny, praktycznie poza zakresem wydajnościowym H700."
     },
     {
       "id": "pcsx2",
@@ -136,7 +136,7 @@
       "source_id": "pcsx2",
       "delivery": "Reference only",
       "device_status": "reference_only",
-      "notes": "PlayStation 2; nie jest realistycznym celem dla H700."
+      "notes": "Emulator PlayStation 2; katalog referencyjny, poza realistycznym zakresem wydajnościowym H700."
     },
     {
       "id": "portmaster",
@@ -145,7 +145,7 @@
       "source_id": "portmaster",
       "delivery": "Future native adapter",
       "device_status": "planned",
-      "notes": "Każdy port wymaga sprawdzenia architektury, runtime'u, sterowania, zależności i licencji."
+      "notes": "Katalog portów gier. Integracja wymaga natywnego adaptera NEXUS, mapowania platformy H700 i sprawdzania każdego portu, jego runtime'u, zależności oraz licencji."
     },
     {
       "id": "portmaster-runtimes",
@@ -154,7 +154,7 @@
       "source_id": "portmaster-runtimes",
       "delivery": "Versioned runtime bundles",
       "device_status": "planned",
-      "notes": "Runtime'y izolowane od bazowych bibliotek systemu."
+      "notes": "Biblioteki i środowiska uruchomieniowe wymagane przez porty. Dostarczać jako wersjonowane, współdzielone pakiety z kontrolą SHA-256 i zgodności ABI; nie kopiować bez audytu do rootfs."
     },
     {
       "id": "retroarch-assets",
@@ -226,7 +226,7 @@
       "source_id": "openssh",
       "delivery": "Optional Buildroot package",
       "device_status": "planned",
-      "notes": "Serwer SSH wyłączony domyślnie; wymaga kluczy i zabezpieczenia dostępu."
+      "notes": "Zdalny dostęp administracyjny. Wyłączony domyślnie; uruchamiać po konfiguracji kluczy SSH, bez logowania hasłem i z ograniczeniem dostępu do sieci lokalnej."
     },
     {
       "id": "syncthing",
@@ -235,7 +235,7 @@
       "source_id": "syncthing",
       "delivery": "Optional app package",
       "device_status": "candidate",
-      "notes": "Synchronizacja zapisów i plików; kontrola zużycia RAM i transferu."
+      "notes": "Synchronizacja zapisów i plików między urządzeniami. Opcjonalna usługa uruchamiana na żądanie; ograniczyć foldery, transfer i zużycie RAM/baterii."
     },
     {
       "id": "aria2",
@@ -244,7 +244,7 @@
       "source_id": "aria2",
       "delivery": "Optional Buildroot package",
       "device_status": "candidate",
-      "notes": "Pobieranie plików; ograniczenia transferu i miejsce na karcie."
+      "notes": "Pobieranie plików przez HTTP/HTTPS, FTP, BitTorrent i metalink. Opcjonalne; limity transferu, miejsca i liczby zadań."
     },
     {
       "id": "yt-dlp",
@@ -253,7 +253,7 @@
       "source_id": "yt-dlp",
       "delivery": "Optional app package",
       "device_status": "candidate",
-      "notes": "Narzędzie pobierania multimediów; wymaga aktualizacji i zgodności z Pythonem/FFmpeg."
+      "notes": "Pobieranie materiałów z obsługiwanych serwisów. Opcjonalne narzędzie CLI; respektować regulaminy serwisów, prawa autorskie i ograniczenia dostępu. Wymaga strategii aktualizacji."
     },
     {
       "id": "rclone",
@@ -262,7 +262,7 @@
       "source_id": "rclone",
       "delivery": "Optional app package",
       "device_status": "candidate",
-      "notes": "Synchronizacja z chmurami; konfiguracja po stronie użytkownika."
+      "notes": "Synchronizacja i transfer plików z obsługiwanymi usługami chmurowymi. Opcjonalne; konfiguracja tokenów lokalnie, nigdy w repozytorium."
     },
     {
       "id": "filebrowser",
@@ -271,7 +271,7 @@
       "source_id": "filebrowser",
       "delivery": "Optional web service",
       "device_status": "candidate",
-      "notes": "Panel WWW do plików; domyślnie wyłączony, wymaga uwierzytelniania."
+      "notes": "Zarządzanie plikami przez przeglądarkę WWW. Opcjonalny serwer, domyślnie wyłączony; wymagane uwierzytelnianie i brak wystawiania bezpośrednio do Internetu."
     },
     {
       "id": "scrcpy",
@@ -308,6 +308,24 @@
       "delivery": "Adapted NEXUS package candidate",
       "device_status": "candidate",
       "notes": "Scraper dla urządzeń Anbernic RGXX, w tym RG40XX H. Pobiera okładki/grafiki z ScreenScraper. Wymaga adaptacji ścieżek, zależności i interfejsu do NEXUS OS; nie zakładać zgodności binarnej z firmware stock."
+    },
+    {
+      "id": "libretro-cores",
+      "name": "Libretro Cores",
+      "category": "emulation",
+      "source_id": "libretro-cores",
+      "delivery": "Individually built Libretro cores",
+      "device_status": "included",
+      "notes": "Zestaw rdzeni budowanych oddzielnie dla ARM64/H700. W repo są obecnie Gambatte, mGBA i FCEUmm; kolejne rdzenie dodawać po testach i kontroli licencji."
+    },
+    {
+      "id": "libretro-buildbot",
+      "name": "Libretro Buildbot",
+      "category": "emulation",
+      "source_id": "libretro-buildbot",
+      "delivery": "Upstream binary metadata/reference",
+      "device_status": "reference_only",
+      "notes": "Źródło gotowych kompilacji i metadanych. Nie instalować automatycznie binariów z innych dystrybucji; sprawdzać ABI, libc, GLES/DRM i architekturę. Preferować budowanie rdzeni w NEXUS."
     }
   ]
 }
