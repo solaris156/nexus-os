@@ -218,6 +218,10 @@ int main() {
                     if (portMode) runCommand("nexus-ports refresh");
                     packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
                     selected = 0;
+                } else if (key == SDLK_l && portMode && !packages.empty()) {
+                    const auto runtime = packages[selected].runtime;
+                    if (safeId(runtime)) message = runCommand("nexus-ports runtime-install " + runtime).substr(0, 110);
+                    else message = "Port nie deklaruje pojedynczego runtime'u.";
                 } else if (key == SDLK_RETURN && !packages.empty()) {
                     const auto id = packages[selected].id;
                     if (safeId(id)) {
