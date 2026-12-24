@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""NEXUS adapter delegating PortMaster operations to official HarbourMaster."""
+import argparse, json, os, re, subprocess, sys, tempfile
+from pathlib import Path
+
+VERSION = "0.1.0"
+NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,95}$")
+CANDIDATES = (
+    "/userdata/system/PortMaster/harbourmaster",
+    "/userdata/apps/portmaster/PortMaster/harbourmaster",
+    "/userdata/ports/PortMaster/harbourmaster",
+    "/roms/ports/PortMaster/harbourmaster",
+    "/usr/share/portmaster/harbourmaster",
+)
+
+class PortError(Exception):
+    pass
+
+def find_backend():
+    override = os.environ.get("NEXUS_HARBOURMASTER")
+    for value in ([override] if override else []) + list(CANDIDATES):
+        if value:
+            path = Path(value)
+            if path.is_file() and os.access(path, os.X_OK):
+                return path
+    raise PortError("Nie znaleziono HarbourMaster. Zainstaluj oficjalny PortMaster do /userdata/system/PortMaster albo ustaw NEXUS_HARBOURMASTER.")
+
+def safe_name(value):
+    if not NAME_RE.fullmatch(value) or value in (".", "..") or "/" in value or "\\" in value:
+        raise PortError("Nieprawidłowa nazwa portu/runtime'u.")
+    return value
+
+def run_backend(*args):
+    try:
+        result = subprocess.run([str(find_backend()), "--no-check", *args],
+            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
+    except OSError as exc:
+        raise PortError(f"Nie można uruchomić HarbourMaster: {exc}") from exc
+    if result.returncode:
+        raise PortError(result.stdout.strip() or f"HarbourMaster zakończył pracę kodem {result.returncode}.")
+    return result.stdout
+
+def read_catalog():
+    with tempfile.TemporaryDirectory(prefix="nexus-portmaster-") as temp:
+        output = Path(temp) / "ports.json"
+        run_backend("ports.json", str(output))
+        try:
+            data = json.loads(output.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise PortError(f"Nieprawidłowy ports.json z HarbourMaster: {exc}") from exc
+    ports = data.get("ports") if isinstance(data, dict) else None
+    if not isinstance(ports, list):
+        raise PortError("Katalog PortMaster nie zawiera tablicy ports.")
+    result = []
+    for item in ports:
+        if not isinstance(item, dict):
+            continue
+        attr = item.get("attr") if isinstance(item.get("attr"), dict) else {}
+        filename = str(item.get("name") or "")
+        port_id = filename[:-4] if filename.lower().endswith(".zip") else filename
+        title = str(attr.get("title") or port_id or "Nieznany port")
+        if not port_id:
+            port_id = re.sub(r"[^A-Za-z0-9._ -]", "", title).strip()
+        try:
+            port_id = safe_name(port_id)
+        except PortError:
+            continue
+        arch = attr.get("arch") or []
+        if isinstance(arch, str):
+            arch = [arch]
+        result.append({"id": port_id, "title": title,
+            "description": str(attr.get("desc") or ""),
+            "arch": [str(x) for x in arch] if isinstance(arch, list) else [],
+            "runtime": attr.get("runtime"), "ready_to_run": bool(attr.get("rtr", False))})
+    return sorted(result, key=lambda x: x["title"].casefold())
+
+def main():
+    parser = argparse.ArgumentParser(prog="nexus-ports")
+    parser.add_argument("--version", action="version", version=f"NEXUS PortMaster Adapter {VERSION}")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    for name in ("status", "refresh", "list", "runtimes"):
+        sub.add_parser(name)
+    for name in ("install", "remove", "runtime-install"):
+        p = sub.add_parser(name); p.add_argument("name")
+    args = parser.parse_args()
+    try:
+        if args.cmd == "status":
+            print(f"HarbourMaster: {find_backend()}")
+        elif args.cmd == "refresh":
+            print(run_backend("update", "all"))
+        elif args.cmd == "list":
+            ports = read_catalog()
+            for p in ports:
+                print("\t".join((p["id"], p["title"].replace("\t", " "), p["description"].replace("\t", " ")[:180], ",".join(p["arch"]), str(p["runtime"] or ""))))
+            if not ports: print("Brak portów w katalogu.")
+        elif args.cmd == "runtimes":
+            print(run_backend("runtime_list"))
+        elif args.cmd == "install":
+            print(run_backend("install", safe_name(args.name) + ".zip"))
+        elif args.cmd == "remove":
+            print(run_backend("uninstall", safe_name(args.name)))
+        elif args.cmd == "runtime-install":
+            print(run_backend("runtime_check", safe_name(args.name)))
+        return 0
+    except PortError as exc:
+        print(f"nexus-ports: {exc}", file=sys.stderr)
+        return 1
+
+if __name__ == "__main__":
+    raise SystemExit(main())
