@@ -8,6 +8,9 @@ Menu NEXUS OS jest aplikacją SDL2/KMS przeznaczoną dla ekranu 640 × 480 konso
 - Wyszukuje gry w katalogach /userdata/roms/<identyfikator-platformy>.
 - Obsługuje kontroler konsoli oraz klawiaturę podczas prac rozwojowych.
 - Uruchamia RetroArch z przypisanym rdzeniem, jeśli plik rdzenia jest dostępny.
+- Wyświetla poziom naładowania baterii w procentach w górnym pasku; podczas ładowania pokazuje również status ładowania.
+- Odczytuje poziom baterii z interfejsu systemowego Linux `/sys/class/power_supply` i odświeża go co 2 sekundy.
+- Wyświetla `Bateria: --`, jeśli sterownik nie udostępnia poziomu naładowania.
 - Wyświetla potwierdzenie przed wyłączeniem konsoli.
 - Zawiera pozycję Aplikacje, która otwiera menedżer aplikacji NEXUS.
 - Zawiera pozycję PortMaster, która uruchamia oryginalny interfejs PortMaster.
