@@ -63,7 +63,7 @@ Po uruchomieniu systemu:
     nexus-apps run package-id
     nexus-apps remove-app package-id
 
-Oficjalny indeks jest na razie pusty. Można dodawać własne indeksy HTTPS w formacie NEXUS. Menedżer CLI nie ma jeszcze graficznego ekranu, podpisywania indeksów ani natywnych adapterów do repozytoriów PortMaster/muOS/KNULLI/ROCKNIX/Batocera. Szczegóły: [docs/APP_MANAGER.md](docs/APP_MANAGER.md).
+Oficjalny indeks jest na razie pusty. Można dodawać własne indeksy HTTPS w formacie NEXUS. Pakiety można przygotowywać narzędziem `scripts/make-nexus-package.py`. Menedżer CLI nie ma jeszcze graficznego ekranu, podpisywania indeksów ani natywnych adapterów do repozytoriów PortMaster/muOS/KNULLI/ROCKNIX/Batocera. Szczegóły: [docs/APP_MANAGER.md](docs/APP_MANAGER.md).
 
 ## Co jeszcze nie jest gotowe
 
