@@ -1,12 +1,16 @@
 # NEXUS OS
 
-Modularna dystrybucja Linux dla Anbernic RG40XX H (Allwinner H700).
+Modularna dystrybucja Linux dla Anbernic RG40XX H (Allwinner H700). Domyślnym językiem systemu jest polski (`pl_PL.UTF-8`), z obsługą polskich znaków w interfejsie NEXUS.
 
 > **Status: eksperymentalny build.** Repozytorium zawiera Buildroot 2026.11,
 > mainline Linux 7.3.5 z przypiętym zestawem poprawek H700, Mesa/Panfrost,
 > SDL2/KMSDRM, Wi-Fi/Bluetooth, ALSA, launcher SDL2, RetroArch i dwa warianty
 > U-Boot/TF-A (LPDDR3/LPDDR4). Kandydackie obrazy microSD nie zostały jeszcze
 > uruchomione i zweryfikowane na fizycznym RG40XX H.
+
+## Język systemu
+
+NEXUS OS używa polskiego jako domyślnego języka. Ustawienia `pl_PL.UTF-8` są generowane w konfiguracji Buildroot, a profil `/etc/profile.d/nexus-locale.sh` ustawia polskie komunikaty i formaty regionalne. Menu główne, menedżer aplikacji, narzędzia sieciowe i diagnostyczne NEXUS oraz podstawowa dokumentacja są przygotowywane po polsku. Nazwy własne projektów i polecenia techniczne pozostają niezmienione. Interfejsy programów zewnętrznych, takich jak PortMaster i emulatory, zależą od tłumaczeń dostarczanych przez ich autorów.
 
 ## Co już jest w projekcie
 - Buildroot i konfiguracja AArch64 Cortex-A53.
@@ -78,6 +82,7 @@ NEXUS App Manager ma działający backend CLI do indeksów NEXUS, instalacji, li
 Trzeba ustalić, czy konkretna konsola ma LPDDR3 czy LPDDR4 oraz który panel LCD jest zamontowany. Nie wybieraj obrazu DRAM na chybił trafił. W pliku `nexus-boot.conf` wybierany jest wariant panelu: `rg40xx-h` albo `rg40xx-h-v2-panel`. Kandydackie obrazy nie są jeszcze wydaniem stabilnym.
 
 ## Dokumentacja
+- [Język i lokalizacja](docs/LOCALIZATION.md)
 - [Architektura](docs/ARCHITECTURE.md)
 - [Audyt sprzętu](docs/HARDWARE_AUDIT.md)
 - [Stos sprzętowy](docs/HARDWARE_STACK.md)
