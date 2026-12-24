@@ -16,6 +16,8 @@ external/package/nexus-app-manager/Config.in
 external/package/nexus-app-manager/nexus-app-manager.mk
 external/package/nexus-app-manager/LICENSE
 external/package/nexus-app-manager/src/nexus-apps
+scripts/test-nexus-app-manager.py
+docs/APP_MANAGER.md
 repository/index.json
 external/package/nexus-base/nexus-base.mk
 external/package/nexus-base/src/nexus-diagnostics
@@ -78,7 +80,8 @@ sh -n external/package/nexus-base/S02nexus-data
 sh -n external/package/nexus-base/S40nexus-wifi
 sh -n external/package/nexus-base/nexus-wifi
 sh -n external/package/nexus-launcher/S99nexus-launcher
-python3 -m py_compile scripts/validate-repositories.py external/package/nexus-app-manager/src/nexus-apps
+python3 -m py_compile scripts/validate-repositories.py scripts/test-nexus-app-manager.py external/package/nexus-app-manager/src/nexus-apps
+python3 scripts/test-nexus-app-manager.py
 
 echo "Repository structure and shell syntax look valid."
 echo "This does not prove that the images boot on physical RG40XX H hardware."
