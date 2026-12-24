@@ -100,3 +100,26 @@ Katalog `configs/repositories.json` jest źródłem danych dla przyszłego NEXUS
 ## Oficjalne adresy
 
 Pełne adresy i typy źródeł są utrzymywane w `configs/repositories.json`. Przed uruchomieniem automatycznego pobierania należy sprawdzić aktualność adresu, dostępność API i warunki licencyjne danego projektu.
+
+
+## Dodatkowe źródła z materiału użytkownika
+
+| Źródło | Rola | Status w NEXUS OS |
+|---|---|---|
+| RetroPie Setup | Skrypty instalacyjne, integracja emulatorów i frontendów | Wyłącznie źródło referencyjne. Nie uruchamiać instalatora RetroPie bezpośrednio w NEXUS; wybierać i portować pojedyncze moduły. |
+| scrcpy | Wyświetlanie i sterowanie telefonem Android z komputera | Narzędzie hosta, nie aplikacja dla RG40XX H. Przydatne na komputerze serwisowym, ale nie jest elementem systemu konsoli. |
+| Xfce | Opcjonalne środowisko graficzne | Kandydat eksperymentalny. Nie włączać domyślnie ze względu na 1 GB RAM, mały ekran i koszt zasobów. |
+| Universal ROM Tools | Narzędzia do zarządzania biblioteką ROM-ów | Wpis referencyjny bez adresu źródłowego. Nie pobierać ani nie instalować, dopóki nie zostanie ustalony oficjalny projekt. |
+
+### Rozróżnienie: źródła, aplikacje i pakiety
+
+Katalog w `configs/repositories.json` opisuje projekty, z których można czerpać kod, dokumentację lub metadane. Nie jest on sam w sobie katalogiem gotowych instalatorów. NEXUS App Manager 0.1.0 instaluje wyłącznie paczki z indeksów w formacie NEXUS. Nie należy traktować wpisu `source_build`, `reference_only` ani `manual_review` jako zgody na instalację gotowego pliku binarnego.
+
+W szczególności:
+
+- PortMaster wymaga dedykowanego adaptera i sprawdzania zależności każdego portu.
+- RetroPie, muOS, KNULLI, ROCKNIX i Batocera pozostają źródłami referencyjnymi; ich skrypty i pakiety nie mogą być uruchamiane bezpośrednio na NEXUS.
+- scrcpy działa na komputerze sterującym i obsługuje urządzenia Android, a nie konsolę RG40XX H.
+- Xfce może być osobnym wariantem desktopowym, ale nie powinien być częścią domyślnego obrazu.
+- Universal ROM Tools pozostaje pozycją nierozpoznaną do czasu potwierdzenia oficjalnego adresu.
+
