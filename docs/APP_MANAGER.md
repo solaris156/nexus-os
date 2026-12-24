@@ -129,3 +129,8 @@ Upload the generated archive to the HTTPS URL, then add the printed record to th
 - Installed manifest: `/userdata/apps/<id>/.nexus-manifest.json`
 
 For host-side tests, `NEXUS_DATA_ROOT=/tmp/nexus-test-data` redirects persistent storage to a temporary directory.
+
+
+## Powiązanie z katalogiem źródeł
+
+`configs/repositories.json` zawiera źródła projektów i ich sposób integracji. `configs/software-matrix.json` opisuje status poszczególnych programów na RG40XX H. Żaden z tych plików nie jest indeksem instalacyjnym. Interfejs App Manager 0.1.0 nie przegląda jeszcze macierzy ani nie instaluje bezpośrednio projektów z tych źródeł; do instalacji nadal potrzebny jest indeks HTTPS w formacie NEXUS i przygotowana paczka `.nexus`. Zobacz [SOFTWARE_MATRIX.md](SOFTWARE_MATRIX.md).
