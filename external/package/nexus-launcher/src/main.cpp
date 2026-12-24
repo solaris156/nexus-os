@@ -292,7 +292,7 @@ int main() {
 
     while (running) {
         const Uint32 now = SDL_GetTicks();
-        if (now - lastBatteryCheck >= 2000) {
+        if (now - lastBatteryCheck >= 60000) {
             battery = batteryStatus();
             lastBatteryCheck = now;
         }
