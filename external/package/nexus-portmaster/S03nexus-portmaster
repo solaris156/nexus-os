@@ -1,0 +1,51 @@
+#!/bin/sh
+#
+# Install the pinned upstream PortMaster bundle to persistent userdata once.
+#
+PM_SOURCE=/usr/share/nexus-portmaster/PortMaster
+PM_TARGET=/userdata/system/PortMaster
+PM_VERSION=/usr/share/nexus-portmaster/version
+
+case "$1" in
+  start)
+    [ -d /userdata ] || exit 0
+    mkdir -p /userdata/system /userdata/roms/ports
+    if [ -x "$PM_TARGET/pugwash" ] && [ -x "$PM_TARGET/harbourmaster" ]; then
+      exit 0
+    fi
+    if [ -e "$PM_TARGET" ]; then
+      echo "NEXUS PortMaster: existing directory found; refusing to overwrite it."
+      exit 0
+    fi
+    if [ ! -x "$PM_SOURCE/pugwash" ] || [ ! -x "$PM_SOURCE/harbourmaster" ]; then
+      echo "NEXUS PortMaster: bundled upstream files are missing."
+      exit 0
+    fi
+    tmp="/userdata/system/.PortMaster.install.$$"
+    rm -rf "$tmp"
+    mkdir -p "$tmp"
+    if cp -a "$PM_SOURCE" "$tmp/PortMaster"; then
+      chmod 0755 "$tmp/PortMaster/pugwash" "$tmp/PortMaster/harbourmaster" 2>/dev/null || true
+      find "$tmp/PortMaster" -type f -name '*.sh' -exec chmod 0755 {} \; 2>/dev/null || true
+      if [ -f "$PM_VERSION" ]; then
+        cp "$PM_VERSION" "$tmp/PortMaster/.nexus-upstream-version"
+      fi
+      if mv "$tmp/PortMaster" "$PM_TARGET"; then
+        echo "NEXUS PortMaster: installed in $PM_TARGET"
+      else
+        echo "NEXUS PortMaster: could not activate installation."
+        rm -rf "$tmp"
+      fi
+    else
+      echo "NEXUS PortMaster: copy failed."
+      rm -rf "$tmp"
+    fi
+    ;;
+  stop)
+    ;;
+  *)
+    echo "Usage: $0 {start|stop}"
+    exit 1
+    ;;
+esac
+exit 0
