@@ -41,3 +41,8 @@ scrcpy służy do obsługi telefonów Android z komputera. Nie steruje bezpośre
 H700 ma cztery rdzenie Cortex-A53 i 1 GB RAM. Architektura ARM64 sama w sobie nie gwarantuje wydajności. Nie należy obiecywać płynnego działania emulatora tylko dlatego, że da się go skompilować. Każdy nowy emulator i port musi przejść testy CPU, GPU, pamięci, sterowania, dźwięku i temperatury na urządzeniu.
 
 ROM-y, BIOS-y, obrazy gier i komercyjne zasoby graficzne nie są dołączane do NEXUS OS.
+
+
+## Tiny Scraper
+
+Tiny Scraper (Julioevm) to narzędzie kierowane do urządzeń Anbernic RGXX, w tym RG40XX H. Pobiera okładki i grafiki z ScreenScraper. Jest innym projektem niż Skraper i Skyscraper. W NEXUS OS ma status kandydata do adaptacji: wymagane jest dostosowanie ścieżek, zależności Pythona, SDL2/Pillow i sposobu obsługi kontrolera. Gotowego archiwum dla stock firmware nie należy instalować bezpośrednio.
