@@ -1,0 +1,6 @@
+config BR2_PACKAGE_NEXUS_YTDLP
+	bool "yt-dlp (ARM64 standalone release)"
+	depends on BR2_aarch64
+	help
+	  Optional standalone yt-dlp binary for ARM64. Update deliberately by
+	  changing the pinned release and its SHA-256 digest.
