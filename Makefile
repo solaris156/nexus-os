@@ -2,7 +2,7 @@
 
 help:
 	@echo "NEXUS OS development helpers"
-	@echo "  make validate      Validate repository structure and shell syntax"
+	@echo "  make validate      Validate repository structure, shell syntax and source catalog"
 	@echo "  make host-check    Check basic host tools"
 	@echo "  make config-info   Show the canonical Buildroot defconfig"
 	@echo "  make build-rootfs  Build kernel, rootfs, U-Boot and candidate SD images"
@@ -10,6 +10,7 @@ help:
 
 validate:
 	sh ./scripts/validate-tree.sh
+	python3 ./scripts/validate-repositories.py
 
 host-check:
 	sh ./scripts/check-host.sh
