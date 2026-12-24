@@ -17,7 +17,7 @@ LOADER.exec_module(APP)
 
 class Tests(unittest.TestCase):
     def test_safe_names(self):
-        for value in ("../bad", "/tmp/bad", "bad/name", "bad\\\\name"):
+        for value in ("../bad", "/tmp/bad", "bad/name", "bad\\\name"):
             with self.assertRaises(APP.PortError):
                 APP.safe_name(value)
         self.assertEqual(APP.safe_name("2048"), "2048")
@@ -25,7 +25,7 @@ class Tests(unittest.TestCase):
     def test_backend_discovery(self):
         with tempfile.TemporaryDirectory() as temp:
             fake = Path(temp) / "harbourmaster"
-            fake.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            fake.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             fake.chmod(0o755)
             with patch.dict(os.environ, {"NEXUS_HARBOURMASTER": str(fake)}):
                 self.assertEqual(APP.find_backend(), fake)
