@@ -31,7 +31,7 @@ Uwzględnione grupy:
 - gry i porty: PortMaster oraz PortMaster Runtimes jako dwa osobne komponenty;
 - emulatory: RetroArch, Libretro Cores, Libretro Buildbot, PPSSPP, Flycast, MAME, DOSBox Staging oraz referencyjnie Dolphin, DuckStation i PCSX2;
 - grafika i multimedia: Linux, Mesa, freedesktop.org, SDL i zasoby interfejsu;
-- aplikacje i narzędzia: OpenSSH, Syncthing, rclone, aria2, yt-dlp (t-dl) i File Browser; są ujęte w katalogu, ale wymagają osobnych pakietów NEXUS i testów;
+- aplikacje i narzędzia: OpenSSH, Syncthing, rclone, yt-dlp (t-dl) i File Browser mają opcjonalne receptury Buildroot; aria2 ma wstępną recepturę na gałęzi roboczej, której suma źródła i kompilacja wymagają potwierdzenia;
 - hosting kodu: GitHub, GitLab, Codeberg i SourceForge; dodatkowo RetroPie Setup, scrcpy (narzędzie hosta), Xfce (opcjonalny desktop) i nierozpoznane jeszcze Universal ROM Tools.
 
 Źródła zewnętrzne są katalogowane, ale nie są automatycznie uznawane za bezpieczne lub zgodne. scrcpy jest narzędziem dla komputera obsługującego Androida, a nie dla samej konsoli; Xfce pozostaje opcjonalnym wariantem ze względu na ograniczone zasoby H700. Universal ROM Tools jest zapisany jako nierozpoznane źródło bez linku, dopóki nie zostanie potwierdzony oficjalny projekt. Tiny Scraper jest osobnym kandydatem do adaptacji na RG40XX H. Każdy pakiet wymaga sprawdzenia architektury, ABI, zależności, licencji i pochodzenia. Binaria innych dystrybucji nie są instalowane bezpośrednio do bazowego rootfs NEXUS OS.
