@@ -294,7 +294,7 @@ int main() {
         }
         fill(renderer, 0, 416, 640, 24, PANEL);
         drawText(renderer, small, message, 14, 421, WARN);
-        drawText(renderer, small, "A / ENTER: instaluj   START / L: runtime   X / R: odśwież   P / Y: katalog   B / ESC: wróć", 18, 448, MUTED);
+        drawText(renderer, small, "A / ENTER: instaluj   START / L: runtime   X / R: odśwież   P / Y: PortMaster   B / ESC: wróć", 18, 448, MUTED);
         SDL_RenderPresent(renderer);
         if (!busy) SDL_Delay(16);
     }
