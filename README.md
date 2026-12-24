@@ -88,6 +88,7 @@ Trzeba ustalić, czy konkretna konsola ma LPDDR3 czy LPDDR4 oraz który panel LC
 - [Sieć i audio](docs/NETWORK_AUDIO.md)
 - [Katalog repozytoriów](docs/REPOSITORIES.md)
 - [Macierz oprogramowania i zgodności H700](docs/SOFTWARE_MATRIX.md)
+- [Usługi opcjonalne i dodatkowe emulatory](docs/OPTIONAL_COMPONENTS.md)
 - [NEXUS App Manager](docs/APP_MANAGER.md)
 - [Łańcuch rozruchu](docs/BOOT_CHAIN.md)
 - [Konfiguracja VM](docs/VM_SETUP.md)
