@@ -1,5 +1,6 @@
 menu "NEXUS OS packages"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-base/Config.in"
+source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-app-manager/Config.in"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-uboot-h700/Config.in"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-launcher/Config.in"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-retroarch/Config.in"
