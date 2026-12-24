@@ -4,7 +4,6 @@ config BR2_PACKAGE_NEXUS_APP_MANAGER
 	depends on BR2_PACKAGE_SDL2
 	depends on BR2_PACKAGE_SDL2_TTF
 	help
-	  NEXUS OS application manager. Installs the nexus-apps CLI for
-	  browsing HTTPS JSON indexes and installing verified .nexus packages
-	  into the persistent /userdata/apps directory. Does not install into
-	  the base root filesystem.
+	  NEXUS OS application manager. Installs nexus-apps for verified NEXUS
+	  packages and nexus-ports as an adapter to the separately installed
+	  official PortMaster HarbourMaster backend.
