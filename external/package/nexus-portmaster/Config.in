@@ -1,0 +1,8 @@
+config BR2_PACKAGE_NEXUS_PORTMASTER
+	bool "nexus-portmaster"
+	depends on BR2_PACKAGE_PYTHON3
+	depends on BR2_PACKAGE_SDL2
+	help
+	  Installs the official PortMaster GUI and HarbourMaster release bundle
+	  into the NEXUS rootfs. On first boot it is copied to persistent
+	  /userdata/system/PortMaster. Ports and runtimes are stored on userdata.
