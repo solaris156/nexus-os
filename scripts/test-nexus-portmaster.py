@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Offline tests for NEXUS PortMaster adapter."""
+"""Offline tests for the NEXUS wrapper around the upstream PortMaster CLI."""
 import importlib.util
-import os
 import tempfile
 import unittest
 from importlib.machinery import SourceFileLoader
@@ -22,18 +21,26 @@ class Tests(unittest.TestCase):
                 APP.safe_name(value)
         self.assertEqual(APP.safe_name("2048"), "2048")
 
-    def test_backend_discovery(self):
+    def test_nexus_environment(self):
+        with patch.dict("os.environ", {}, clear=True):
+            env = APP.environment()
+        self.assertEqual(env["XDG_DATA_HOME"], "/userdata/system")
+        self.assertEqual(env["HM_TOOLS_DIR"], "/userdata/system")
+        self.assertEqual(env["HM_PORTS_DIR"], "/userdata/roms/ports")
+        self.assertEqual(env["SDL_VIDEODRIVER"], "kmsdrm")
+        self.assertEqual(env["SDL_AUDIODRIVER"], "alsa")
+
+    def test_backend_command_delegation(self):
         with tempfile.TemporaryDirectory() as temp:
             fake = Path(temp) / "harbourmaster"
             fake.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             fake.chmod(0o755)
-            with patch.dict(os.environ, {"NEXUS_HARBOURMASTER": str(fake)}):
-                self.assertEqual(APP.find_backend(), fake)
-
-    def test_backend_missing(self):
-        with patch.dict(os.environ, {"NEXUS_HARBOURMASTER": "/does/not/exist"}):
-            with self.assertRaises(APP.PortError):
-                APP.find_backend()
+            completed = __import__("subprocess").CompletedProcess([str(fake), "runtimes_list"], 0, "runtime-aarch64", "")
+            with patch.object(APP, "BACKEND", fake), patch.object(APP.subprocess, "run", return_value=completed) as run:
+                output = APP.run_tool(fake, "runtimes_list")
+            self.assertEqual(output, "runtime-aarch64")
+            self.assertEqual(run.call_args.args[0], [str(fake), "runtimes_list"])
+            self.assertEqual(run.call_args.kwargs["cwd"], str(APP.PM_DIR))
 
 
 if __name__ == "__main__":
