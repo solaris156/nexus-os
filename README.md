@@ -21,8 +21,23 @@ Modularna dystrybucja Linux dla Anbernic RG40XX H (Allwinner H700).
 - Rdzenie libretro Gambatte (Game Boy), mGBA (Game Boy Advance) i FCEUmm (NES).
 - PPSSPP 2.0.2 jako osobny emulator PSP, z SDL3/SDL3_ttf i renderowaniem EGL/OpenGL ES; Vulkan wyłączony dla H700.
 
+## Katalog zewnętrznych źródeł
+
+Projekt ma centralny katalog kandydackich źródeł w `configs/repositories.json` oraz zasady integracji w [docs/REPOSITORIES.md](docs/REPOSITORIES.md).
+
+Uwzględnione grupy:
+- firmware i projekty H700: StockOS Modification, muOS, KNULLI, ROCKNIX, Batocera i MinUI;
+- gry i porty: PortMaster oraz jego runtime'y;
+- emulatory: RetroArch, Libretro, PPSSPP i kolejne projekty do oceny;
+- grafika i multimedia: Linux, Mesa, freedesktop.org, SDL i zasoby interfejsu;
+- aplikacje i narzędzia: OpenSSH, Syncthing, rclone, aria2, File Browser i inne;
+- hosting kodu: GitHub, GitLab, Codeberg i SourceForge.
+
+Źródła zewnętrzne są katalogowane, ale nie są automatycznie uznawane za bezpieczne lub zgodne. Każdy pakiet wymaga sprawdzenia architektury, ABI, zależności, licencji i pochodzenia. Binaria innych dystrybucji nie są instalowane bezpośrednio do bazowego rootfs NEXUS OS.
+
 ## Budowanie
-W Ubuntu x86_64:
+
+Środowiskiem deweloperskim jest Debian 13 AMD64 (np. minimalna instalacja w UTM). Ubuntu nie jest wymagane.
 
     make validate
     make host-check
@@ -32,22 +47,20 @@ Skrypt pobiera Buildroot 2026.11, kompiluje kernel, rootfs, U-Boot i składa:
 - nexus-os-rg40xx-h-lpddr3.img
 - nexus-os-rg40xx-h-lpddr4.img
 
-Domyślnie używa dwóch zadań równoległych i katalogu ~/nexus-work.
-Można zmienić katalog przez NEXUS_WORKDIR i liczbę zadań przez JOBS.
+Domyślnie używa dwóch zadań równoległych i katalogu `~/nexus-work`.
+Można zmienić katalog przez `NEXUS_WORKDIR` i liczbę zadań przez `JOBS`.
 
 ## Co jeszcze nie jest gotowe
-Dostępne są rdzenie Game Boy, Game Boy Advance i NES oraz PPSSPP dla PSP. PPSSPP wymaga testów wydajności i kompatybilności na fizycznym RG40XX H. Kolejne systemy,
-m.in. SNES i PlayStation, wymagają dodania i przetestowania odpowiednich
-rdzeni. BIOS-y i ROM-y nie są dołączane do projektu.
 
-Kandydackie obrazy wymagają testów sprzętowych: panel, sterowanie, dźwięk,
-Wi-Fi, Bluetooth, bateria, uśpienie i stabilność.
+Dostępne są rdzenie Game Boy, Game Boy Advance i NES oraz PPSSPP dla PSP. PPSSPP wymaga testów wydajności i kompatybilności na fizycznym RG40XX H. Kolejne systemy, m.in. SNES i PlayStation, wymagają dodania i przetestowania odpowiednich rdzeni. BIOS-y i ROM-y nie są dołączane do projektu.
+
+Kandydackie obrazy wymagają testów sprzętowych: panel, sterowanie, dźwięk, Wi-Fi, Bluetooth, bateria, uśpienie i stabilność.
+
+NEXUS Repository Manager jest na tym etapie specyfikacją i katalogiem źródeł. Adaptery instalacyjne, podpisywanie paczek, rollback i automatyczne aktualizacje wymagają dalszej implementacji.
 
 ## Ważne przed testem
-Trzeba ustalić, czy konkretna konsola ma LPDDR3 czy LPDDR4 oraz który panel
-LCD jest zamontowany. Nie wybieraj obrazu DRAM na chybił trafił. W pliku
-nexus-boot.conf wybierany jest wariant panelu: rg40xx-h albo
-rg40xx-h-v2-panel. Kandydackie obrazy nie są jeszcze wydaniem stabilnym.
+
+Trzeba ustalić, czy konkretna konsola ma LPDDR3 czy LPDDR4 oraz który panel LCD jest zamontowany. Nie wybieraj obrazu DRAM na chybił trafił. W pliku `nexus-boot.conf` wybierany jest wariant panelu: `rg40xx-h` albo `rg40xx-h-v2-panel`. Kandydackie obrazy nie są jeszcze wydaniem stabilnym.
 
 ## Dokumentacja
 - [Architektura](docs/ARCHITECTURE.md)
@@ -58,6 +71,7 @@ rg40xx-h-v2-panel. Kandydackie obrazy nie są jeszcze wydaniem stabilnym.
 - [Launcher](docs/LAUNCHER.md)
 - [Rdzenie emulatorów](docs/CORES.md)
 - [Sieć i audio](docs/NETWORK_AUDIO.md)
+- [Katalog repozytoriów](docs/REPOSITORIES.md)
 - [Łańcuch rozruchu](docs/BOOT_CHAIN.md)
 - [Konfiguracja VM](docs/VM_SETUP.md)
 - [Plan rozwoju](docs/ROADMAP.md)
