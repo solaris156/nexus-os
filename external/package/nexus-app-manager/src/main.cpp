@@ -71,7 +71,7 @@ static std::string runCommand(const std::string &command) {
 static bool safeId(const std::string &id) {
     if (id.empty() || id.size() > 64) return false;
     return std::all_of(id.begin(), id.end(), [](unsigned char c) {
-        return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
                c == '.' || c == '_' || c == '-';
     });
 }
@@ -105,6 +105,37 @@ static std::vector<Package> parsePackages(const std::string &output) {
         current = &packages.back();
     }
     return packages;
+}
+
+static std::vector<Package> refreshPortPackages(std::string &message) {
+    const std::string listing = runCommand("nexus-ports list");
+    std::vector<Package> ports;
+    std::istringstream input(listing);
+    std::string line;
+    while (std::getline(input, line)) {
+        std::istringstream fields(line);
+        std::string id, title, description, arch, runtime;
+        if (!std::getline(fields, id, '\t')) continue;
+        if (!std::getline(fields, title, '\t')) continue;
+        std::getline(fields, description, '\t');
+        std::getline(fields, arch, '\t');
+        std::getline(fields, runtime, '\t');
+        if (!safeId(id)) continue;
+        Package port;
+        port.id = id;
+        port.label = title + (arch.empty() ? "" : " [" + arch + "]");
+        port.description = description;
+        ports.push_back(std::move(port));
+    }
+    if (ports.empty()) {
+        message = listing.find("Nie znaleziono HarbourMaster") != std::string::npos ||
+                  listing.find("Nie znaleziono") != std::string::npos
+            ? "Zainstaluj PortMaster. Szczegóły: nexus-ports status."
+            : "Brak portów lub nie można odczytać katalogu.";
+    } else {
+        message = "PortMaster: dostępne porty: " + std::to_string(ports.size());
+    }
+    return ports;
 }
 
 static std::vector<Package> refreshPackages(std::string &message) {
@@ -174,14 +205,16 @@ int main() {
                 else if (key == SDLK_DOWN && selected + 1 < static_cast<int>(packages.size())) ++selected;
                 else if (key == SDLK_r) {
                     message = "Odświeżanie repozytoriów...";
-                    packages = refreshPackages(message);
+                    packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
                     selected = 0;
                 } else if (key == SDLK_RETURN && !packages.empty()) {
                     const auto id = packages[selected].id;
                     if (safeId(id)) {
                         busy = true;
                         message = "Instalowanie " + id + "...";
-                        const std::string result = runCommand("nexus-apps install " + id);
+                        const std::string result = portMode
+                            ? runCommand("nexus-ports install " + id)
+                            : runCommand("nexus-apps install " + id);
                         message = result.substr(0, 110);
                         busy = false;
                     }
@@ -194,14 +227,17 @@ int main() {
                 else if (button == SDL_CONTROLLER_BUTTON_DPAD_DOWN && selected + 1 < static_cast<int>(packages.size())) ++selected;
                 else if (button == SDL_CONTROLLER_BUTTON_X) {
                     message = "Odświeżanie repozytoriów...";
-                    packages = refreshPackages(message);
+                    if (portMode) runCommand("nexus-ports refresh");
+                    packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
                     selected = 0;
                 } else if (button == SDL_CONTROLLER_BUTTON_A && !packages.empty()) {
                     const auto id = packages[selected].id;
                     if (safeId(id)) {
                         busy = true;
                         message = "Instalowanie " + id + "...";
-                        const std::string result = runCommand("nexus-apps install " + id);
+                        const std::string result = portMode
+                            ? runCommand("nexus-ports install " + id)
+                            : runCommand("nexus-apps install " + id);
                         message = result.substr(0, 110);
                         busy = false;
                     }
@@ -214,7 +250,7 @@ int main() {
         fill(renderer, 0, 0, 640, 58, PANEL);
         fill(renderer, 0, 56, 640, 2, ACCENT);
         drawText(renderer, large, "NEXUS APP MANAGER", 20, 15, FG);
-        drawText(renderer, small, "KATALOG APLIKACJI I DODATKÓW", 350, 24, MUTED);
+        drawText(renderer, small, portMode ? "PORTMASTER - PORTY GIER" : "KATALOG APLIKACJI NEXUS", 350, 24, MUTED);
 
         if (packages.empty()) {
             fill(renderer, 28, 115, 584, 210, CARD);
@@ -223,7 +259,7 @@ int main() {
             drawText(renderer, small, "Dodaj indeks NEXUS przez polecenie nexus-apps repo add.", 50, 220, MUTED);
             drawText(renderer, small, "X / R: odśwież katalog", 50, 270, ACCENT);
         } else {
-            drawText(renderer, small, "Dostępne pakiety: " + std::to_string(packages.size()), 24, 76, MUTED);
+            drawText(renderer, small, (portMode ? "Porty: " : "Dostępne pakiety: ") + std::to_string(packages.size()), 24, 76, MUTED);
             const int start = std::max(0, selected - 8);
             for (int i = start; i < static_cast<int>(packages.size()) && i < start + 10; ++i) {
                 const int y = 110 + (i - start) * 29;
@@ -234,7 +270,7 @@ int main() {
         }
         fill(renderer, 0, 416, 640, 24, PANEL);
         drawText(renderer, small, message, 14, 421, WARN);
-        drawText(renderer, small, "A / ENTER: instaluj   X / R: odśwież   B / ESC: wróć", 18, 448, MUTED);
+        drawText(renderer, small, "A / ENTER: instaluj   X / R: odśwież   P / Y: katalog   B / ESC: wróć", 18, 448, MUTED);
         SDL_RenderPresent(renderer);
         if (!busy) SDL_Delay(16);
     }
