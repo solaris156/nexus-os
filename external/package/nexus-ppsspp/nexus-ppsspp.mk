@@ -3,7 +3,9 @@
 ################################################################################
 
 NEXUS_PPSSPP_VERSION = facf1f401c5fe1cf56c66463352c80ec1f2f7419
-NEXUS_PPSSPP_SITE = $(call github,hrydgard,ppsspp,$(NEXUS_PPSSPP_VERSION))
+NEXUS_PPSSPP_SITE = https://github.com/hrydgard/ppsspp.git
+NEXUS_PPSSPP_SITE_METHOD = git
+NEXUS_PPSSPP_GIT_SUBMODULES = YES
 NEXUS_PPSSPP_LICENSE = GPL-2.0+
 NEXUS_PPSSPP_LICENSE_FILES = LICENSE.TXT
 NEXUS_PPSSPP_DEPENDENCIES = host-pkgconf sdl3 sdl3_ttf alsa-lib zlib libpng
