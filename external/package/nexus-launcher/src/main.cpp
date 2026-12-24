@@ -343,7 +343,7 @@ int main() {
         rect(renderer, 0, 0, 640, 58, C_PANEL);
         rect(renderer, 0, 56, 640, 2, C_ACCENT);
         text(renderer, large, "NEXUS OS", 22, 14, C_TEXT);
-        text(renderer, small, "SYSTEM DO GIER  |  WERSJA ROZWOJOWA", 210, 22, C_MUTED);
+        text(renderer, small, "SYSTEM GIER  |  WERSJA ROZWOJOWA", 210, 22, C_MUTED);
 
         if (powerConfirm) {
             rect(renderer, 90, 150, 460, 160, C_PANEL);
@@ -379,8 +379,8 @@ int main() {
                 rect(renderer, x, y, 184, 76, i == selectedSystem ? C_SELECTED : C_CARD);
                 text(renderer, font, systems[i].name, x + 12, y + 12, C_TEXT);
                 const std::string subtitle = systems[i].id == "apps"
-                    ? "instaluj aplikacje"
-                    : (systems[i].id == "portmaster" ? "porty i gry Linux" : std::to_string(systems[i].roms.size()) + " gier");
+                    ? "instaluj programy"
+                    : (systems[i].id == "portmaster" ? "porty i gry systemu Linux" : std::to_string(systems[i].roms.size()) + " gier");
                 text(renderer, small, subtitle, x + 12, y + 43, C_MUTED);
             }
             text(renderer, small, "A: wybierz   START: zasilanie   P: wyłącz", 24, 448, C_MUTED);
