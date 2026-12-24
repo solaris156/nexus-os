@@ -1,6 +1,6 @@
 # NEXUS App Manager
 
-NEXUS App Manager 0.1.0 is the first functional package-management backend for NEXUS OS. It is a command-line tool named `nexus-apps`; a graphical SDL screen is a later milestone.
+NEXUS App Manager 0.1.0 includes a command-line backend named `nexus-apps` and a basic SDL2 interface named `nexus-app-manager-ui`, accessible from the NEXUS launcher tile **Aplikacje**.
 
 ## Current capabilities
 
@@ -15,7 +15,7 @@ NEXUS App Manager 0.1.0 is the first functional package-management backend for N
 - List, run and remove installed applications.
 - Replace an existing app directory atomically, retaining the old directory until the new payload is in place.
 
-The manager does not modify the base root filesystem, kernel, bootloader or system libraries.
+The manager does not modify the base root filesystem, kernel, bootloader or system libraries. The GUI currently lists and installs packages; adding a new custom index is done with the CLI.
 
 ## Commands
 
@@ -117,10 +117,10 @@ Upload the generated archive to the HTTPS URL, then add the printed record to th
 
 - HTTPS and SHA-256 protect transport and detect archive mismatch, but an unsigned index is not a cryptographic publisher identity. A compromised index could replace both URL and digest.
 - Signature verification and key management are not implemented in version 0.1.0. Do not treat community indexes as trusted merely because they use HTTPS.
-- The manager only accepts the NEXUS JSON index format today. PortMaster, muOS, KNULLI, ROCKNIX and Batocera are catalogued as upstream/reference sources; their native package formats are not yet imported by this CLI.
+- The manager only accepts the NEXUS JSON index format today. PortMaster, muOS, KNULLI, ROCKNIX and Batocera are catalogued as upstream/reference sources; their native package formats are not yet imported.
 - Applications execute with the permissions of the user launching them. Do not install packages from sources you do not trust. A restricted application user and graphical permission model remain future work.
 - Package installation requires sufficient free space on the writable `NEXUSDATA` partition.
-- The official index currently contains no packages. The manager's backend is integrated, but the graphical interface and external-source adapters are not yet implemented.
+- The official index currently contains no packages. The graphical screen is a basic first version; category filtering, package details, adding repositories from the UI and external-source adapters remain future work.
 
 ## Storage
 
