@@ -1,6 +1,8 @@
 config BR2_PACKAGE_NEXUS_APP_MANAGER
 	bool "nexus-app-manager"
 	depends on BR2_PACKAGE_PYTHON3
+	depends on BR2_PACKAGE_SDL2
+	depends on BR2_PACKAGE_SDL2_TTF
 	help
 	  NEXUS OS application manager. Installs the nexus-apps CLI for
 	  browsing HTTPS JSON indexes and installing verified .nexus packages
