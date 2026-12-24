@@ -1,0 +1,458 @@
+#!/usr/bin/env python3
+"""NEXUS App Manager: safe, data-partition-only application package manager."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import ssl
+import stat
+import sys
+import tarfile
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path, PurePosixPath
+
+VERSION = "0.1.0"
+DEFAULT_INDEX = "https://raw.githubusercontent.com/solaris156/nexus-os/main/repository/index.json"
+ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
+SHA_RE = re.compile(r"^[a-fA-F0-9]{64}$")
+MAX_DOWNLOAD = 256 * 1024 * 1024
+MAX_FILES = 10000
+MAX_EXPANDED = 512 * 1024 * 1024
+TIMEOUT = 30
+
+
+class AppError(Exception):
+    pass
+
+
+def data_root() -> Path:
+    return Path(os.environ.get("NEXUS_DATA_ROOT", "/userdata")).resolve()
+
+
+def state_dir() -> Path:
+    return data_root() / "system" / "nexus"
+
+
+def apps_dir() -> Path:
+    return data_root() / "apps"
+
+
+def repo_file() -> Path:
+    return state_dir() / "repositories.json"
+
+
+def ensure_state() -> None:
+    state_dir().mkdir(parents=True, exist_ok=True)
+    apps_dir().mkdir(parents=True, exist_ok=True)
+    path = repo_file()
+    if not path.exists():
+        save_repos([{"id": "nexus-official", "name": "NEXUS OS Official", "index": DEFAULT_INDEX, "enabled": True}])
+
+
+def load_json(path: Path, default):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return default
+    except (OSError, json.JSONDecodeError) as exc:
+        raise AppError(f"Nie można odczytać {path}: {exc}") from exc
+
+
+def save_json_atomic(path: Path, value) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=".nexus-", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(value, handle, ensure_ascii=False, indent=2)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_name, path)
+    except Exception:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
+
+
+def load_repos():
+    ensure_state()
+    data = load_json(repo_file(), [])
+    if not isinstance(data, list):
+        raise AppError("Plik repozytoriów ma nieprawidłowy format.")
+    return data
+
+
+def save_repos(repos) -> None:
+    save_json_atomic(repo_file(), repos)
+
+
+def require_https(url: str) -> str:
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        raise AppError("Dozwolone są wyłącznie adresy HTTPS bez danych logowania.")
+    return url
+
+
+def fetch_bytes(url: str, limit: int) -> bytes:
+    require_https(url)
+    request = urllib.request.Request(url, headers={"User-Agent": f"NEXUS-App-Manager/{VERSION}"})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT, context=ssl.create_default_context()) as response:
+            final_url = response.geturl()
+            require_https(final_url)
+            length = response.headers.get("Content-Length")
+            if length and int(length) > limit:
+                raise AppError("Plik przekracza dozwolony rozmiar.")
+            data = response.read(limit + 1)
+            if len(data) > limit:
+                raise AppError("Plik przekracza dozwolony rozmiar.")
+            return data
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        raise AppError(f"Błąd pobierania {url}: {exc}") from exc
+
+
+def load_index(repo):
+    raw = fetch_bytes(repo["index"], 8 * 1024 * 1024)
+    try:
+        index = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise AppError(f"Nieprawidłowy indeks repozytorium {repo['name']}: {exc}") from exc
+    if not isinstance(index, dict) or index.get("schema_version") != 1:
+        raise AppError(f"Nieobsługiwana wersja indeksu: {repo['name']}")
+    packages = index.get("packages")
+    if not isinstance(packages, list):
+        raise AppError(f"Indeks {repo['name']} nie zawiera listy packages.")
+    for item in packages:
+        validate_package_record(item)
+    return packages
+
+
+def validate_package_record(item) -> None:
+    required = ("id", "name", "version", "arch", "description", "url", "sha256", "entrypoint")
+    if not isinstance(item, dict) or any(key not in item for key in required):
+        raise AppError("Wpis pakietu nie zawiera wymaganych pól.")
+    if not ID_RE.fullmatch(str(item["id"])):
+        raise AppError("Nieprawidłowy identyfikator pakietu.")
+    if item["arch"] not in ("aarch64", "all"):
+        raise AppError(f"Pakiet {item['id']} ma nieobsługiwaną architekturę: {item['arch']}")
+    require_https(str(item["url"]))
+    if not SHA_RE.fullmatch(str(item["sha256"])):
+        raise AppError(f"Pakiet {item['id']} nie ma prawidłowej sumy SHA-256.")
+    safe_relative(item["entrypoint"])
+
+
+def safe_relative(value: str) -> PurePosixPath:
+    path = PurePosixPath(str(value))
+    if path.is_absolute() or not path.parts or any(part in ("", ".", "..") for part in path.parts):
+        raise AppError(f"Niebezpieczna ścieżka w paczce: {value}")
+    if "\\" in str(value) or ":" in str(value):
+        raise AppError(f"Nieprawidłowa ścieżka w paczce: {value}")
+    return path
+
+
+def all_packages():
+    found = []
+    errors = []
+    for repo in load_repos():
+        if not repo.get("enabled", True):
+            continue
+        try:
+            for package in load_index(repo):
+                found.append((repo, package))
+        except AppError as exc:
+            errors.append(f"{repo.get('name', repo.get('id', '?'))}: {exc}")
+    return found, errors
+
+
+def cmd_repo(args):
+    repos = load_repos()
+    if args.repo_action == "list":
+        for repo in repos:
+            print(f"{'włączone' if repo.get('enabled', True) else 'wyłączone'}  {repo['id']}  {repo['name']}  {repo['index']}")
+    elif args.repo_action == "add":
+        require_https(args.url)
+        if any(repo["index"] == args.url for repo in repos):
+            raise AppError("To repozytorium jest już dodane.")
+        if not ID_RE.fullmatch(args.id):
+            raise AppError("ID repozytorium musi zawierać małe litery, cyfry, kropki, myślniki lub podkreślenia.")
+        if any(repo["id"] == args.id for repo in repos):
+            raise AppError("Repozytorium o takim ID już istnieje.")
+        repos.append({"id": args.id, "name": args.name, "index": args.url, "enabled": True, "trust": "user-added"})
+        save_repos(repos)
+        print(f"Dodano repozytorium {args.name}. Źródło pozostaje niezaufane do czasu sprawdzenia.")
+    elif args.repo_action == "remove":
+        updated = [repo for repo in repos if repo["id"] != args.id or repo["id"] == "nexus-official"]
+        if len(updated) == len(repos):
+            raise AppError("Nie znaleziono repozytorium lub jest to repozytorium chronione.")
+        save_repos(updated)
+        print(f"Usunięto repozytorium {args.id}. Zainstalowane aplikacje nie zostały usunięte.")
+    elif args.repo_action == "refresh":
+        count = 0
+        for repo in repos:
+            if not repo.get("enabled", True):
+                continue
+            packages = load_index(repo)
+            count += len(packages)
+            print(f"{repo['name']}: {len(packages)} pakietów")
+        print(f"Łącznie: {count} wpisów katalogu.")
+
+
+def cmd_search(args):
+    packages, errors = all_packages()
+    query = args.query.lower()
+    matches = [(repo, p) for repo, p in packages
+               if query in p["id"].lower() or query in p["name"].lower()
+               or query in p["description"].lower() or query in " ".join(p.get("categories", [])).lower()]
+    for repo, p in matches:
+        print(f"{p['id']}  {p['name']}  {p['version']}  [{p['arch']}]  — {repo['name']}")
+        print(f"  {p['description']}")
+    if not matches:
+        print("Nie znaleziono pakietów.")
+    for error in errors:
+        print(f"OSTRZEŻENIE: {error}", file=sys.stderr)
+
+
+def cmd_list(_args):
+    apps_dir().mkdir(parents=True, exist_ok=True)
+    installed = 0
+    for manifest_path in sorted(apps_dir().glob("*/.nexus-manifest.json")):
+        manifest = load_json(manifest_path, {})
+        print(f"{manifest.get('id', manifest_path.parent.name)}  {manifest.get('version', '?')}  {manifest.get('name', '')}")
+        installed += 1
+    if not installed:
+        print("Brak zainstalowanych aplikacji.")
+
+
+def find_package(package_id: str):
+    packages, errors = all_packages()
+    matches = [(repo, p) for repo, p in packages if p["id"] == package_id]
+    if not matches:
+        detail = "; ".join(errors)
+        raise AppError(f"Nie znaleziono pakietu {package_id}." + (f" Błędy repozytoriów: {detail}" if detail else ""))
+    if len(matches) > 1:
+        raise AppError(f"Pakiet {package_id} występuje w kilku repozytoriach; usuń konflikt identyfikatorów.")
+    return matches[0]
+
+
+def verify_manifest(manifest, record):
+    if not isinstance(manifest, dict):
+        raise AppError("Manifest paczki nie jest obiektem JSON.")
+    for key in ("id", "version", "name", "entrypoint", "files"):
+        if key not in manifest:
+            raise AppError(f"Manifest paczki nie zawiera pola {key}.")
+    if manifest["id"] != record["id"] or manifest["version"] != record["version"]:
+        raise AppError("Manifest paczki nie zgadza się z indeksem repozytorium.")
+    entry = safe_relative(manifest["entrypoint"])
+    if str(entry) != record["entrypoint"]:
+        raise AppError("Punkt startowy paczki różni się od wpisu w indeksie.")
+    if not isinstance(manifest["files"], dict) or not manifest["files"]:
+        raise AppError("Manifest paczki nie zawiera listy plików.")
+    for rel, digest in manifest["files"].items():
+        safe_relative(rel)
+        if not SHA_RE.fullmatch(str(digest)):
+            raise AppError(f"Nieprawidłowa suma pliku {rel}.")
+    if str(entry) not in manifest["files"]:
+        raise AppError("Plik startowy nie znajduje się na liście plików.")
+    return manifest
+
+
+def install_package(repo, record):
+    archive = fetch_bytes(record["url"], MAX_DOWNLOAD)
+    digest = hashlib.sha256(archive).hexdigest()
+    if digest.lower() != record["sha256"].lower():
+        raise AppError("Suma SHA-256 paczki jest niezgodna. Instalacja przerwana.")
+
+    with tempfile.TemporaryDirectory(prefix="nexus-app-") as temp:
+        temp_path = Path(temp)
+        archive_path = temp_path / "package.nexus"
+        archive_path.write_bytes(archive)
+        staging = temp_path / "stage"
+        payload = staging / "payload"
+        payload.mkdir(parents=True)
+
+        try:
+            tar = tarfile.open(archive_path, mode="r:*")
+        except tarfile.TarError as exc:
+            raise AppError(f"Nieprawidłowa paczka .nexus: {exc}") from exc
+
+        total_size = 0
+        seen = set()
+        with tar:
+            members = tar.getmembers()
+            if len(members) > MAX_FILES + 1:
+                raise AppError("Paczka zawiera zbyt wiele plików.")
+            for member in members:
+                if member.name == "manifest.json":
+                    if not member.isfile():
+                        raise AppError("manifest.json musi być zwykłym plikiem.")
+                    continue
+                if not member.name.startswith("payload/"):
+                    raise AppError(f"Nieoczekiwany element archiwum: {member.name}")
+                relative = member.name[len("payload/"):]
+                rel = safe_relative(relative)
+                if str(rel) in seen:
+                    raise AppError(f"Powtórzona ścieżka: {rel}")
+                seen.add(str(rel))
+                if member.issym() or member.islnk() or member.isdev() or not (member.isfile() or member.isdir()):
+                    raise AppError(f"Niedozwolony typ pliku w paczce: {member.name}")
+                if member.size < 0:
+                    raise AppError("Nieprawidłowy rozmiar pliku.")
+                total_size += member.size
+                if total_size > MAX_EXPANDED:
+                    raise AppError("Rozpakowana paczka przekracza limit rozmiaru.")
+                destination = payload.joinpath(*rel.parts)
+                if member.isdir():
+                    destination.mkdir(parents=True, exist_ok=True)
+                else:
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    source = tar.extractfile(member)
+                    if source is None:
+                        raise AppError(f"Nie można odczytać {member.name}.")
+                    with source, destination.open("wb") as out:
+                        shutil.copyfileobj(source, out)
+                    destination.chmod(0o755 if member.mode & 0o111 else 0o644)
+
+            manifest_member = next((m for m in members if m.name == "manifest.json"), None)
+            if manifest_member is None:
+                raise AppError("Brak manifest.json w paczce.")
+            stream = tar.extractfile(manifest_member)
+            if stream is None:
+                raise AppError("Nie można odczytać manifest.json.")
+            manifest = verify_manifest(json.load(stream), record)
+
+        for rel, expected in manifest["files"].items():
+            file_path = payload.joinpath(*safe_relative(rel).parts)
+            if not file_path.is_file() or file_path.is_symlink():
+                raise AppError(f"Brak pliku lub niedozwolony typ: {rel}")
+            if hashlib.sha256(file_path.read_bytes()).hexdigest().lower() != expected.lower():
+                raise AppError(f"Nieprawidłowa suma kontrolna pliku: {rel}")
+
+        entry = payload.joinpath(*safe_relative(manifest["entrypoint"]).parts)
+        entry.chmod(entry.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+        final_dir = apps_dir() / record["id"]
+        apps_dir().mkdir(parents=True, exist_ok=True)
+        if final_dir.is_symlink():
+            raise AppError("Katalog aplikacji jest dowiązaniem symbolicznym; odmowa instalacji.")
+        backup = apps_dir() / (record["id"] + ".nexus-backup")
+        if backup.exists():
+            shutil.rmtree(backup)
+        if final_dir.exists():
+            os.replace(final_dir, backup)
+        try:
+            (payload / ".nexus-manifest.json").write_text(
+                json.dumps({**manifest, "installed_from": repo["id"], "package_sha256": digest},
+                           ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            os.replace(payload, final_dir)
+        except Exception:
+            if final_dir.exists():
+                shutil.rmtree(final_dir)
+            if backup.exists():
+                os.replace(backup, final_dir)
+            raise
+        if backup.exists():
+            shutil.rmtree(backup)
+
+    print(f"Zainstalowano {record['name']} {record['version']} w {final_dir}")
+
+
+def cmd_install(args):
+    repo, package = find_package(args.id)
+    install_package(repo, package)
+
+
+def cmd_remove(args):
+    target = apps_dir() / args.id
+    if not ID_RE.fullmatch(args.id) or target.is_symlink() or not target.is_dir():
+        raise AppError("Nie znaleziono bezpiecznego katalogu zainstalowanej aplikacji.")
+    manifest_path = target / ".nexus-manifest.json"
+    if not manifest_path.is_file():
+        raise AppError("Brak manifestu NEXUS. Odmowa automatycznego usunięcia.")
+    manifest = load_json(manifest_path, {})
+    if manifest.get("id") != args.id:
+        raise AppError("Identyfikator manifestu nie zgadza się z katalogiem.")
+    shutil.rmtree(target)
+    print(f"Usunięto aplikację {args.id}.")
+
+
+def cmd_run(args):
+    if not ID_RE.fullmatch(args.id):
+        raise AppError("Nieprawidłowy identyfikator aplikacji.")
+    target = apps_dir() / args.id
+    if target.is_symlink() or not target.is_dir():
+        raise AppError("Aplikacja nie jest zainstalowana.")
+    manifest = load_json(target / ".nexus-manifest.json", {})
+    if manifest.get("id") != args.id:
+        raise AppError("Nieprawidłowy manifest aplikacji.")
+    entry = target.joinpath(*safe_relative(manifest.get("entrypoint", "")).parts)
+    if not entry.is_file() or entry.is_symlink():
+        raise AppError("Nie znaleziono pliku uruchomieniowego.")
+    os.execv(str(entry), [str(entry), *args.arguments])
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog="nexus-apps", description="NEXUS OS App Manager")
+    parser.add_argument("--version", action="version", version=f"NEXUS App Manager {VERSION}")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    repo = sub.add_parser("repo", help="Zarządzanie repozytoriami")
+    repo_sub = repo.add_subparsers(dest="repo_action", required=True)
+    repo_sub.add_parser("list", help="Pokaż repozytoria")
+    add = repo_sub.add_parser("add", help="Dodaj indeks NEXUS HTTPS")
+    add.add_argument("id")
+    add.add_argument("name")
+    add.add_argument("url")
+    remove = repo_sub.add_parser("remove", help="Usuń repozytorium")
+    remove.add_argument("id")
+    repo_sub.add_parser("refresh", help="Pobierz i sprawdź indeksy")
+
+    search = sub.add_parser("search", help="Szukaj aplikacji we wszystkich indeksach")
+    search.add_argument("query", nargs="?", default="")
+    sub.add_parser("list", help="Pokaż zainstalowane aplikacje")
+    install = sub.add_parser("install", help="Zainstaluj paczkę .nexus")
+    install.add_argument("id")
+    remove_app = sub.add_parser("remove-app", help="Usuń aplikację")
+    remove_app.add_argument("id")
+    run = sub.add_parser("run", help="Uruchom aplikację")
+    run.add_argument("id")
+    run.add_argument("arguments", nargs=argparse.REMAINDER)
+    return parser
+
+
+def main():
+    parser = build_parser()
+    args = parser.parse_args()
+    try:
+        ensure_state()
+        if args.command == "repo":
+            cmd_repo(args)
+        elif args.command == "search":
+            cmd_search(args)
+        elif args.command == "list":
+            cmd_list(args)
+        elif args.command == "install":
+            cmd_install(args)
+        elif args.command == "remove-app":
+            cmd_remove(args)
+        elif args.command == "run":
+            cmd_run(args)
+    except AppError as exc:
+        print(f"nexus-apps: {exc}", file=sys.stderr)
+        return 1
+    except (OSError, tarfile.TarError, json.JSONDecodeError) as exc:
+        print(f"nexus-apps: błąd: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
