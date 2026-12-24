@@ -10,13 +10,17 @@ The first NEXUS launcher is a native SDL2/KMS application intended for the
 - Uses SDL game-controller events and keyboard input for development.
 - Launches RetroArch with the selected core path when that core exists.
 - Provides a basic shutdown confirmation.
+- Adds an **Aplikacje** tile that opens the SDL2 NEXUS App Manager.
 
 ## Current controls
 - D-pad / arrow keys: navigate.
 - A / Enter: open a system or launch a selected game.
 - B / Escape: go back (Escape from the home screen exits the launcher).
 - START / P: open shutdown confirmation.
+- In App Manager: A / Enter installs the selected package; X / R refreshes indexes; B / Escape returns to the launcher.
 - A / Y: confirm shutdown; B / N: cancel.
+
+The App Manager currently browses NEXUS-format HTTPS indexes. The official index is empty until tested packages are published; adding a custom index is currently done with the `nexus-apps repo add` CLI. Native PortMaster/muOS/KNULLI/ROCKNIX/Batocera adapters are not yet implemented.
 
 Controller mappings still require validation on the physical handheld.
 Keyboard controls are available for early development.
