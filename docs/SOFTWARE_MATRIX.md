@@ -46,3 +46,18 @@ ROM-y, BIOS-y, obrazy gier i komercyjne zasoby graficzne nie są dołączane do 
 ## Tiny Scraper
 
 Tiny Scraper (Julioevm) to narzędzie kierowane do urządzeń Anbernic RGXX, w tym RG40XX H. Pobiera okładki i grafiki z ScreenScraper. Jest innym projektem niż Skraper i Skyscraper. W NEXUS OS ma status kandydata do adaptacji: wymagane jest dostosowanie ścieżek, zależności Pythona, SDL2/Pillow i sposobu obsługi kontrolera. Gotowego archiwum dla stock firmware nie należy instalować bezpośrednio.
+
+
+## Dodatkowe wpisy emulatorów i usług
+
+Macierz zawiera osobne pozycje Libretro Cores i Libretro Buildbot. Rdzenie używane przez NEXUS powinny być budowane pod docelowe ABI. Buildbot jest katalogiem gotowych kompilacji, a nie gwarancją, że pobrany plik będzie zgodny z systemem.
+
+Usługi użytkowe:
+- Syncthing synchronizuje wybrane pliki i zapisy.
+- OpenSSH zapewnia administrację zdalną, ale pozostaje wyłączony domyślnie.
+- File Browser udostępnia zarządzanie plikami przez WWW; wymagane jest uwierzytelnianie.
+- aria2 obsługuje pobieranie plików.
+- yt-dlp obsługuje materiały z serwisów, które narzędzie aktualnie wspiera; użycie musi respektować prawo i regulaminy serwisów.
+- rclone obsługuje transfer i synchronizację z usługami chmurowymi.
+
+PortMaster i PortMaster Runtimes są dwoma osobnymi wpisami. Adapter PortMaster musi rozwiązywać zależności i dobierać runtime'y zgodne z H700. Nie oznacza to jeszcze, że natywny adapter został zaimplementowany.
