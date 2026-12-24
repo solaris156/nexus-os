@@ -98,6 +98,21 @@ Manifest example:
 
 Every regular file below `payload/` must appear in `files`, with its SHA-256 digest. The entrypoint must be listed. The package index and manifest identifiers, versions and entrypoint must match.
 
+## Building a package
+
+Use the host-side packager to create the archive and print the index record:
+
+```sh
+python3 scripts/make-nexus-package.py \\
+  --id sample-tool --name "Sample Tool" --version 1.0.0 \\
+  --description "Example application" --arch aarch64 \\
+  --entrypoint bin/sample-tool --payload-dir ./sample-payload \\
+  --url https://downloads.example.org/sample-tool-1.0.0.nexus \\
+  --output ./dist/sample-tool-1.0.0.nexus
+```
+
+Upload the generated archive to the HTTPS URL, then add the printed record to the `packages` array in the package index. Do not publish a package until it has been built for the target ABI and tested on the device.
+
 ## Trust and security limitations
 
 - HTTPS and SHA-256 protect transport and detect archive mismatch, but an unsigned index is not a cryptographic publisher identity. A compromised index could replace both URL and digest.
