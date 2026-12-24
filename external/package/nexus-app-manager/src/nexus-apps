@@ -50,9 +50,18 @@ def repo_file() -> Path:
 
 
 def ensure_state() -> None:
-    state_dir().mkdir(parents=True, exist_ok=True)
-    apps_dir().mkdir(parents=True, exist_ok=True)
+    root = data_root()
+    system_dir = root / "system"
+    nexus_dir = system_dir / "nexus"
+    app_root = root / "apps"
+    for path in (system_dir, nexus_dir, app_root):
+        if path.is_symlink():
+            raise AppError(f"Odmowa użycia dowiązania symbolicznego w katalogu danych: {path}")
+    nexus_dir.mkdir(parents=True, exist_ok=True)
+    app_root.mkdir(parents=True, exist_ok=True)
     path = repo_file()
+    if path.is_symlink():
+        raise AppError("Plik konfiguracji repozytoriów nie może być dowiązaniem symbolicznym.")
     if not path.exists():
         save_repos([{"id": "nexus-official", "name": "NEXUS OS Official", "index": DEFAULT_INDEX, "enabled": True}])
 
@@ -223,7 +232,7 @@ def cmd_search(args):
 
 
 def cmd_list(_args):
-    apps_dir().mkdir(parents=True, exist_ok=True)
+    ensure_state()
     installed = 0
     for manifest_path in sorted(apps_dir().glob("*/.nexus-manifest.json")):
         manifest = load_json(manifest_path, {})
@@ -327,9 +336,12 @@ def install_package(repo, record):
                         shutil.copyfileobj(source, out)
                     destination.chmod(0o755 if member.mode & 0o111 else 0o644)
 
-            manifest_member = next((m for m in members if m.name == "manifest.json"), None)
-            if manifest_member is None:
-                raise AppError("Brak manifest.json w paczce.")
+            manifest_members = [m for m in members if m.name == "manifest.json"]
+            if len(manifest_members) != 1:
+                raise AppError("Paczka musi zawierać dokładnie jeden manifest.json.")
+            manifest_member = manifest_members[0]
+            if manifest_member.size > 1024 * 1024:
+                raise AppError("Manifest paczki przekracza limit 1 MiB.")
             stream = tar.extractfile(manifest_member)
             if stream is None:
                 raise AppError("Nie można odczytać manifest.json.")
@@ -381,6 +393,7 @@ def cmd_install(args):
 
 
 def cmd_remove(args):
+    ensure_state()
     target = apps_dir() / args.id
     if not ID_RE.fullmatch(args.id) or target.is_symlink() or not target.is_dir():
         raise AppError("Nie znaleziono bezpiecznego katalogu zainstalowanej aplikacji.")
@@ -395,6 +408,7 @@ def cmd_remove(args):
 
 
 def cmd_run(args):
+    ensure_state()
     if not ID_RE.fullmatch(args.id):
         raise AppError("Nieprawidłowy identyfikator aplikacji.")
     target = apps_dir() / args.id
