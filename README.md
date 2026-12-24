@@ -24,7 +24,7 @@ Modularna dystrybucja Linux dla Anbernic RG40XX H (Allwinner H700).
 
 ## Katalog zewnętrznych źródeł
 
-Projekt ma centralny katalog kandydackich źródeł w `configs/repositories.json` oraz zasady integracji w [docs/REPOSITORIES.md](docs/REPOSITORIES.md). NEXUS App Manager 0.1.0 ma działający backend CLI: obsługuje indeksy HTTPS w formacie NEXUS, wyszukiwanie, weryfikację SHA-256 i instalowanie paczek `.nexus` na partycji danych. Instrukcja znajduje się w [docs/APP_MANAGER.md](docs/APP_MANAGER.md).
+Projekt ma centralny katalog kandydackich źródeł w `configs/repositories.json` oraz zasady integracji w [docs/REPOSITORIES.md](docs/REPOSITORIES.md). NEXUS App Manager 0.1.0 ma backend CLI oraz podstawowy interfejs SDL2 dostępny z launchera pod kafelkiem „Aplikacje”. Obsługuje indeksy HTTPS w formacie NEXUS, wyszukiwanie, weryfikację SHA-256 i instalowanie paczek `.nexus` na partycji danych. Instrukcja znajduje się w [docs/APP_MANAGER.md](docs/APP_MANAGER.md).
 
 Uwzględnione grupy:
 - firmware i projekty H700: StockOS Modification, muOS, KNULLI, ROCKNIX, Batocera i MinUI;
@@ -63,7 +63,7 @@ Po uruchomieniu systemu:
     nexus-apps run package-id
     nexus-apps remove-app package-id
 
-Oficjalny indeks jest na razie pusty. Można dodawać własne indeksy HTTPS w formacie NEXUS. Pakiety można przygotowywać narzędziem `scripts/make-nexus-package.py`. Menedżer CLI nie ma jeszcze graficznego ekranu, podpisywania indeksów ani natywnych adapterów do repozytoriów PortMaster/muOS/KNULLI/ROCKNIX/Batocera. Szczegóły: [docs/APP_MANAGER.md](docs/APP_MANAGER.md).
+Oficjalny indeks jest na razie pusty. Można dodawać własne indeksy HTTPS w formacie NEXUS. Pakiety można przygotowywać narzędziem `scripts/make-nexus-package.py`. Interfejs graficzny jest pierwszą wersją: pozwala przeglądać i instalować pakiety oraz odświeżać indeksy. Dodawanie źródeł z poziomu UI, podpisywanie indeksów i natywne adaptery do repozytoriów PortMaster/muOS/KNULLI/ROCKNIX/Batocera są jeszcze do wykonania. Szczegóły: [docs/APP_MANAGER.md](docs/APP_MANAGER.md).
 
 ## Co jeszcze nie jest gotowe
 
