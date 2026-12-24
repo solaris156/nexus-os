@@ -296,6 +296,10 @@ def install_package(repo, record):
                     if not member.isfile():
                         raise AppError("manifest.json musi być zwykłym plikiem.")
                     continue
+                if member.name == "payload/":
+                    if not member.isdir():
+                        raise AppError("payload musi być katalogiem.")
+                    continue
                 if not member.name.startswith("payload/"):
                     raise AppError(f"Nieoczekiwany element archiwum: {member.name}")
                 relative = member.name[len("payload/"):]
@@ -329,6 +333,11 @@ def install_package(repo, record):
             if stream is None:
                 raise AppError("Nie można odczytać manifest.json.")
             manifest = verify_manifest(json.load(stream), record)
+
+        actual_files = {str(PurePosixPath(name[len("payload/"):])) for name in seen}
+        expected_files = set(manifest["files"])
+        if actual_files != expected_files:
+            raise AppError("Zawartość paczki nie zgadza się z listą plików w manifeście.")
 
         for rel, expected in manifest["files"].items():
             file_path = payload.joinpath(*safe_relative(rel).parts)
