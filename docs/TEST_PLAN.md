@@ -20,7 +20,7 @@
 - Verify optional remote services remain disabled by default.
 
 ## Gaming
-- Launch/exit each supported emulator.
+- Launch/exit each supported emulator, including PPSSPP standalone for PSP titles.
 - Save states and in-game saves.
 - Controller mapping.
 - Frame pacing, audio latency and thermal behavior.
