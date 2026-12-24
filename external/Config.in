@@ -9,4 +9,8 @@ source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-libretro-gambatte/Config.in"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-libretro-fceumm/Config.in"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-libretro-mgba/Config.in"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-ppsspp/Config.in"
+source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-syncthing/Config.in"
+source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-filebrowser/Config.in"
+source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-ytdlp/Config.in"
+source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-rclone/Config.in"
 endmenu
