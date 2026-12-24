@@ -306,7 +306,8 @@ def install_package(repo, record):
                 rel = safe_relative(relative)
                 if str(rel) in seen:
                     raise AppError(f"Powtórzona ścieżka: {rel}")
-                seen.add(str(rel))
+                if member.isfile():
+                    seen.add(str(rel))
                 if member.issym() or member.islnk() or member.isdev() or not (member.isfile() or member.isdir()):
                     raise AppError(f"Niedozwolony typ pliku w paczce: {member.name}")
                 if member.size < 0:
