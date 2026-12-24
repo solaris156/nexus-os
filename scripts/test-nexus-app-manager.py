@@ -3,6 +3,7 @@
 
 import hashlib
 import importlib.util
+from importlib.machinery import SourceFileLoader
 import io
 import json
 import os
@@ -12,9 +13,10 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "external/package/nexus-app-manager/src/nexus-apps"
-SPEC = importlib.util.spec_from_file_location("nexus_apps", SCRIPT)
+LOADER = SourceFileLoader("nexus_apps", str(SCRIPT))
+SPEC = importlib.util.spec_from_loader("nexus_apps", LOADER)
 APP = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(APP)
+LOADER.exec_module(APP)
 
 
 class AppManagerTests(unittest.TestCase):
