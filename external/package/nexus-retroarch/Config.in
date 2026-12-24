@@ -10,5 +10,6 @@ config BR2_PACKAGE_NEXUS_RETROARCH
 	select BR2_PACKAGE_FREETYPE
 	select BR2_PACKAGE_ZLIB
 	select BR2_PACKAGE_FLAC
+	select BR2_PACKAGE_DEJAVU
 	help
 	  RetroArch built for direct KMS/DRM and OpenGL ES on H700.
