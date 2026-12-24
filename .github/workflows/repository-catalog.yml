@@ -6,7 +6,10 @@ on:
       - "configs/repositories.json"
       - "configs/software-matrix.json"
       - "external/package/nexus-app-manager/**"
+      - "external/package/nexus-portmaster/**"
+      - "external/package/nexus-launcher/**"
       - "scripts/test-nexus-app-manager.py"
+      - "scripts/validate-tree.sh"
       - "scripts/test-nexus-portmaster.py"
       - "docs/APP_MANAGER.md"
       - "docs/REPOSITORIES.md"
@@ -46,3 +49,6 @@ jobs:
         run: |
           cmake -S external/package/nexus-app-manager/src -B /tmp/nexus-app-manager-build
           cmake --build /tmp/nexus-app-manager-build --parallel 2
+          cmake -S external/package/nexus-launcher/src -B /tmp/nexus-launcher-build
+          cmake --build /tmp/nexus-launcher-build --parallel 2
+          sh -n external/package/nexus-portmaster/S03nexus-portmaster external/package/nexus-portmaster/nexus-portmaster
