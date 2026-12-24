@@ -237,6 +237,11 @@ int main() {
                     packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
                     selected = 0;
                 }
+                else if (button == SDL_CONTROLLER_BUTTON_START && portMode && !packages.empty()) {
+                    const auto runtime = packages[selected].runtime;
+                    if (safeId(runtime)) message = runCommand("nexus-ports runtime-install " + runtime).substr(0, 110);
+                    else message = "Port nie deklaruje pojedynczego runtime'u.";
+                }
                 else if (button == SDL_CONTROLLER_BUTTON_DPAD_UP && selected > 0) --selected;
                 else if (button == SDL_CONTROLLER_BUTTON_DPAD_DOWN && selected + 1 < static_cast<int>(packages.size())) ++selected;
                 else if (button == SDL_CONTROLLER_BUTTON_X) {
@@ -284,7 +289,7 @@ int main() {
         }
         fill(renderer, 0, 416, 640, 24, PANEL);
         drawText(renderer, small, message, 14, 421, WARN);
-        drawText(renderer, small, "A / ENTER: instaluj   X / R: odśwież   P / Y: katalog   B / ESC: wróć", 18, 448, MUTED);
+        drawText(renderer, small, "A / ENTER: instaluj   START / L: runtime   X / R: odśwież   P / Y: katalog   B / ESC: wróć", 18, 448, MUTED);
         SDL_RenderPresent(renderer);
         if (!busy) SDL_Delay(16);
     }
