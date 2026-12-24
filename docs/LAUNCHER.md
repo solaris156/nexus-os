@@ -17,10 +17,10 @@ The first NEXUS launcher is a native SDL2/KMS application intended for the
 - A / Enter: open a system or launch a selected game.
 - B / Escape: go back (Escape from the home screen exits the launcher).
 - START / P: open shutdown confirmation.
-- In App Manager: A / Enter installs the selected package; X / R refreshes indexes; B / Escape returns to the launcher.
+- In App Manager: A / Enter installs the selected item; X / R refreshes; P / Y switches between NEXUS packages and PortMaster; B / Escape returns to the launcher.
 - A / Y: confirm shutdown; B / N: cancel.
 
-The App Manager currently browses NEXUS-format HTTPS indexes. The official index is empty until tested packages are published; adding a custom index is currently done with the `nexus-apps repo add` CLI. Native PortMaster/muOS/KNULLI/ROCKNIX/Batocera adapters are not yet implemented.
+The App Manager browses NEXUS-format HTTPS indexes and includes a PortMaster mode. PortMaster mode delegates catalogue, compatibility checks, port installation and runtimes to the official HarbourMaster backend. Install the official PortMaster bundle separately under /userdata/system/PortMaster. Custom NEXUS indexes are still added with the `nexus-apps repo add` CLI.
 
 Controller mappings still require validation on the physical handheld.
 Keyboard controls are available for early development.
