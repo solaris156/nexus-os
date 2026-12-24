@@ -10,6 +10,7 @@ Modularna dystrybucja Linux dla Anbernic RG40XX H (Allwinner H700).
 
 ## Co już jest w projekcie
 - Buildroot i konfiguracja AArch64 Cortex-A53.
+- NEXUS App Manager 0.1.0: CLI do repozytoriów HTTPS, wyszukiwania, weryfikacji SHA-256 i instalacji paczek `.nexus` na `/userdata/apps`.
 - Mainline kernel 7.3.5, H700 patch series i dwa warianty DTB panelu.
 - Panfrost/Mesa oraz SDL2 KMSDRM/OpenGL ES.
 - RTL8821CS Wi-Fi/Bluetooth: sterowniki, firmware, wpa_supplicant i BlueZ.
@@ -23,7 +24,7 @@ Modularna dystrybucja Linux dla Anbernic RG40XX H (Allwinner H700).
 
 ## Katalog zewnętrznych źródeł
 
-Projekt ma centralny katalog kandydackich źródeł w `configs/repositories.json` oraz zasady integracji w [docs/REPOSITORIES.md](docs/REPOSITORIES.md).
+Projekt ma centralny katalog kandydackich źródeł w `configs/repositories.json` oraz zasady integracji w [docs/REPOSITORIES.md](docs/REPOSITORIES.md). NEXUS App Manager 0.1.0 obsługuje indeksy zgodne z formatem NEXUS i paczki `.nexus`; instrukcja znajduje się w [docs/APP_MANAGER.md](docs/APP_MANAGER.md).
 
 Uwzględnione grupy:
 - firmware i projekty H700: StockOS Modification, muOS, KNULLI, ROCKNIX, Batocera i MinUI;
@@ -56,7 +57,7 @@ Dostępne są rdzenie Game Boy, Game Boy Advance i NES oraz PPSSPP dla PSP. PPSS
 
 Kandydackie obrazy wymagają testów sprzętowych: panel, sterowanie, dźwięk, Wi-Fi, Bluetooth, bateria, uśpienie i stabilność.
 
-NEXUS Repository Manager jest na tym etapie specyfikacją i katalogiem źródeł. Adaptery instalacyjne, podpisywanie paczek, rollback i automatyczne aktualizacje wymagają dalszej implementacji.
+NEXUS App Manager ma działający backend CLI do indeksów NEXUS, instalacji, listowania, uruchamiania i usuwania paczek `.nexus`. Oficjalny indeks jest na razie pusty. Nie ma jeszcze interfejsu graficznego, adapterów natywnych PortMaster/muOS/KNULLI/ROCKNIX/Batocera ani weryfikacji podpisów indeksu. Zobacz [docs/APP_MANAGER.md](docs/APP_MANAGER.md) i [docs/REPOSITORIES.md](docs/REPOSITORIES.md).
 
 ## Ważne przed testem
 
@@ -72,6 +73,7 @@ Trzeba ustalić, czy konkretna konsola ma LPDDR3 czy LPDDR4 oraz który panel LC
 - [Rdzenie emulatorów](docs/CORES.md)
 - [Sieć i audio](docs/NETWORK_AUDIO.md)
 - [Katalog repozytoriów](docs/REPOSITORIES.md)
+- [NEXUS App Manager](docs/APP_MANAGER.md)
 - [Łańcuch rozruchu](docs/BOOT_CHAIN.md)
 - [Konfiguracja VM](docs/VM_SETUP.md)
 - [Plan rozwoju](docs/ROADMAP.md)
