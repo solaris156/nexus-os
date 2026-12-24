@@ -6,7 +6,7 @@ if [ ! -x "$PM_DIR/pugwash" ] || [ ! -x "$PM_DIR/harbourmaster" ]; then
   /etc/init.d/S03nexus-portmaster start
 fi
 if [ ! -x "$PM_DIR/pugwash" ]; then
-  echo "PortMaster is not installed. Check /var/log/nexus-portmaster.log or run S03nexus-portmaster." >&2
+  echo "PortMaster is not installed. Run /etc/init.d/S03nexus-portmaster after userdata is mounted." >&2
   exit 1
 fi
 
