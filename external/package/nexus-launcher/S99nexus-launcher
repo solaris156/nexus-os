@@ -7,9 +7,12 @@ case "$1" in
   start)
     [ -x /usr/bin/nexus-launcher ] || exit 0
     [ -e /dev/dri/card0 ] || {
-      echo "NEXUS launcher: DRM device not ready; skipping autostart"
+      echo "NEXUS: ekran graficzny nie jest jeszcze gotowy; pomijam automatyczne uruchomienie menu"
       exit 0
     }
+    export LANG=pl_PL.UTF-8
+    export LANGUAGE=pl_PL:pl
+    export LC_ALL=pl_PL.UTF-8
     export SDL_VIDEODRIVER=kmsdrm
     export SDL_AUDIODRIVER=alsa
     export SDL_RENDER_DRIVER=opengles2
@@ -28,7 +31,7 @@ case "$1" in
     "$0" start
     ;;
   *)
-    echo "Usage: $0 {start|stop|restart}"
+    echo "Użycie: $0 {start|stop|restart}"
     exit 1
     ;;
 esac

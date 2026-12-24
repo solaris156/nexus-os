@@ -5,7 +5,7 @@ IFACE="${NEXUS_WIFI_IFACE:-}"
 
 need_cli() {
   command -v wpa_cli >/dev/null 2>&1 || {
-    echo "wpa_cli is not installed." >&2
+    echo "Nie znaleziono narzędzia wpa_cli." >&2
     exit 1
   }
   if [ -z "$IFACE" ]; then
@@ -16,7 +16,7 @@ need_cli() {
     done
   fi
   if [ -z "$IFACE" ]; then
-    echo "No wlan interface found." >&2
+    echo "Nie znaleziono interfejsu sieci bezprzewodowej." >&2
     exit 1
   fi
 }
@@ -47,7 +47,7 @@ case "${1:-}" in
   connect)
     need_cli
     if [ $# -lt 2 ]; then
-      echo "Usage: nexus-wifi connect <SSID>" >&2
+      echo "Użycie: nexus-wifi connect <nazwa-sieci>" >&2
       exit 2
     fi
     ssid="$2"
@@ -59,7 +59,7 @@ case "${1:-}" in
 
     id="$(wpa_cli -i "$IFACE" add_network | tail -n 1)"
     case "$id" in
-      ''|*[!0-9]*) echo "Could not create Wi-Fi network entry." >&2; exit 1 ;;
+      ''|*[!0-9]*) echo "Nie można utworzyć wpisu sieci Wi-Fi." >&2; exit 1 ;;
     esac
     ssid_q="$(quote_value "$ssid")"
     wpa_cli -i "$IFACE" set_network "$id" ssid "\"$ssid_q\"" >/dev/null
@@ -80,7 +80,7 @@ case "${1:-}" in
       udhcpc -b -i "$IFACE" -p "/run/udhcpc.$IFACE.pid" || true
       echo "Połączono z siecią Wi-Fi."
     else
-      echo "Nie udało się połączyć. Sprawdź hasło i zasięg."
+      echo "Nie udało się połączyć z siecią. Sprawdź hasło i zasięg."
       exit 1
     fi
     ;;

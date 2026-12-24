@@ -14,11 +14,11 @@ case "$1" in
       exit 0
     fi
     if [ -e "$PM_TARGET" ]; then
-      echo "NEXUS PortMaster: existing directory found; refusing to overwrite it."
+      echo "NEXUS PortMaster: wykryto istniejący katalog; nie nadpisuję jego zawartości."
       exit 0
     fi
     if [ ! -x "$PM_SOURCE/pugwash" ] || [ ! -x "$PM_SOURCE/harbourmaster" ]; then
-      echo "NEXUS PortMaster: bundled upstream files are missing."
+      echo "NEXUS PortMaster: brakuje dołączonych plików programu."
       exit 0
     fi
     tmp="/userdata/system/.PortMaster.install.$$"
@@ -31,20 +31,20 @@ case "$1" in
         cp "$PM_VERSION" "$tmp/PortMaster/.nexus-upstream-version"
       fi
       if mv "$tmp/PortMaster" "$PM_TARGET"; then
-        echo "NEXUS PortMaster: installed in $PM_TARGET"
+        echo "NEXUS PortMaster: zainstalowano w $PM_TARGET"
       else
-        echo "NEXUS PortMaster: could not activate installation."
+        echo "NEXUS PortMaster: nie można aktywować instalacji."
         rm -rf "$tmp"
       fi
     else
-      echo "NEXUS PortMaster: copy failed."
+      echo "NEXUS PortMaster: kopiowanie nie powiodło się."
       rm -rf "$tmp"
     fi
     ;;
   stop)
     ;;
   *)
-    echo "Usage: $0 {start|stop}"
+    echo "Użycie: $0 {start|stop}"
     exit 1
     ;;
 esac

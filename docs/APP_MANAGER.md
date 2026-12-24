@@ -1,43 +1,32 @@
-# NEXUS App Manager
+# Menedżer aplikacji NEXUS
 
-NEXUS App Manager 0.1.1 contains the NEXUS package manager, SDL2 interface and a launcher for the complete upstream PortMaster GUI.
+Menedżer aplikacji NEXUS 0.1.1 składa się z narzędzia wiersza poleceń, interfejsu graficznego SDL2 oraz integracji z oryginalnym interfejsem PortMaster.
 
-## Full PortMaster bundle
+## Oryginalny pakiet PortMaster
 
-NEXUS downloads the official, pinned PortMaster-GUI release bundle during the Buildroot build:
+Podczas budowania systemu NEXUS pobiera przypięte, oficjalne wydanie PortMaster GUI:
+- Projekt źródłowy: https://github.com/PortsMaster/PortMaster-GUI
+- Wydanie: 2026.12.16-1557
+- Plik: PortMaster.zip
+- Suma SHA-256 jest sprawdzana przez Buildroot.
 
-- Upstream: https://github.com/PortsMaster/PortMaster-GUI
-- Release: 2026.12.16-1557
-- Asset: PortMaster.zip
-- SHA-256: 08020f6bbe77421d87f32093d5672993c5f5e4f7a24fa9d9ce80b3b883d8c4cf
+Pakiet zawiera interfejs Pugwash, HarbourMaster, biblioteki Pythona, skrypty i narzędzia. NEXUS nie zastępuje go własną kopią programu.
 
-The upstream bundle contains the Pugwash SDL2 GUI, HarbourMaster, Python libraries, shell launchers, device helpers and bundled utilities. It is not replaced by a NEXUS reimplementation. The archive is verified by Buildroot against the pinned SHA-256.
+Przy pierwszym uruchomieniu, po zamontowaniu partycji /userdata, skrypt S03nexus-portmaster kopiuje pliki do /userdata/system/PortMaster. Dane programu pozostają na partycji użytkownika. Istniejąca instalacja nie jest automatycznie nadpisywana.
 
-At first boot, after /userdata is mounted, S03nexus-portmaster copies the complete upstream PortMaster directory into /userdata/system/PortMaster. This keeps PortMaster's mutable configuration and data on the persistent data partition. Existing installations are never overwritten automatically.
+## Menedżer pakietów NEXUS
 
-The NEXUS launcher has a dedicated PortMaster tile. The App Manager also opens the upstream GUI with P / Y. The launcher wrapper sets the paths and SDL environment for NEXUS:
+Menedżer:
+- odczytuje indeksy pakietów NEXUS dostępne przez HTTPS;
+- pozwala dodawać i usuwać indeksy, odświeżać je oraz wyszukiwać pakiety;
+- sprawdza sumę SHA-256 archiwum i sumy wszystkich plików;
+- odrzuca niebezpieczne ścieżki, dowiązania i niedozwolone typy plików;
+- instaluje aplikacje wyłącznie w /userdata/apps/<identyfikator>.
 
-- Tools and configuration: /userdata/system/PortMaster
-- Installed ports and scripts: /userdata/roms/ports
-- SDL video/audio: KMSDRM / ALSA
-- SDL controller database: the bundled PortMaster database
+Oficjalny indeks NEXUS pozostaje pusty do czasu przygotowania i przetestowania pakietów dla RG40XX H.
 
-The full PortMaster GUI can browse the upstream catalogue, inspect port metadata, download/install/uninstall ports, manage runtimes, themes and supported sources. PortMaster's own compatibility metadata remains authoritative; a listed port is not a guarantee of performance on RG40XX H.
+## Polecenia PortMaster
 
-## NEXUS package manager
-
-- Read multiple HTTPS NEXUS JSON package indexes.
-- Add/remove indexes, refresh, search, install, list, run and remove NEXUS packages.
-- Verify archive SHA-256 and every payload file hash.
-- Reject unsafe archive paths and links.
-- Install only below /userdata/apps/<id>.
-
-The official NEXUS index remains intentionally empty until packages have been built and tested for the target device.
-
-## Commands
-
-PortMaster:
-- nexus-portmaster
 - nexus-ports status
 - nexus-ports gui
 - nexus-ports refresh
@@ -45,26 +34,27 @@ PortMaster:
 - nexus-ports runtimes
 - nexus-ports install 2048
 - nexus-ports remove 2048
-- nexus-ports runtime-install <runtime>
+- nexus-ports runtime-install <nazwa-środowiska>
 
-NEXUS packages:
+## Polecenia menedżera aplikacji
+
 - nexus-apps repo list
-- nexus-apps repo add <id> <name> <https-index-url>
+- nexus-apps repo add <id> <nazwa> <adres-indeksu-https>
 - nexus-apps repo refresh
-- nexus-apps search <query>
+- nexus-apps search <fraza>
 - nexus-apps install <id>
 - nexus-apps list
 - nexus-apps run <id>
 - nexus-apps remove-app <id>
 
-## Runtimes and storage
+## Środowiska uruchomieniowe i miejsce na dane
 
-The normal PortMaster.zip release is bundled, not the 633 MB full installer. Runtime archives are downloaded on demand from PortMaster's official runtime sources and stored on userdata. This avoids embedding hundreds of megabytes of runtimes into the root filesystem. Users who want an offline-ready runtime collection can install the required runtimes from the PortMaster GUI.
+Do systemu dołączany jest standardowy pakiet PortMaster.zip, a nie duży instalator zawierający wszystkie środowiska. Potrzebne środowiska są pobierane na żądanie i zapisywane na partycji danych. Dzięki temu podstawowy system nie zajmuje niepotrzebnie setek megabajtów.
 
-Some ports require game data files supplied by the user. NEXUS does not bundle commercial game assets or BIOS files.
+Niektóre porty wymagają plików danych gry dostarczanych przez użytkownika. NEXUS nie dołącza komercyjnych zasobów gier ani plików BIOS.
 
-## Updates and safety
+## Aktualizacje i bezpieczeństwo
 
-The pinned bundle is updated by changing NEXUS_PORTMASTER_VERSION and the matching SHA-256 in the Buildroot package. Existing user installations are intentionally not overwritten during boot; an explicit migration/update routine with backup and preservation of configuration, themes and runtimes is still needed.
+Wersję pakietu i sumę SHA-256 należy aktualizować razem w recepturze Buildroot. Istniejące dane użytkownika nie są nadpisywane podczas startu systemu. Potrzebny jest osobny mechanizm aktualizacji z kopią zapasową ustawień, motywów i środowisk.
 
-Port packages contain executable scripts. Installing a port trusts its upstream author and release pipeline. NEXUS does not sandbox individual ports. Review requirements and compatibility metadata before installing.
+Pakiety PortMaster mogą zawierać wykonywalne skrypty. Instalacja oznacza zaufanie do ich autora i źródła. NEXUS nie uruchamia portów w odizolowanym środowisku. Przed instalacją należy sprawdzić wymagania i zgodność z urządzeniem.

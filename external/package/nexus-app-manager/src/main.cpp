@@ -127,7 +127,7 @@ static std::vector<Package> refreshPortPackages(std::string &message) {
         port.label = title + (arch.empty() ? "" : " [" + arch + "]");
         port.description = description;
         port.runtime = runtime;
-        if (!runtime.empty()) port.label += " (runtime: " + runtime + ")";
+        if (!runtime.empty()) port.label += " (środowisko: " + runtime + ")";
         ports.push_back(std::move(port));
     }
     if (ports.empty()) {
@@ -136,7 +136,7 @@ static std::vector<Package> refreshPortPackages(std::string &message) {
             ? "Zainstaluj PortMaster. Szczegóły: nexus-ports status."
             : "Brak portów lub nie można odczytać katalogu.";
     } else {
-        message = "PortMaster: dostępne porty: " + std::to_string(ports.size());
+        message = "PortMaster: liczba dostępnych portów: " + std::to_string(ports.size());
     }
     return ports;
 }
@@ -163,7 +163,7 @@ int main() {
         return 1;
     }
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "opengles2");
-    SDL_Window *window = SDL_CreateWindow("NEXUS App Manager", SDL_WINDOWPOS_UNDEFINED,
+    SDL_Window *window = SDL_CreateWindow("NEXUS — Menedżer aplikacji", SDL_WINDOWPOS_UNDEFINED,
         SDL_WINDOWPOS_UNDEFINED, 640, 480, SDL_WINDOW_FULLSCREEN);
     if (!window) {
         TTF_Quit();
@@ -206,21 +206,21 @@ int main() {
                 const auto key = event.key.keysym.sym;
                 if (key == SDLK_ESCAPE || key == SDLK_BACKSPACE) running = false;
                 else if (key == SDLK_p) {
-                    message = "Uruchamiam oficjalny PortMaster...";
+                    message = "Uruchamiam oficjalny interfejs PortMaster...";
                     runCommand("nexus-ports gui");
-                    message = "Powrót do NEXUS App Manager.";
+                    message = "Powrót do menedżera aplikacji.";
                 }
                 else if (key == SDLK_UP && selected > 0) --selected;
                 else if (key == SDLK_DOWN && selected + 1 < static_cast<int>(packages.size())) ++selected;
                 else if (key == SDLK_r) {
-                    message = "Odświeżanie repozytoriów...";
+                    message = "Odświeżanie katalogów aplikacji...";
                     if (portMode) runCommand("nexus-ports refresh");
                     packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
                     selected = 0;
                 } else if (key == SDLK_l && portMode && !packages.empty()) {
                     const auto runtime = packages[selected].runtime;
                     if (safeId(runtime)) message = runCommand("nexus-ports runtime-install " + runtime).substr(0, 110);
-                    else message = "Port nie deklaruje pojedynczego runtime'u.";
+                    else message = "Ten port nie wymaga osobnego środowiska uruchomieniowego.";
                 } else if (key == SDLK_RETURN && !packages.empty()) {
                     const auto id = packages[selected].id;
                     if (safeId(id)) {
@@ -238,19 +238,19 @@ int main() {
                 const auto button = event.cbutton.button;
                 if (button == SDL_CONTROLLER_BUTTON_B) running = false;
                 else if (button == SDL_CONTROLLER_BUTTON_Y) {
-                    message = "Uruchamiam oficjalny PortMaster...";
+                    message = "Uruchamiam oficjalny interfejs PortMaster...";
                     runCommand("nexus-ports gui");
-                    message = "Powrót do NEXUS App Manager.";
+                    message = "Powrót do menedżera aplikacji.";
                 }
                 else if (button == SDL_CONTROLLER_BUTTON_START && portMode && !packages.empty()) {
                     const auto runtime = packages[selected].runtime;
                     if (safeId(runtime)) message = runCommand("nexus-ports runtime-install " + runtime).substr(0, 110);
-                    else message = "Port nie deklaruje pojedynczego runtime'u.";
+                    else message = "Ten port nie wymaga osobnego środowiska uruchomieniowego.";
                 }
                 else if (button == SDL_CONTROLLER_BUTTON_DPAD_UP && selected > 0) --selected;
                 else if (button == SDL_CONTROLLER_BUTTON_DPAD_DOWN && selected + 1 < static_cast<int>(packages.size())) ++selected;
                 else if (button == SDL_CONTROLLER_BUTTON_X) {
-                    message = "Odświeżanie repozytoriów...";
+                    message = "Odświeżanie katalogów aplikacji...";
                     if (portMode) runCommand("nexus-ports refresh");
                     packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
                     selected = 0;
@@ -273,15 +273,15 @@ int main() {
         SDL_RenderClear(renderer);
         fill(renderer, 0, 0, 640, 58, PANEL);
         fill(renderer, 0, 56, 640, 2, ACCENT);
-        drawText(renderer, large, "NEXUS APP MANAGER", 20, 15, FG);
-        drawText(renderer, small, portMode ? "PORTMASTER - PORTY GIER" : "KATALOG APLIKACJI NEXUS", 350, 24, MUTED);
+        drawText(renderer, large, "NEXUS — MENEDŻER APLIKACJI", 20, 15, FG);
+        drawText(renderer, small, portMode ? "PORTMASTER — PORTY GIER" : "KATALOG APLIKACJI NEXUS", 350, 24, MUTED);
 
         if (packages.empty()) {
             fill(renderer, 28, 115, 584, 210, CARD);
-            drawText(renderer, font, portMode ? "Brak portow do wyswietlenia." : "Brak dostępnych pakietów.", 50, 155, FG);
-            drawText(renderer, small, portMode ? "Sprawdz instalacje PortMaster." : "Oficjalny indeks jest na razie pusty.", 50, 194, MUTED);
-            drawText(renderer, small, portMode ? "Uruchom nexus-ports status, aby sprawdzic backend." : "Dodaj indeks przez nexus-apps repo add.", 50, 220, MUTED);
-            drawText(renderer, small, "P / Y: zmien katalog   X / R: odswiez", 50, 270, ACCENT);
+            drawText(renderer, font, portMode ? "Brak portów do wyświetlenia." : "Brak dostępnych pakietów.", 50, 155, FG);
+            drawText(renderer, small, portMode ? "Sprawdź, czy PortMaster jest zainstalowany." : "Oficjalny indeks jest na razie pusty.", 50, 194, MUTED);
+            drawText(renderer, small, portMode ? "Uruchom polecenie nexus-ports status, aby sprawdzić stan usługi." : "Dodaj indeks przez nexus-apps repo add.", 50, 220, MUTED);
+            drawText(renderer, small, "P / Y: otwórz PortMaster   X / R: odśwież", 50, 270, ACCENT);
         } else {
             drawText(renderer, small, (portMode ? "Porty: " : "Dostępne pakiety: ") + std::to_string(packages.size()), 24, 76, MUTED);
             const int start = std::max(0, selected - 8);
@@ -294,7 +294,7 @@ int main() {
         }
         fill(renderer, 0, 416, 640, 24, PANEL);
         drawText(renderer, small, message, 14, 421, WARN);
-        drawText(renderer, small, "A / ENTER: instaluj   START / L: runtime   X / R: odśwież   P / Y: PortMaster   B / ESC: wróć", 18, 448, MUTED);
+        drawText(renderer, small, "A / ENTER: instaluj   START / L: środowisko uruchomieniowe   X / R: odśwież   P / Y: PortMaster   B / ESC: wróć", 18, 448, MUTED);
         SDL_RenderPresent(renderer);
         if (!busy) SDL_Delay(16);
     }

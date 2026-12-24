@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <cstdint>
 #include <string>
 #include <sys/types.h>
 #include <sys/wait.h>
@@ -137,6 +138,31 @@ static void rect(SDL_Renderer *renderer, int x, int y, int w, int h, SDL_Color c
     SDL_RenderFillRect(renderer, &r);
 }
 
+static std::string batteryStatus() {
+    const fs::path root("/sys/class/power_supply");
+    std::error_code ec;
+    if (!fs::is_directory(root, ec)) return "Bateria: --";
+
+    for (fs::directory_iterator it(root, ec), end; !ec && it != end; it.increment(ec)) {
+        std::ifstream typeFile(it->path() / "type");
+        std::string type;
+        if (!std::getline(typeFile, type) || trim(type) != "Battery") continue;
+
+        std::ifstream capacityFile(it->path() / "capacity");
+        int capacity = -1;
+        if (!(capacityFile >> capacity) || capacity < 0 || capacity > 100)
+            return "Bateria: --";
+
+        std::ifstream statusFile(it->path() / "status");
+        std::string status;
+        std::getline(statusFile, status);
+        std::string result = "Bateria: " + std::to_string(capacity) + "%";
+        if (trim(status) == "Charging") result += "  Ładowanie";
+        return result;
+    }
+    return "Bateria: --";
+}
+
 static void launchGame(const SystemEntry &system, const fs::path &rom, std::string &message) {
     const bool standalonePsp = system.id == "psp";
     const char *executable = standalonePsp ? "/usr/bin/PPSSPPSDL" : "/usr/bin/retroarch";
@@ -261,8 +287,15 @@ int main() {
     int selectedGame = 0;
     std::string message = "Witaj w NEXUS OS. Wybierz system.";
     const int columns = 3;
+    std::string battery = batteryStatus();
+    Uint32 lastBatteryCheck = SDL_GetTicks();
 
     while (running) {
+        const Uint32 now = SDL_GetTicks();
+        if (now - lastBatteryCheck >= 60000) {
+            battery = batteryStatus();
+            lastBatteryCheck = now;
+        }
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_QUIT) running = false;
@@ -343,7 +376,8 @@ int main() {
         rect(renderer, 0, 0, 640, 58, C_PANEL);
         rect(renderer, 0, 56, 640, 2, C_ACCENT);
         text(renderer, large, "NEXUS OS", 22, 14, C_TEXT);
-        text(renderer, small, "SYSTEM DO GIER  |  WERSJA ROZWOJOWA", 210, 22, C_MUTED);
+        text(renderer, small, "SYSTEM GIER  |  WERSJA ROZWOJOWA", 210, 22, C_MUTED);
+        text(renderer, small, battery, 485, 22, C_ACCENT);
 
         if (powerConfirm) {
             rect(renderer, 90, 150, 460, 160, C_PANEL);
@@ -379,8 +413,8 @@ int main() {
                 rect(renderer, x, y, 184, 76, i == selectedSystem ? C_SELECTED : C_CARD);
                 text(renderer, font, systems[i].name, x + 12, y + 12, C_TEXT);
                 const std::string subtitle = systems[i].id == "apps"
-                    ? "instaluj aplikacje"
-                    : (systems[i].id == "portmaster" ? "porty i gry Linux" : std::to_string(systems[i].roms.size()) + " gier");
+                    ? "instaluj programy"
+                    : (systems[i].id == "portmaster" ? "porty i gry systemu Linux" : std::to_string(systems[i].roms.size()) + " gier");
                 text(renderer, small, subtitle, x + 12, y + 43, C_MUTED);
             }
             text(renderer, small, "A: wybierz   START: zasilanie   P: wyłącz", 24, 448, C_MUTED);

@@ -1,28 +1,25 @@
-# Architecture
+# Architektura NEXUS OS
 
-## Principles
-NEXUS OS is intended to be a small, modular Buildroot-based Linux system.
-The project will separate the immutable base system from optional applications
-and user data wherever the selected boot/update design permits.
+## Założenia
+NEXUS OS ma być niewielkim, modułowym systemem Linux opartym na Buildroot. System podstawowy powinien być oddzielony od opcjonalnych aplikacji i danych użytkownika wszędzie tam, gdzie pozwala na to sposób uruchamiania i aktualizacji.
 
-## Layers
-1. Boot chain: bootloader, kernel, DTB and init.
-2. Base system: Buildroot userspace, BusyBox, libraries and device services.
-3. Hardware abstraction: display, input, audio, storage, wireless, battery and power.
-4. Frontend: launcher and settings.
-5. Gaming: RetroArch, standalone emulators and PortMaster, subject to compatibility.
-6. Optional services: SSH, SMB and synchronization, disabled by default.
-7. Maintenance: updater, backup, diagnostics and recovery.
+## Warstwy systemu
+1. Łańcuch rozruchowy: program rozruchowy, jądro, plik DTB i proces inicjujący.
+2. System podstawowy: środowisko Buildroot, BusyBox, biblioteki i usługi urządzenia.
+3. Obsługa sprzętu: ekran, sterowanie, dźwięk, pamięć masowa, łączność bezprzewodowa, bateria i zasilanie.
+4. Interfejs użytkownika: menu główne i ustawienia.
+5. Gry: RetroArch, samodzielne emulatory i PortMaster, zależnie od zgodności.
+6. Usługi opcjonalne: SSH, udostępnianie plików i synchronizacja, domyślnie wyłączone.
+7. Konserwacja: aktualizacje, kopie zapasowe, diagnostyka i odzyskiwanie systemu.
 
-## Compatibility rule
-Do not combine a BSP kernel/userspace/DTB set with a mainline stack without
-documented compatibility evidence. Mainline/Panfrost and vendor/BSP-derived
-stacks may require different boot chains and drivers.
+## Zasada zgodności
+Nie wolno łączyć zestawu jądra, bibliotek i plików DTB z różnych gałęzi rozwojowych bez udokumentowanych dowodów zgodności. Stos oparty na głównym jądrze Linux i Panfrost może wymagać innego łańcucha rozruchowego oraz innych sterowników niż stos producenta.
 
-## Configuration
-Device-specific options belong under configs/ and board/anbernic/rg40xx-h/.
-Custom Buildroot packages belong in the external tree.
+## Konfiguracja
+Opcje zależne od urządzenia należy umieszczać w katalogach configs/ oraz board/anbernic/rg40xx-h/. Własne pakiety Buildroot należy umieszczać w zewnętrznym drzewie pakietów.
 
-## Updates
-The update design must include integrity verification, rollback or recovery,
-power-loss handling and separation between system and user data.
+## Aktualizacje
+Mechanizm aktualizacji musi obejmować sprawdzanie integralności, możliwość cofnięcia zmian lub odzyskania systemu, obsługę utraty zasilania oraz rozdzielenie systemu od danych użytkownika.
+
+## Język systemu
+Domyślnym językiem NEXUS OS jest polski (pl_PL.UTF-8). Interfejsy tworzone w projekcie NEXUS muszą obsługiwać polskie znaki. Programy zewnętrzne zachowują własne mechanizmy tłumaczeń i wymagają osobnej weryfikacji.

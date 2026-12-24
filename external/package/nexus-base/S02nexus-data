@@ -13,10 +13,10 @@ case "$1" in
     done
     if [ -b /dev/mmcblk0p3 ]; then
       if ! grep -q ' /userdata ' /proc/mounts; then
-        mount -t ext4 -o noatime /dev/mmcblk0p3 /userdata || echo "NEXUS: could not mount userdata partition"
+        mount -t ext4 -o noatime /dev/mmcblk0p3 /userdata || echo "NEXUS: nie można zamontować partycji danych użytkownika"
       fi
     else
-      echo "NEXUS: userdata partition /dev/mmcblk0p3 not found; using root filesystem"
+      echo "NEXUS: nie znaleziono partycji danych /dev/mmcblk0p3; używam systemu plików partycji głównej"
     fi
     mkdir -p /userdata/roms /userdata/bios /userdata/saves /userdata/states /userdata/system
     chmod 0755 /userdata /userdata/roms /userdata/bios /userdata/saves /userdata/states /userdata/system
@@ -27,7 +27,7 @@ case "$1" in
     fi
     ;;
   *)
-    echo "Usage: $0 {start|stop}"
+    echo "Użycie: $0 {start|stop}"
     exit 1
     ;;
 esac

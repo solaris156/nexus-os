@@ -3,6 +3,10 @@ set -eu
 
 required="
 README.md
+docs/LOCALIZATION.md
+scripts/test-polish-locale.py
+scripts/test-battery-display.py
+external/package/nexus-base/nexus-locale.sh
 configs/repositories.json
 configs/software-matrix.json
 docs/REPOSITORIES.md
@@ -96,9 +100,12 @@ sh -n external/package/nexus-portmaster/S03nexus-portmaster
 sh -n external/package/nexus-portmaster/nexus-portmaster
 sh -n external/package/nexus-base/S40nexus-wifi
 sh -n external/package/nexus-base/nexus-wifi
+sh -n external/package/nexus-base/nexus-locale.sh
 sh -n external/package/nexus-launcher/S99nexus-launcher
-python3 -m py_compile scripts/validate-repositories.py scripts/test-nexus-app-manager.py scripts/test-nexus-portmaster.py scripts/make-nexus-package.py external/package/nexus-app-manager/src/nexus-apps external/package/nexus-app-manager/src/nexus-ports
+python3 -m py_compile scripts/test-battery-display.py scripts/test-polish-locale.py scripts/validate-repositories.py scripts/test-nexus-app-manager.py scripts/test-nexus-portmaster.py scripts/make-nexus-package.py external/package/nexus-app-manager/src/nexus-apps external/package/nexus-app-manager/src/nexus-ports
 python3 scripts/test-nexus-app-manager.py
+python3 scripts/test-polish-locale.py
+python3 scripts/test-battery-display.py
 python3 scripts/test-nexus-portmaster.py
 
 echo "Repository structure and shell syntax look valid."

@@ -1,0 +1,9 @@
+config BR2_PACKAGE_NEXUS_ARIA2
+	bool "aria2 (NEXUS ARM64 package)"
+	depends on BR2_aarch64
+	select BR2_PACKAGE_OPENSSL
+	select BR2_PACKAGE_ZLIB
+	help
+	  Optional aria2 command-line download utility for NEXUS OS.
+	  Downloads are intended for the writable /userdata partition.
+	  RPC must remain disabled unless explicitly secured by the user.

@@ -4,7 +4,7 @@ set -eu
 case "${1:-}" in
   --help|-h)
     echo "Usage: nexus-diagnostics [--help|--version]"
-    echo "Prints a read-only hardware and system diagnostic report."
+    echo "Wyświetla raport diagnostyczny sprzętu i systemu bez wprowadzania zmian."
     exit 0
     ;;
   --version)
@@ -15,7 +15,7 @@ case "${1:-}" in
   "")
     ;;
   *)
-    echo "Unknown option: $1" >&2
+    echo "Nieznana opcja: $1" >&2
     exit 2
     ;;
 esac
@@ -31,21 +31,21 @@ show_file() {
 section "NEXUS OS"
 show_file /etc/nexus-release
 
-section "Kernel"
+section "Jądro systemu"
 uname -a
 show_file /proc/cmdline
 
-section "CPU"
+section "Procesor"
 show_file /proc/cpuinfo
 
-section "Memory"
+section "Pamięć"
 show_file /proc/meminfo
 
-section "Storage"
+section "Pamięć masowa"
 df -h 2>/dev/null || true
 if command -v lsblk >/dev/null 2>&1; then lsblk 2>/dev/null || true; fi
 
-section "Power supplies"
+section "Zasilanie i bateria"
 if [ -d /sys/class/power_supply ]; then
   for p in /sys/class/power_supply/*; do
     [ -d "$p" ] || continue
@@ -56,7 +56,7 @@ if [ -d /sys/class/power_supply ]; then
   done
 fi
 
-section "Display and backlight"
+section "Ekran i podświetlenie"
 for d in /sys/class/backlight/*; do
   [ -d "$d" ] || continue
   echo "--- $d"
@@ -66,14 +66,14 @@ for d in /sys/class/backlight/*; do
 done
 if [ -d /sys/class/drm ]; then ls -1 /sys/class/drm 2>/dev/null || true; fi
 
-section "Input devices"
+section "Urządzenia sterujące"
 if [ -d /dev/input ]; then ls -l /dev/input 2>/dev/null || true; fi
 
-section "Network interfaces"
+section "Interfejsy sieciowe"
 if command -v ip >/dev/null 2>&1; then ip -brief link 2>/dev/null || ip link 2>/dev/null || true; fi
 
-section "Recent kernel messages"
+section "Ostatnie komunikaty jądra"
 if command -v dmesg >/dev/null 2>&1; then dmesg 2>/dev/null | tail -n 100 || true; fi
 
 echo
-echo "Diagnostic report complete. Review it before sharing; logs can contain device identifiers."
+echo "Raport diagnostyczny został utworzony. Przed udostępnieniem sprawdź jego treść; dzienniki mogą zawierać identyfikatory urządzenia."

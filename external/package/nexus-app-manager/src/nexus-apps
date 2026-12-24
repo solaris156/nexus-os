@@ -466,8 +466,8 @@ def cmd_run(args):
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(prog="nexus-apps", description="NEXUS OS App Manager")
-    parser.add_argument("--version", action="version", version=f"NEXUS App Manager {VERSION}")
+    parser = argparse.ArgumentParser(prog="nexus-apps", description="Menedżer aplikacji NEXUS OS — zarządzanie pakietami i repozytoriami.")
+    parser.add_argument("--version", action="version", version=f"Menedżer aplikacji NEXUS {VERSION}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     repo = sub.add_parser("repo", help="Zarządzanie repozytoriami")
@@ -481,14 +481,14 @@ def build_parser():
     remove.add_argument("id")
     repo_sub.add_parser("refresh", help="Pobierz i sprawdź indeksy")
 
-    search = sub.add_parser("search", help="Szukaj aplikacji we wszystkich indeksach")
+    search = sub.add_parser("search", help="Wyszukaj aplikacje we wszystkich katalogach")
     search.add_argument("query", nargs="?", default="")
     sub.add_parser("list", help="Pokaż zainstalowane aplikacje")
-    install = sub.add_parser("install", help="Zainstaluj paczkę .nexus")
+    install = sub.add_parser("install", help="Zainstaluj pakiet .nexus")
     install.add_argument("id")
-    remove_app = sub.add_parser("remove-app", help="Usuń aplikację")
+    remove_app = sub.add_parser("remove-app", help="Usuń zainstalowaną aplikację")
     remove_app.add_argument("id")
-    run = sub.add_parser("run", help="Uruchom aplikację")
+    run = sub.add_parser("run", help="Uruchom zainstalowaną aplikację")
     run.add_argument("id")
     run.add_argument("arguments", nargs=argparse.REMAINDER)
     return parser
