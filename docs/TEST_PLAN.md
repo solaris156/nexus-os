@@ -1,33 +1,34 @@
-# Test plan
+# Plan testów NEXUS OS
 
-## Safety
-- Use a separate microSD card.
-- Do not flash internal storage.
-- Keep an untouched stock card and documented recovery route.
-- Verify image checksum before writing.
-- Stop testing if power, temperature or storage behavior is abnormal.
+## Bezpieczeństwo
+- Używać osobnej karty microSD przeznaczonej do testów.
+- Nie zapisywać obrazu w pamięci wewnętrznej.
+- Zachować oryginalną kartę systemową i instrukcję przywracania.
+- Sprawdzić sumę obrazu przed zapisaniem go na karcie.
+- Przerwać testy, jeśli temperatura, zasilanie lub pamięć masowa zachowują się nieprawidłowo.
 
-## Boot and basic operation
-- Cold boot and reboot.
-- Display, rotation, brightness and sleep.
-- D-pad, buttons, analog sticks and hotkeys.
-- Audio speaker and headphone output.
-- Battery reporting, charging and shutdown.
+## Uruchamianie i podstawowa obsługa
+- Uruchomienie po całkowitym wyłączeniu i ponowne uruchomienie.
+- Ekran, obrót obrazu, jasność i uśpienie.
+- Krzyżak, przyciski, drążki analogowe i skróty.
+- Głośnik i wyjście słuchawkowe.
+- Odczyt baterii, ładowanie i wyłączanie.
+- Wyświetlanie polskich znaków w każdym ekranie NEXUS.
 
-## Connectivity
-- Wi-Fi scan, connect, reconnect and suspend/resume.
-- Bluetooth discovery, pairing and reconnect.
-- Verify optional remote services remain disabled by default.
+## Łączność
+- Wyszukiwanie sieci Wi-Fi, łączenie, ponowne łączenie i powrót z uśpienia.
+- Wykrywanie Bluetooth, parowanie i ponowne łączenie.
+- Sprawdzenie, czy opcjonalne usługi zdalne pozostają domyślnie wyłączone.
 
-## Gaming
-- Launch/exit each supported emulator, including PPSSPP standalone for PSP titles.
-- Save states and in-game saves.
-- Controller mapping.
-- Frame pacing, audio latency and thermal behavior.
-- PortMaster title compatibility.
+## Gry
+- Uruchomienie i zamknięcie każdego dostępnego emulatora, w tym PPSSPP.
+- Zapisy gry i stany zapisu emulatora.
+- Mapowanie kontrolera.
+- Płynność obrazu, opóźnienie dźwięku i temperatura.
+- Zgodność gier z PortMaster.
 
-## Updates and recovery
-- Interrupted update simulation on test media.
-- Checksum/signature validation.
-- Backup and restore user data.
-- Recovery from a failed system partition.
+## Aktualizacje i odzyskiwanie
+- Symulacja przerwania aktualizacji na karcie testowej.
+- Sprawdzanie sum kontrolnych i podpisów.
+- Kopia zapasowa i odtwarzanie danych użytkownika.
+- Odzyskiwanie po uszkodzeniu partycji systemowej.
