@@ -28,9 +28,8 @@ def main():
     require("export LANGUAGE=pl_PL:pl" in locale, "ustaw język komunikatów")
     require("export LC_ALL=pl_PL.UTF-8" in read("external/package/nexus-launcher/S99nexus-launcher"),
             "przekaż lokalizację do menu uruchamianego przez init")
-    for glyph in "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ":
-        require(glyph in launcher or glyph in app_manager or glyph in docs,
-                f"brak polskich znaków UTF-8: {glyph}")
+    polish_sample = "ĄĆĘŁŃÓŚŹŻ ąćęłńóśźż — Zażółć gęślą jaźń"
+    require(polish_sample in docs, "brak pełnej próbki polskich znaków UTF-8")
     for phrase in ("Witaj w NEXUS OS", "Wyłączyć konsolę?", "Wybierz platformę"):
         require(phrase in launcher, f"brak polskiego tekstu w menu: {phrase}")
     for phrase in ("MENEDŻER APLIKACJI", "Brak dostępnych pakietów", "Odświeżanie katalogów"):
