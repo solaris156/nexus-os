@@ -687,6 +687,26 @@
         "host-tool"
       ],
       "notes": "Nazwa występuje w dostarczonym materiale jako narzędzia do bibliotek gier. Nie dodano adresu ani automatycznego pobierania, ponieważ nie udało się jednoznacznie ustalić oficjalnego projektu. Wymaga potwierdzenia źródła."
+    },
+    {
+      "id": "tiny-scraper",
+      "name": "Tiny Scraper (Anbernic RGXX)",
+      "category": [
+        "metadata",
+        "artwork",
+        "rom-management",
+        "anbernic"
+      ],
+      "url": "https://github.com/Julioevm/tiny-scraper",
+      "kind": "git",
+      "integration": "manual_review",
+      "status": "candidate",
+      "compatibility": [
+        "anbernic-rg40xx-h",
+        "anbernic-rgxx",
+        "arm-linux"
+      ],
+      "notes": "Lekki scraper Python dla konsol Anbernic RGXX; pobiera okładki/grafiki z ScreenScraper. RG40XX H jest na liście obsługiwanych urządzeń. Przed integracją sprawdzić wymagania Pythona, SDL2/Pillow, wejście kontrolera, ścieżki ROM i zgodność z NEXUS. Preferować port/adaptację zamiast kopiowania gotowego pakietu stock firmware."
     }
   ],
   "security_policy": {
