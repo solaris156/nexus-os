@@ -20,6 +20,9 @@ on:
     paths:
       - "configs/repositories.json"
       - "external/package/nexus-app-manager/**"
+      - "external/package/nexus-portmaster/**"
+      - "external/package/nexus-launcher/**"
+      - "external/package/nexus-app-manager/**"
       - "scripts/test-nexus-app-manager.py"
       - "scripts/test-nexus-portmaster.py"
       - "scripts/validate-repositories.py"
