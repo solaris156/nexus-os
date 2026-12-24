@@ -12,6 +12,11 @@ external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts
 external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h-v2-panel.dts
 external/board/anbernic/rg40xx-h/genimage.cfg
 external/package/nexus-base/Config.in
+external/package/nexus-app-manager/Config.in
+external/package/nexus-app-manager/nexus-app-manager.mk
+external/package/nexus-app-manager/LICENSE
+external/package/nexus-app-manager/src/nexus-apps
+repository/index.json
 external/package/nexus-base/nexus-base.mk
 external/package/nexus-base/src/nexus-diagnostics
 external/package/nexus-uboot-h700/Config.in
@@ -73,6 +78,7 @@ sh -n external/package/nexus-base/S02nexus-data
 sh -n external/package/nexus-base/S40nexus-wifi
 sh -n external/package/nexus-base/nexus-wifi
 sh -n external/package/nexus-launcher/S99nexus-launcher
+python3 -m py_compile scripts/validate-repositories.py external/package/nexus-app-manager/src/nexus-apps
 
 echo "Repository structure and shell syntax look valid."
 echo "This does not prove that the images boot on physical RG40XX H hardware."
