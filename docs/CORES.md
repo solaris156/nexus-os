@@ -24,7 +24,7 @@ Optional Game Boy BIOS files belong in /userdata/bios. NEXUS does not ship
 ROMs, BIOS files or copyrighted game content. Users must provide files they
 are legally entitled to use.
 
-PPSSPP is built as a standalone SDL2 application, not as a RetroArch core. The source is pinned to PPSSPP v2.0.2 commit `facf1f401c5fe1cf56c66463352c80ec1f2f7419` and configured for EGL/OpenGL ES 2 on H700. PSP game performance and graphics compatibility still require testing on the device.\n\nOther cores are not enabled until their upstream source, license, build
+PPSSPP is built as a standalone SDL2 application, not as a RetroArch core. The source is pinned to PPSSPP v2.0.2 commit `facf1f401c5fe1cf56c66463352c80ec1f2f7419` and configured for EGL/OpenGL ES 2 on H700. PSP game performance and graphics compatibility still require testing on the device. Standard PPSSPP game emulation does not require a PSP BIOS; firmware is optional for features such as the XMB.\n\nOther cores are not enabled until their upstream source, license, build
 requirements and RG40XX H performance are reviewed. Some popular cores have
 non-commercial or other restrictive licenses and will not be included by
 default.
