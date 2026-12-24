@@ -181,13 +181,19 @@ def validate_package_record(item) -> None:
     required = ("id", "name", "version", "arch", "description", "url", "sha256", "entrypoint")
     if not isinstance(item, dict) or any(key not in item for key in required):
         raise AppError("Wpis pakietu nie zawiera wymaganych pól.")
-    if not ID_RE.fullmatch(str(item["id"])):
+    for field in ("id", "name", "version", "arch", "description", "url", "sha256", "entrypoint"):
+        if not isinstance(item[field], str) or not item[field]:
+            raise AppError(f"Pole {field} musi być niepustym tekstem.")
+    if not ID_RE.fullmatch(item["id"]):
         raise AppError("Nieprawidłowy identyfikator pakietu.")
     if item["arch"] not in ("aarch64", "all"):
         raise AppError(f"Pakiet {item['id']} ma nieobsługiwaną architekturę: {item['arch']}")
-    require_https(str(item["url"]))
-    if not SHA_RE.fullmatch(str(item["sha256"])):
+    require_https(item["url"])
+    if not SHA_RE.fullmatch(item["sha256"]):
         raise AppError(f"Pakiet {item['id']} nie ma prawidłowej sumy SHA-256.")
+    if "categories" in item and (not isinstance(item["categories"], list) or
+                                 any(not isinstance(value, str) for value in item["categories"])):
+        raise AppError(f"Pakiet {item['id']} ma nieprawidłowe kategorie.")
     safe_relative(item["entrypoint"])
 
 
@@ -334,7 +340,7 @@ def install_package(repo, record):
                     if not member.isfile():
                         raise AppError("manifest.json musi być zwykłym plikiem.")
                     continue
-                if member.name == "payload/":
+                if member.name in ("payload", "payload/"):
                     if not member.isdir():
                         raise AppError("payload musi być katalogiem.")
                     continue
@@ -447,9 +453,16 @@ def cmd_run(args):
     if manifest.get("id") != args.id:
         raise AppError("Nieprawidłowy manifest aplikacji.")
     entry = target.joinpath(*safe_relative(manifest.get("entrypoint", "")).parts)
-    if not entry.is_file() or entry.is_symlink():
+    try:
+        resolved_entry = entry.resolve(strict=True)
+        resolved_root = target.resolve(strict=True)
+        if not resolved_entry.is_relative_to(resolved_root):
+            raise AppError("Punkt startowy wychodzi poza katalog aplikacji.")
+    except OSError as exc:
+        raise AppError(f"Nie można sprawdzić punktu startowego: {exc}") from exc
+    if not resolved_entry.is_file():
         raise AppError("Nie znaleziono pliku uruchomieniowego.")
-    os.execv(str(entry), [str(entry), *args.arguments])
+    os.execv(str(resolved_entry), [str(resolved_entry), *args.arguments])
 
 
 def build_parser():
