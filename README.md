@@ -28,10 +28,10 @@ Projekt ma centralny katalog kandydackich źródeł w `configs/repositories.json
 
 Uwzględnione grupy:
 - firmware i projekty H700: StockOS Modification, muOS, KNULLI, ROCKNIX, Batocera i MinUI;
-- gry i porty: PortMaster oraz jego runtime'y;
-- emulatory: RetroArch, Libretro, PPSSPP i kolejne projekty do oceny;
+- gry i porty: PortMaster oraz PortMaster Runtimes jako dwa osobne komponenty;
+- emulatory: RetroArch, Libretro Cores, Libretro Buildbot, PPSSPP, Flycast, MAME, DOSBox Staging oraz referencyjnie Dolphin, DuckStation i PCSX2;
 - grafika i multimedia: Linux, Mesa, freedesktop.org, SDL i zasoby interfejsu;
-- aplikacje i narzędzia: OpenSSH, Syncthing, rclone, aria2, File Browser i inne;
+- aplikacje i narzędzia: OpenSSH, Syncthing, rclone, aria2, yt-dlp, File Browser i inne;
 - hosting kodu: GitHub, GitLab, Codeberg i SourceForge; dodatkowo RetroPie Setup, scrcpy (narzędzie hosta), Xfce (opcjonalny desktop) i nierozpoznane jeszcze Universal ROM Tools.
 
 Źródła zewnętrzne są katalogowane, ale nie są automatycznie uznawane za bezpieczne lub zgodne. scrcpy jest narzędziem dla komputera obsługującego Androida, a nie dla samej konsoli; Xfce pozostaje opcjonalnym wariantem ze względu na ograniczone zasoby H700. Universal ROM Tools jest zapisany jako nierozpoznane źródło bez linku, dopóki nie zostanie potwierdzony oficjalny projekt. Tiny Scraper jest osobnym kandydatem do adaptacji na RG40XX H. Każdy pakiet wymaga sprawdzenia architektury, ABI, zależności, licencji i pochodzenia. Binaria innych dystrybucji nie są instalowane bezpośrednio do bazowego rootfs NEXUS OS.
