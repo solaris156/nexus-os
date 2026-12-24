@@ -91,7 +91,7 @@
       "source_id": "flycast",
       "delivery": "Source build candidate",
       "device_status": "candidate",
-      "notes": "Emulator Dreamcast/NAOMI; kandydat do kompilacji ARM64. Wymaga pomiarów wydajności H700 i testów renderera."
+      "notes": "Wymaga przygotowania recepty Buildroot, audytu zależności i testów kompilacji ARM64 oraz testów wydajności/sterowania na H700."
     },
     {
       "id": "mame",
@@ -100,7 +100,7 @@
       "source_id": "mame",
       "delivery": "Selected source build",
       "device_status": "candidate",
-      "notes": "Emulator automatów; budować wybrane lekkie konfiguracje i rdzenie, nie zakładać płynności pełnego MAME na H700."
+      "notes": "Wymaga przygotowania recepty Buildroot, audytu zależności i testów kompilacji ARM64 oraz testów wydajności/sterowania na H700."
     },
     {
       "id": "dosbox-staging",
@@ -109,7 +109,7 @@
       "source_id": "dosbox-staging",
       "delivery": "Source build candidate",
       "device_status": "candidate",
-      "notes": "Emulator DOS; kandydat do kompilacji, testy sterowania, dźwięku i wydajności."
+      "notes": "Wymaga przygotowania recepty Buildroot, audytu zależności i testów kompilacji ARM64 oraz testów wydajności/sterowania na H700."
     },
     {
       "id": "duckstation",
@@ -234,8 +234,8 @@
       "category": "system-tools",
       "source_id": "syncthing",
       "delivery": "Optional app package",
-      "device_status": "candidate",
-      "notes": "Synchronizacja zapisów i plików między urządzeniami. Opcjonalna usługa uruchamiana na żądanie; ograniczyć foldery, transfer i zużycie RAM/baterii."
+      "device_status": "optional_package",
+      "notes": "Pakiet NEXUS pobiera przypięty upstream ARM64 release v2.2.0; nie jest domyślnie włączony i nie ma jeszcze init service ani testów na urządzeniu."
     },
     {
       "id": "aria2",
@@ -244,7 +244,7 @@
       "source_id": "aria2",
       "delivery": "Optional Buildroot package",
       "device_status": "candidate",
-      "notes": "Pobieranie plików przez HTTP/HTTPS, FTP, BitTorrent i metalink. Opcjonalne; limity transferu, miejsca i liczby zadań."
+      "notes": "Nie dodano jeszcze recepty ani pakietu NEXUS. Wymaga integracji źródłowej z zależnościami TLS/BitTorrent i testów."
     },
     {
       "id": "yt-dlp",
@@ -252,8 +252,8 @@
       "category": "system-tools",
       "source_id": "yt-dlp",
       "delivery": "Optional app package",
-      "device_status": "candidate",
-      "notes": "Pobieranie materiałów z obsługiwanych serwisów. Opcjonalne narzędzie CLI; respektować regulaminy serwisów, prawa autorskie i ograniczenia dostępu. Wymaga strategii aktualizacji."
+      "device_status": "optional_package",
+      "notes": "Pakiet NEXUS pobiera przypięty standalone ARM64 release 2026.12.12; nie jest domyślnie włączony, wymaga aktualizacji wraz ze zmianami serwisów."
     },
     {
       "id": "rclone",
@@ -261,8 +261,8 @@
       "category": "system-tools",
       "source_id": "rclone",
       "delivery": "Optional app package",
-      "device_status": "candidate",
-      "notes": "Synchronizacja i transfer plików z obsługiwanymi usługami chmurowymi. Opcjonalne; konfiguracja tokenów lokalnie, nigdy w repozytorium."
+      "device_status": "optional_package",
+      "notes": "Pakiet NEXUS pobiera przypięty upstream ARM64 release v1.76.1; nie jest domyślnie włączony. Wymaga host-unzip i lokalnej konfiguracji poświadczeń."
     },
     {
       "id": "filebrowser",
@@ -270,8 +270,8 @@
       "category": "system-tools",
       "source_id": "filebrowser",
       "delivery": "Optional web service",
-      "device_status": "candidate",
-      "notes": "Zarządzanie plikami przez przeglądarkę WWW. Opcjonalny serwer, domyślnie wyłączony; wymagane uwierzytelnianie i brak wystawiania bezpośrednio do Internetu."
+      "device_status": "optional_package",
+      "notes": "Pakiet NEXUS pobiera przypięty upstream ARM64 release v2.63.23; nie jest domyślnie włączony. Wymaga ręcznej konfiguracji uwierzytelniania i bezpiecznego bind address."
     },
     {
       "id": "scrcpy",
