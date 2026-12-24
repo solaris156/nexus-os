@@ -19,6 +19,7 @@ Modularna dystrybucja Linux dla Anbernic RG40XX H (Allwinner H700).
 - Launcher SDL2 z obsługą kontrolera i listą systemów.
 - RetroArch dla KMS/DRM, OpenGL ES i ALSA.
 - Rdzenie libretro Gambatte (Game Boy), mGBA (Game Boy Advance) i FCEUmm (NES).
+- PPSSPP 2.0.2 jako osobny emulator PSP, z SDL3/SDL3_ttf i renderowaniem EGL/OpenGL ES; Vulkan wyłączony dla H700.
 
 ## Budowanie
 W Ubuntu x86_64:
@@ -35,7 +36,7 @@ Domyślnie używa dwóch zadań równoległych i katalogu ~/nexus-work.
 Można zmienić katalog przez NEXUS_WORKDIR i liczbę zadań przez JOBS.
 
 ## Co jeszcze nie jest gotowe
-Dostępne są na razie rdzenie Game Boy, Game Boy Advance i NES. Kolejne systemy,
+Dostępne są rdzenie Game Boy, Game Boy Advance i NES oraz PPSSPP dla PSP. PPSSPP wymaga testów wydajności i kompatybilności na fizycznym RG40XX H. Kolejne systemy,
 m.in. SNES i PlayStation, wymagają dodania i przetestowania odpowiednich
 rdzeni. BIOS-y i ROM-y nie są dołączane do projektu.
 
