@@ -163,7 +163,7 @@ int main() {
         return 1;
     }
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "opengles2");
-    SDL_Window *window = SDL_CreateWindow("NEXUS App Manager", SDL_WINDOWPOS_UNDEFINED,
+    SDL_Window *window = SDL_CreateWindow("NEXUS — Menedżer aplikacji", SDL_WINDOWPOS_UNDEFINED,
         SDL_WINDOWPOS_UNDEFINED, 640, 480, SDL_WINDOW_FULLSCREEN);
     if (!window) {
         TTF_Quit();
