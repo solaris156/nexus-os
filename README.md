@@ -24,7 +24,7 @@ Modularna dystrybucja Linux dla Anbernic RG40XX H (Allwinner H700).
 
 ## Katalog zewnętrznych źródeł
 
-Projekt ma centralny katalog kandydackich źródeł w `configs/repositories.json` oraz zasady integracji w [docs/REPOSITORIES.md](docs/REPOSITORIES.md). NEXUS App Manager 0.1.0 obsługuje indeksy zgodne z formatem NEXUS i paczki `.nexus`; instrukcja znajduje się w [docs/APP_MANAGER.md](docs/APP_MANAGER.md).
+Projekt ma centralny katalog kandydackich źródeł w `configs/repositories.json` oraz zasady integracji w [docs/REPOSITORIES.md](docs/REPOSITORIES.md). NEXUS App Manager 0.1.0 ma działający backend CLI: obsługuje indeksy HTTPS w formacie NEXUS, wyszukiwanie, weryfikację SHA-256 i instalowanie paczek `.nexus` na partycji danych. Instrukcja znajduje się w [docs/APP_MANAGER.md](docs/APP_MANAGER.md).
 
 Uwzględnione grupy:
 - firmware i projekty H700: StockOS Modification, muOS, KNULLI, ROCKNIX, Batocera i MinUI;
@@ -50,6 +50,20 @@ Skrypt pobiera Buildroot 2026.11, kompiluje kernel, rootfs, U-Boot i składa:
 
 Domyślnie używa dwóch zadań równoległych i katalogu `~/nexus-work`.
 Można zmienić katalog przez `NEXUS_WORKDIR` i liczbę zadań przez `JOBS`.
+
+## NEXUS App Manager
+
+Po uruchomieniu systemu:
+
+    nexus-apps repo list
+    nexus-apps repo refresh
+    nexus-apps search nazwa
+    nexus-apps install package-id
+    nexus-apps list
+    nexus-apps run package-id
+    nexus-apps remove-app package-id
+
+Oficjalny indeks jest na razie pusty. Można dodawać własne indeksy HTTPS w formacie NEXUS. Menedżer CLI nie ma jeszcze graficznego ekranu, podpisywania indeksów ani natywnych adapterów do repozytoriów PortMaster/muOS/KNULLI/ROCKNIX/Batocera. Szczegóły: [docs/APP_MANAGER.md](docs/APP_MANAGER.md).
 
 ## Co jeszcze nie jest gotowe
 
