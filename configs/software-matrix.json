@@ -234,7 +234,7 @@
       "category": "system-tools",
       "source_id": "syncthing",
       "delivery": "Optional app package",
-      "device_status": "optional_package",
+      "device_status": "candidate",
       "notes": "Pakiet NEXUS pobiera przypięty upstream ARM64 release v2.2.0; nie jest domyślnie włączony i nie ma jeszcze init service ani testów na urządzeniu."
     },
     {
@@ -252,7 +252,7 @@
       "category": "system-tools",
       "source_id": "yt-dlp",
       "delivery": "Optional app package",
-      "device_status": "optional_package",
+      "device_status": "candidate",
       "notes": "Pakiet NEXUS pobiera przypięty standalone ARM64 release 2026.12.12; nie jest domyślnie włączony, wymaga aktualizacji wraz ze zmianami serwisów."
     },
     {
@@ -261,7 +261,7 @@
       "category": "system-tools",
       "source_id": "rclone",
       "delivery": "Optional app package",
-      "device_status": "optional_package",
+      "device_status": "candidate",
       "notes": "Pakiet NEXUS pobiera przypięty upstream ARM64 release v1.76.1; nie jest domyślnie włączony. Wymaga host-unzip i lokalnej konfiguracji poświadczeń."
     },
     {
@@ -270,7 +270,7 @@
       "category": "system-tools",
       "source_id": "filebrowser",
       "delivery": "Optional web service",
-      "device_status": "optional_package",
+      "device_status": "candidate",
       "notes": "Pakiet NEXUS pobiera przypięty upstream ARM64 release v2.63.23; nie jest domyślnie włączony. Wymaga ręcznej konfiguracji uwierzytelniania i bezpiecznego bind address."
     },
     {
