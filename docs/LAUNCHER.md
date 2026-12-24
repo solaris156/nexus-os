@@ -11,16 +11,17 @@ The first NEXUS launcher is a native SDL2/KMS application intended for the
 - Launches RetroArch with the selected core path when that core exists.
 - Provides a basic shutdown confirmation.
 - Adds an **Aplikacje** tile that opens the SDL2 NEXUS App Manager.
+- Adds a **PortMaster** tile that launches the complete upstream Pugwash GUI through `/usr/bin/nexus-portmaster`.
 
 ## Current controls
 - D-pad / arrow keys: navigate.
 - A / Enter: open a system or launch a selected game.
 - B / Escape: go back (Escape from the home screen exits the launcher).
 - START / P: open shutdown confirmation.
-- In App Manager: A / Enter installs the selected item; X / R refreshes; P / Y switches between NEXUS packages and PortMaster; B / Escape returns to the launcher.
+- In App Manager: A / Enter installs a NEXUS package; X / R refreshes; P / Y launches the full PortMaster GUI; B / Escape returns to the launcher.
 - A / Y: confirm shutdown; B / N: cancel.
 
-The App Manager browses NEXUS-format HTTPS indexes and includes a PortMaster mode. PortMaster mode delegates catalogue, compatibility checks, port installation and runtimes to the official HarbourMaster backend. Install the official PortMaster bundle separately under /userdata/system/PortMaster. Custom NEXUS indexes are still added with the `nexus-apps repo add` CLI.
+The official PortMaster GUI and HarbourMaster are bundled from a pinned upstream release. On first boot, after userdata is mounted, the bundle is copied to `/userdata/system/PortMaster`; installed ports live in `/userdata/roms/ports`. The NEXUS wrapper sets XDG and SDL paths for this layout. Existing user installations are not overwritten automatically. Custom NEXUS indexes are still added with the `nexus-apps repo add` CLI.
 
 Controller mappings still require validation on the physical handheld.
 Keyboard controls are available for early development.
