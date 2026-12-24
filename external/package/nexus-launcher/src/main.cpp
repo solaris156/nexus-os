@@ -81,6 +81,10 @@ static std::vector<SystemEntry> loadSystems() {
     appManager.id = "apps";
     appManager.name = "Aplikacje";
     systems.push_back(std::move(appManager));
+    SystemEntry portMaster;
+    portMaster.id = "portmaster";
+    portMaster.name = "PortMaster";
+    systems.push_back(std::move(portMaster));
     return systems;
 }
 
@@ -184,6 +188,26 @@ static void launchAppManager(std::string &message) {
     message = "Powrót do NEXUS OS.";
 }
 
+static void launchPortMaster(std::string &message) {
+    const char *executable = "/usr/bin/nexus-portmaster";
+    if (!fs::exists(executable)) {
+        message = "PortMaster nie jest zainstalowany.";
+        return;
+    }
+    pid_t pid = fork();
+    if (pid == 0) {
+        execl(executable, "nexus-portmaster", static_cast<char *>(nullptr));
+        _exit(127);
+    }
+    if (pid < 0) {
+        message = "Nie można uruchomić PortMaster.";
+        return;
+    }
+    int status = 0;
+    waitpid(pid, &status, 0);
+    message = "Powrót do NEXUS OS.";
+}
+
 int main() {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) {
         std::cerr << "SDL_Init: " << SDL_GetError() << std::endl;
@@ -267,6 +291,8 @@ int main() {
                     else if (key == SDLK_RETURN && !systems.empty()) {
                         if (systems[selectedSystem].id == "apps") {
                             launchAppManager(message);
+                        } else if (systems[selectedSystem].id == "portmaster") {
+                            launchPortMaster(message);
                         } else {
                             scanRoms(systems[selectedSystem]);
                             selectedGame = 0;
@@ -299,6 +325,8 @@ int main() {
                     else if (button == SDL_CONTROLLER_BUTTON_A) {
                         if (systems[selectedSystem].id == "apps") {
                             launchAppManager(message);
+                        } else if (systems[selectedSystem].id == "portmaster") {
+                            launchPortMaster(message);
                         } else {
                             scanRoms(systems[selectedSystem]);
                             selectedGame = 0;
@@ -351,7 +379,8 @@ int main() {
                 rect(renderer, x, y, 184, 76, i == selectedSystem ? C_SELECTED : C_CARD);
                 text(renderer, font, systems[i].name, x + 12, y + 12, C_TEXT);
                 const std::string subtitle = systems[i].id == "apps"
-                    ? "instaluj aplikacje" : std::to_string(systems[i].roms.size()) + " gier";
+                    ? "instaluj aplikacje"
+                    : (systems[i].id == "portmaster" ? "porty i gry Linux" : std::to_string(systems[i].roms.size()) + " gier");
                 text(renderer, small, subtitle, x + 12, y + 43, C_MUTED);
             }
             text(renderer, small, "A: wybierz   START: zasilanie   P: wyłącz", 24, 448, C_MUTED);
