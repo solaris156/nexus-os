@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Offline tests for NEXUS PortMaster adapter."""
-import importlib.util, os, tempfile, unittest
+import importlib.util, os, tempfile, unittest\nfrom importlib.machinery import SourceFileLoader
 from pathlib import Path
 from unittest.mock import patch
 SCRIPT = Path(__file__).resolve().parents[1] / "external/package/nexus-app-manager/src/nexus-ports"
-SPEC = importlib.util.spec_from_file_location("nexus_ports", SCRIPT)
-APP = importlib.util.module_from_spec(SPEC); SPEC.loader.exec_module(APP)
+LOADER = SourceFileLoader("nexus_ports", str(SCRIPT))
+SPEC = importlib.util.spec_from_loader("nexus_ports", LOADER)
+APP = importlib.util.module_from_spec(SPEC); LOADER.exec_module(APP)
 class Tests(unittest.TestCase):
     def test_safe_names(self):
         for value in ("../bad", "/tmp/bad", "bad/name", "bad\\\\name"):
