@@ -71,7 +71,10 @@ BR2_LINUX_KERNEL_DTS_SUPPORT=y
 BR2_LINUX_KERNEL_INSTALL_TARGET=y
 BR2_LINUX_KERNEL_CUSTOM_DTS_DIR="$(BR2_EXTERNAL_NEXUS_PATH)/board/anbernic/rg40xx-h/dts"
 
-# Remote access and file sharing stay disabled by default.
+# OpenSSH client is included for outbound maintenance connections.
+# The SSH server stays disabled until host keys and access policy are configured.
+BR2_PACKAGE_OPENSSH=y
+BR2_PACKAGE_OPENSSH_CLIENT=y
+BR2_PACKAGE_OPENSSH_SERVER=n
 BR2_PACKAGE_DROPBEAR=n
-BR2_PACKAGE_OPENSSH=n
 BR2_PACKAGE_SAMBA4=n
