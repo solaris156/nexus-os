@@ -17,7 +17,7 @@ LOADER.exec_module(APP)
 
 class Tests(unittest.TestCase):
     def test_safe_names(self):
-        for value in ("../bad", "/tmp/bad", "bad/name", "bad\\\name"):
+        for value in ("../bad", "/tmp/bad", "bad/name", "bad" + chr(92) + "name"):
             with self.assertRaises(APP.PortError):
                 APP.safe_name(value)
         self.assertEqual(APP.safe_name("2048"), "2048")
