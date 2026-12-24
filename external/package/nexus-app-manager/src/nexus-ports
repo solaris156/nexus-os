@@ -20,7 +20,7 @@ class PortError(Exception):
 
 def safe_name(value):
     if not NAME_RE.fullmatch(value) or value in (".", "..") or "/" in value or chr(92) in value:
-        raise PortError("Nieprawidłowa nazwa portu/runtime'u.")
+        raise PortError("Nieprawidłowa nazwa portu lub środowiska uruchomieniowego.")
     return value
 
 
@@ -52,7 +52,7 @@ def run_tool(tool, *args):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="nexus-ports")
+    parser = argparse.ArgumentParser(prog="nexus-ports", description="Obsługa portów gier PortMaster w NEXUS OS.")
     parser.add_argument("--version", action="version", version=f"NEXUS PortMaster integration {VERSION}")
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name in ("status", "gui", "refresh", "list", "runtimes"):
