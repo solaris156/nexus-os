@@ -132,3 +132,24 @@ Oficjalne repozytorium: https://github.com/Julioevm/tiny-scraper
 Tiny Scraper jest lekkim narzędziem dla konsol Anbernic RGXX, które pobiera okładki i grafiki gier z ScreenScraper. Projekt wymienia RG40XX H na liście obsługiwanych urządzeń. W NEXUS OS pozycja ma status kandydata do adaptacji. Przed przygotowaniem paczki trzeba sprawdzić wersję Pythona, SDL2/Pillow, obsługę kontrolera, układ katalogów ROM oraz sposób przechowywania danych logowania do ScreenScraper.
 
 Nie należy zakładać, że ZIP przygotowany dla stock firmware zadziała bez zmian w NEXUS OS. Dane logowania ScreenScraper powinny być przechowywane lokalnie z ograniczonymi uprawnieniami i nigdy nie trafiać do publicznego repozytorium.
+
+
+## Pakiety i usługi wskazane do katalogu NEXUS
+
+| Projekt | Zastosowanie | Plan dla RG40XX H |
+|---|---|---|
+| Syncthing | Synchronizacja plików i zapisów | Opcjonalna usługa, uruchamiana na żądanie |
+| OpenSSH | Zdalny dostęp | Wyłączony domyślnie, dostęp kluczami SSH |
+| File Browser | Zarządzanie plikami przez przeglądarkę | Opcjonalny serwer WWW, uwierzytelnianie obowiązkowe |
+| aria2 | Pobieranie plików | Opcjonalne narzędzie z limitami |
+| yt-dlp | Pobieranie materiałów z obsługiwanych serwisów | Opcjonalne narzędzie CLI, używane zgodnie z prawem i regulaminami |
+| rclone | Synchronizacja z usługami chmurowymi | Opcjonalne, tokeny przechowywane lokalnie |
+| RetroArch | Frontend emulatorów | Pakiet budowany dla NEXUS |
+| Libretro Cores | Rdzenie emulatorów | Budowane oddzielnie dla ARM64/H700; obecne: Gambatte, mGBA, FCEUmm |
+| Libretro Buildbot | Gotowe kompilacje | Źródło referencyjne; binaria wymagają kontroli ABI i zależności |
+| PPSSPP | Emulator PSP | Pakiet NEXUS, status eksperymentalny |
+| Dolphin, DuckStation, PCSX2, Flycast, MAME, DOSBox Staging | Emulacja kolejnych platform | Kandydaci/referencje; zgodność i wydajność oceniane osobno |
+| PortMaster | Porty gier | Natywny adapter NEXUS do przygotowania |
+| PortMaster Runtimes | Zależności portów | Wersjonowane runtime'y, osobno od rootfs |
+
+Wszystkie usługi sieciowe mają być opcjonalne. OpenSSH i File Browser nie mogą być wystawione publicznie bez dodatkowego zabezpieczenia. Syncthing i rclone powinny synchronizować tylko wybrane katalogi użytkownika, nie partycje systemowe.
