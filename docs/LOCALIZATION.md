@@ -7,6 +7,7 @@
 - Język komunikatów: pl_PL.
 - Format dat, liczb i walut: zgodny z polskimi ustawieniami regionalnymi.
 - Polskie znaki: ą, ć, ę, ł, ń, ó, ś, ź, ż.
+- Próbka kontrolna: „ĄĆĘŁŃÓŚŹŻ ąćęłńóśźż — Zażółć gęślą jaźń”.
 
 Buildroot generuje polską lokalizację dla zewnętrznego zestawu narzędzi glibc. Profil /etc/profile.d/nexus-locale.sh ustawia język w powłokach użytkownika. Skrypt startowy menu NEXUS przekazuje te same ustawienia do interfejsów graficznych uruchamianych bezpośrednio przez system inicjujący.
 
