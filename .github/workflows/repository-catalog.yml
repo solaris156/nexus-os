@@ -4,9 +4,12 @@ on:
   push:
     paths:
       - "configs/repositories.json"
+      - "configs/software-matrix.json"
       - "external/package/nexus-app-manager/**"
       - "scripts/test-nexus-app-manager.py"
       - "docs/APP_MANAGER.md"
+      - "docs/REPOSITORIES.md"
+      - "docs/SOFTWARE_MATRIX.md"
       - "scripts/validate-repositories.py"
       - ".github/workflows/repository-catalog.yml"
   pull_request:
