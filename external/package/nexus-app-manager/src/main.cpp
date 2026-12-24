@@ -188,6 +188,7 @@ int main() {
         }
     }
 
+    bool portMode = false;
     std::string message = "Pobieranie katalogu aplikacji...";
     std::vector<Package> packages = refreshPackages(message);
     int selected = 0;
@@ -211,6 +212,7 @@ int main() {
                 else if (key == SDLK_DOWN && selected + 1 < static_cast<int>(packages.size())) ++selected;
                 else if (key == SDLK_r) {
                     message = "Odświeżanie repozytoriów...";
+                    if (portMode) runCommand("nexus-ports refresh");
                     packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
                     selected = 0;
                 } else if (key == SDLK_RETURN && !packages.empty()) {
@@ -229,6 +231,12 @@ int main() {
             if (event.type == SDL_CONTROLLERBUTTONDOWN) {
                 const auto button = event.cbutton.button;
                 if (button == SDL_CONTROLLER_BUTTON_B) running = false;
+                else if (button == SDL_CONTROLLER_BUTTON_Y) {
+                    portMode = !portMode;
+                    message = portMode ? "Otwieranie katalogu PortMaster..." : "Otwieranie katalogu NEXUS...";
+                    packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
+                    selected = 0;
+                }
                 else if (button == SDL_CONTROLLER_BUTTON_DPAD_UP && selected > 0) --selected;
                 else if (button == SDL_CONTROLLER_BUTTON_DPAD_DOWN && selected + 1 < static_cast<int>(packages.size())) ++selected;
                 else if (button == SDL_CONTROLLER_BUTTON_X) {
@@ -260,10 +268,10 @@ int main() {
 
         if (packages.empty()) {
             fill(renderer, 28, 115, 584, 210, CARD);
-            drawText(renderer, font, "Brak dostępnych pakietów.", 50, 155, FG);
-            drawText(renderer, small, "Oficjalny indeks jest na razie pusty.", 50, 194, MUTED);
-            drawText(renderer, small, "Dodaj indeks NEXUS przez polecenie nexus-apps repo add.", 50, 220, MUTED);
-            drawText(renderer, small, "X / R: odśwież katalog", 50, 270, ACCENT);
+            drawText(renderer, font, portMode ? "Brak portow do wyswietlenia." : "Brak dostępnych pakietów.", 50, 155, FG);
+            drawText(renderer, small, portMode ? "Sprawdz instalacje PortMaster." : "Oficjalny indeks jest na razie pusty.", 50, 194, MUTED);
+            drawText(renderer, small, portMode ? "Uruchom nexus-ports status, aby sprawdzic backend." : "Dodaj indeks przez nexus-apps repo add.", 50, 220, MUTED);
+            drawText(renderer, small, "P / Y: zmien katalog   X / R: odswiez", 50, 270, ACCENT);
         } else {
             drawText(renderer, small, (portMode ? "Porty: " : "Dostępne pakiety: ") + std::to_string(packages.size()), 24, 76, MUTED);
             const int start = std::max(0, selected - 8);
