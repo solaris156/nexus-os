@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+PM_DIR=/userdata/system/PortMaster
+if [ ! -x "$PM_DIR/pugwash" ] || [ ! -x "$PM_DIR/harbourmaster" ]; then
+  /etc/init.d/S03nexus-portmaster start
+fi
+if [ ! -x "$PM_DIR/pugwash" ]; then
+  echo "PortMaster is not installed. Check /var/log/nexus-portmaster.log or run S03nexus-portmaster." >&2
+  exit 1
+fi
+
+mkdir -p /userdata/roms/ports /userdata/system
+export XDG_DATA_HOME=/userdata/system
+export HM_TOOLS_DIR=/userdata/system
+export HM_PORTS_DIR=/userdata/roms/ports
+export HM_SCRIPTS_DIR=/userdata/roms/ports
+export PYSDL2_DLL_PATH=/usr/lib
+export SDL_VIDEODRIVER=${SDL_VIDEODRIVER:-kmsdrm}
+export SDL_AUDIODRIVER=${SDL_AUDIODRIVER:-alsa}
+export SDL_RENDER_DRIVER=${SDL_RENDER_DRIVER:-opengles2}
+export SDL_GAMECONTROLLERCONFIG_FILE="$PM_DIR/gamecontrollerdb.txt"
+cd "$PM_DIR"
+exec ./pugwash "$@"
