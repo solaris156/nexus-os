@@ -299,6 +299,15 @@
       "delivery": "Reference only",
       "device_status": "reference_only",
       "notes": "Wybrane pomysły i moduły do portowania; nie uruchamiać skryptu instalacyjnego RetroPie na NEXUS."
+    },
+    {
+      "id": "tiny-scraper",
+      "name": "Tiny Scraper",
+      "category": "frontend",
+      "source_id": "tiny-scraper",
+      "delivery": "Adapted NEXUS package candidate",
+      "device_status": "candidate",
+      "notes": "Scraper dla urządzeń Anbernic RGXX, w tym RG40XX H. Pobiera okładki/grafiki z ScreenScraper. Wymaga adaptacji ścieżek, zależności i interfejsu do NEXUS OS; nie zakładać zgodności binarnej z firmware stock."
     }
   ]
 }
