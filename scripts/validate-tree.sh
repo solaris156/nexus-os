@@ -16,6 +16,8 @@ external/package/nexus-app-manager/Config.in
 external/package/nexus-app-manager/nexus-app-manager.mk
 external/package/nexus-app-manager/LICENSE
 external/package/nexus-app-manager/src/nexus-apps
+external/package/nexus-app-manager/src/main.cpp
+external/package/nexus-app-manager/src/CMakeLists.txt
 scripts/test-nexus-app-manager.py
 scripts/make-nexus-package.py
 docs/APP_MANAGER.md
