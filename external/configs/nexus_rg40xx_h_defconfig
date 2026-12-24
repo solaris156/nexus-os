@@ -1,5 +1,5 @@
-# NEXUS OS experimental full candidate image configuration.
-# Candidate images still require physical RG40XX H validation.
+# Eksperymentalna konfiguracja obrazu NEXUS OS.
+# Obrazy wymagają sprawdzenia na fizycznej konsoli RG40XX H.
 BR2_aarch64=y
 BR2_cortex_a53=y
 BR2_ARM_FPU_NEON_FP_ARMV8=y
@@ -12,7 +12,6 @@ BR2_GENERATE_LOCALE="pl_PL.UTF-8"
 BR2_INSTALL_LIBSTDCPP=y
 BR2_TARGET_GENERIC_HOSTNAME="nexus-os"
 BR2_TARGET_GENERIC_ISSUE="NEXUS OS — system w języku polskim"
-BR2_TARGET_GENERIC_ISSUE="NEXUS OS development root filesystem"
 BR2_TARGET_GENERIC_GETTY=y
 BR2_TARGET_GENERIC_GETTY_PORT="ttyS0"
 BR2_TARGET_GENERIC_GETTY_BAUDRATE_115200=y
@@ -31,7 +30,7 @@ BR2_TARGET_ROOTFS_EXT2_LABEL="NEXUSROOT"
 BR2_PACKAGE_BUSYBOX=y
 BR2_PACKAGE_PYTHON3=y
 BR2_PACKAGE_PYTHON3_SSL=y
-# Runtime graphics/audio/input stack for SDL frontends and RetroArch.
+# Biblioteki grafiki, dźwięku i sterowania dla SDL oraz RetroArch.
 BR2_PACKAGE_LIBDRM=y
 BR2_PACKAGE_MESA3D=y
 BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_PANFROST=y
@@ -62,7 +61,7 @@ BR2_PACKAGE_NEXUS_LIBRETRO_MGBA=y
 BR2_PACKAGE_NEXUS_PPSSPP=y
 BR2_PACKAGE_CA_CERTIFICATES=y
 
-# Mainline Linux kernel and both known RG40XX H panel DTB variants.
+# Główne jądro Linux i oba znane warianty pliku DTB ekranu RG40XX H.
 BR2_LINUX_KERNEL=y
 BR2_LINUX_KERNEL_CUSTOM_VERSION=y
 BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="7.3.5"
@@ -75,8 +74,8 @@ BR2_LINUX_KERNEL_DTS_SUPPORT=y
 BR2_LINUX_KERNEL_INSTALL_TARGET=y
 BR2_LINUX_KERNEL_CUSTOM_DTS_DIR="$(BR2_EXTERNAL_NEXUS_PATH)/board/anbernic/rg40xx-h/dts"
 
-# OpenSSH client is included for outbound maintenance connections.
-# The SSH server stays disabled until host keys and access policy are configured.
+# Klient OpenSSH służy do zdalnych połączeń wychodzących.
+# Serwer SSH pozostaje wyłączony do czasu skonfigurowania kluczy i zasad dostępu.
 BR2_PACKAGE_OPENSSH=y
 BR2_PACKAGE_OPENSSH_CLIENT=y
 BR2_PACKAGE_OPENSSH_SERVER=n
