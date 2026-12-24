@@ -1,0 +1,304 @@
+{
+  "schema_version": 1,
+  "target": {
+    "device": "Anbernic RG40XX H",
+    "soc": "Allwinner H700",
+    "architecture": "aarch64",
+    "ram_mb": 1024,
+    "display": "640x480"
+  },
+  "policy": "This matrix is planning metadata, not an installable package index. Only NEXUS-built and device-tested packages may be marked supported.",
+  "categories": [
+    {
+      "id": "firmware",
+      "name": "Firmware i projekty H700"
+    },
+    {
+      "id": "ports",
+      "name": "Porty gier i runtime'y"
+    },
+    {
+      "id": "emulation",
+      "name": "Emulatory i rdzenie"
+    },
+    {
+      "id": "frontend",
+      "name": "Interfejs i grafika"
+    },
+    {
+      "id": "libraries",
+      "name": "Biblioteki systemowe i multimedialne"
+    },
+    {
+      "id": "system-tools",
+      "name": "Narzędzia systemowe i sieciowe"
+    },
+    {
+      "id": "host-tools",
+      "name": "Narzędzia komputera serwisowego"
+    }
+  ],
+  "software": [
+    {
+      "id": "retroarch",
+      "name": "RetroArch",
+      "category": "emulation",
+      "source_id": "retroarch",
+      "delivery": "Buildroot source package",
+      "device_status": "included",
+      "notes": "Własny pakiet NEXUS dla KMS/DRM, OpenGL ES i ALSA."
+    },
+    {
+      "id": "gambatte",
+      "name": "Gambatte",
+      "category": "emulation",
+      "source_id": "libretro-cores",
+      "delivery": "Libretro core",
+      "device_status": "included",
+      "notes": "Game Boy i Game Boy Color."
+    },
+    {
+      "id": "mgba",
+      "name": "mGBA",
+      "category": "emulation",
+      "source_id": "libretro-cores",
+      "delivery": "Libretro core",
+      "device_status": "included",
+      "notes": "Game Boy Advance."
+    },
+    {
+      "id": "fceumm",
+      "name": "FCEUmm",
+      "category": "emulation",
+      "source_id": "libretro-cores",
+      "delivery": "Libretro core",
+      "device_status": "included",
+      "notes": "NES."
+    },
+    {
+      "id": "ppsspp",
+      "name": "PPSSPP",
+      "category": "emulation",
+      "source_id": "ppsspp",
+      "delivery": "Standalone Buildroot package",
+      "device_status": "experimental",
+      "notes": "Pakiet jest w repo; wydajność i zgodność muszą zostać sprawdzone na fizycznej konsoli."
+    },
+    {
+      "id": "flycast",
+      "name": "Flycast",
+      "category": "emulation",
+      "source_id": "flycast",
+      "delivery": "Source build candidate",
+      "device_status": "candidate",
+      "notes": "Dreamcast/NAOMI; wymaga testów CPU, GPU i pamięci."
+    },
+    {
+      "id": "mame",
+      "name": "MAME",
+      "category": "emulation",
+      "source_id": "mame",
+      "delivery": "Selected source build",
+      "device_status": "candidate",
+      "notes": "Budować wybrane lekkie konfiguracje; nie zakładać płynności wszystkich automatów."
+    },
+    {
+      "id": "dosbox-staging",
+      "name": "DOSBox Staging",
+      "category": "emulation",
+      "source_id": "dosbox-staging",
+      "delivery": "Source build candidate",
+      "device_status": "candidate",
+      "notes": "Dla wybranych gier DOS; mapowanie sterowania i wydajność do testów."
+    },
+    {
+      "id": "duckstation",
+      "name": "DuckStation",
+      "category": "emulation",
+      "source_id": "duckstation",
+      "delivery": "Manual review",
+      "device_status": "reference_only",
+      "notes": "Wymagania renderera i CPU mogą przekraczać możliwości H700."
+    },
+    {
+      "id": "dolphin",
+      "name": "Dolphin",
+      "category": "emulation",
+      "source_id": "dolphin",
+      "delivery": "Reference only",
+      "device_status": "reference_only",
+      "notes": "GameCube/Wii; nie traktować jako realnego celu wydajnościowego RG40XX H."
+    },
+    {
+      "id": "pcsx2",
+      "name": "PCSX2",
+      "category": "emulation",
+      "source_id": "pcsx2",
+      "delivery": "Reference only",
+      "device_status": "reference_only",
+      "notes": "PlayStation 2; nie jest realistycznym celem dla H700."
+    },
+    {
+      "id": "portmaster",
+      "name": "PortMaster",
+      "category": "ports",
+      "source_id": "portmaster",
+      "delivery": "Future native adapter",
+      "device_status": "planned",
+      "notes": "Każdy port wymaga sprawdzenia architektury, runtime'u, sterowania, zależności i licencji."
+    },
+    {
+      "id": "portmaster-runtimes",
+      "name": "PortMaster Runtimes",
+      "category": "ports",
+      "source_id": "portmaster-runtimes",
+      "delivery": "Versioned runtime bundles",
+      "device_status": "planned",
+      "notes": "Runtime'y izolowane od bazowych bibliotek systemu."
+    },
+    {
+      "id": "retroarch-assets",
+      "name": "RetroArch Assets",
+      "category": "frontend",
+      "source_id": "retroarch-assets",
+      "delivery": "Assets bundle",
+      "device_status": "candidate",
+      "notes": "Ikony, menu i grafika po kontroli licencji i rozmiaru."
+    },
+    {
+      "id": "emulationstation",
+      "name": "EmulationStation",
+      "category": "frontend",
+      "source_id": "emulationstation",
+      "delivery": "Alternative frontend",
+      "device_status": "candidate",
+      "notes": "Alternatywa dla launchera; audyt zależności i zasobów przed integracją."
+    },
+    {
+      "id": "skraper",
+      "name": "Skraper",
+      "category": "frontend",
+      "source_id": "skraper",
+      "delivery": "Metadata/artwork workflow",
+      "device_status": "host_only",
+      "notes": "Narzędzie do przygotowania metadanych i grafik; uruchamianie na komputerze, nie zakładać natywnej obsługi H700."
+    },
+    {
+      "id": "xfce",
+      "name": "Xfce",
+      "category": "frontend",
+      "source_id": "xfce",
+      "delivery": "Optional desktop profile",
+      "device_status": "experimental",
+      "notes": "Oddzielny wariant, wyłączony domyślnie ze względu na RAM, CPU i ekran 640x480."
+    },
+    {
+      "id": "sdl",
+      "name": "SDL2 / SDL3",
+      "category": "libraries",
+      "source_id": "sdl",
+      "delivery": "Buildroot libraries",
+      "device_status": "included",
+      "notes": "SDL2 dla launchera i narzędzi; SDL3 wykorzystywane przez PPSSPP."
+    },
+    {
+      "id": "linux-kernel",
+      "name": "Linux Kernel",
+      "category": "libraries",
+      "source_id": "linux-kernel",
+      "delivery": "Pinned system build",
+      "device_status": "included",
+      "notes": "Wersja i patchset H700 wymagają przejścia pełnego builda i testów sprzętowych."
+    },
+    {
+      "id": "mesa",
+      "name": "Mesa / Panfrost",
+      "category": "libraries",
+      "source_id": "mesa",
+      "delivery": "Buildroot graphics stack",
+      "device_status": "included",
+      "notes": "Zależny od zgodności kernel DRM i sterownika GPU."
+    },
+    {
+      "id": "openssh",
+      "name": "OpenSSH",
+      "category": "system-tools",
+      "source_id": "openssh",
+      "delivery": "Optional Buildroot package",
+      "device_status": "planned",
+      "notes": "Serwer SSH wyłączony domyślnie; wymaga kluczy i zabezpieczenia dostępu."
+    },
+    {
+      "id": "syncthing",
+      "name": "Syncthing",
+      "category": "system-tools",
+      "source_id": "syncthing",
+      "delivery": "Optional app package",
+      "device_status": "candidate",
+      "notes": "Synchronizacja zapisów i plików; kontrola zużycia RAM i transferu."
+    },
+    {
+      "id": "aria2",
+      "name": "aria2",
+      "category": "system-tools",
+      "source_id": "aria2",
+      "delivery": "Optional Buildroot package",
+      "device_status": "candidate",
+      "notes": "Pobieranie plików; ograniczenia transferu i miejsce na karcie."
+    },
+    {
+      "id": "yt-dlp",
+      "name": "yt-dlp",
+      "category": "system-tools",
+      "source_id": "yt-dlp",
+      "delivery": "Optional app package",
+      "device_status": "candidate",
+      "notes": "Narzędzie pobierania multimediów; wymaga aktualizacji i zgodności z Pythonem/FFmpeg."
+    },
+    {
+      "id": "rclone",
+      "name": "rclone",
+      "category": "system-tools",
+      "source_id": "rclone",
+      "delivery": "Optional app package",
+      "device_status": "candidate",
+      "notes": "Synchronizacja z chmurami; konfiguracja po stronie użytkownika."
+    },
+    {
+      "id": "filebrowser",
+      "name": "File Browser",
+      "category": "system-tools",
+      "source_id": "filebrowser",
+      "delivery": "Optional web service",
+      "device_status": "candidate",
+      "notes": "Panel WWW do plików; domyślnie wyłączony, wymaga uwierzytelniania."
+    },
+    {
+      "id": "scrcpy",
+      "name": "scrcpy",
+      "category": "host-tools",
+      "source_id": "scrcpy",
+      "delivery": "Host utility",
+      "device_status": "host_only",
+      "notes": "Sterowanie telefonem Android z komputera; nie jest aplikacją do sterowania RG40XX H."
+    },
+    {
+      "id": "universal-rom-tools",
+      "name": "Universal ROM Tools",
+      "category": "host-tools",
+      "source_id": "universal-rom-tools",
+      "delivery": "Unverified reference",
+      "device_status": "blocked",
+      "notes": "Brak potwierdzonego oficjalnego adresu projektu. Nie pobierać ani nie instalować."
+    },
+    {
+      "id": "retropie-setup",
+      "name": "RetroPie Setup",
+      "category": "emulation",
+      "source_id": "retropie-setup",
+      "delivery": "Reference only",
+      "device_status": "reference_only",
+      "notes": "Wybrane pomysły i moduły do portowania; nie uruchamiać skryptu instalacyjnego RetroPie na NEXUS."
+    }
+  ]
+}
