@@ -87,7 +87,7 @@ sh -n external/package/nexus-base/S02nexus-data
 sh -n external/package/nexus-base/S40nexus-wifi
 sh -n external/package/nexus-base/nexus-wifi
 sh -n external/package/nexus-launcher/S99nexus-launcher
-python3 -m py_compile scripts/validate-repositories.py scripts/test-nexus-app-manager.py scripts/make-nexus-package.py external/package/nexus-app-manager/src/nexus-apps
+python3 -m py_compile scripts/validate-repositories.py scripts/test-nexus-app-manager.py scripts/test-nexus-portmaster.py scripts/make-nexus-package.py external/package/nexus-app-manager/src/nexus-apps external/package/nexus-app-manager/src/nexus-ports
 python3 scripts/test-nexus-app-manager.py
 
 echo "Repository structure and shell syntax look valid."
