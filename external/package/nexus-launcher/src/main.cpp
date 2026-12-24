@@ -130,19 +130,25 @@ static void rect(SDL_Renderer *renderer, int x, int y, int w, int h, SDL_Color c
 }
 
 static void launchGame(const SystemEntry &system, const fs::path &rom, std::string &message) {
-    if (!fs::exists("/usr/bin/retroarch")) {
-        message = "RetroArch nie jest jeszcze zainstalowany.";
+    const bool standalonePsp = system.id == "psp";
+    const char *executable = standalonePsp ? "/usr/bin/PPSSPPSDL" : "/usr/bin/retroarch";
+    if (!fs::exists(executable)) {
+        message = standalonePsp ? "Brak emulatora PPSSPP." : "RetroArch nie jest jeszcze zainstalowany.";
         return;
     }
-    if (!fs::exists(system.core)) {
+    if (!standalonePsp && !fs::exists(system.core)) {
         message = "Brak rdzenia emulatora: " + system.core;
         return;
     }
     pid_t pid = fork();
     if (pid == 0) {
-        execl("/usr/bin/retroarch", "retroarch", "--config",
-              "/etc/nexus/retroarch.cfg", "-L", system.core.c_str(),
-              rom.c_str(), static_cast<char *>(nullptr));
+        if (standalonePsp) {
+            execl(executable, "PPSSPPSDL", rom.c_str(), static_cast<char *>(nullptr));
+        } else {
+            execl(executable, "retroarch", "--config",
+                  "/etc/nexus/retroarch.cfg", "-L", system.core.c_str(),
+                  rom.c_str(), static_cast<char *>(nullptr));
+        }
         _exit(127);
     }
     if (pid < 0) {
