@@ -1,0 +1,26 @@
+name: Validate repository catalog
+
+on:
+  push:
+    paths:
+      - "configs/repositories.json"
+      - "scripts/validate-repositories.py"
+      - ".github/workflows/repository-catalog.yml"
+  pull_request:
+    paths:
+      - "configs/repositories.json"
+      - "scripts/validate-repositories.py"
+      - ".github/workflows/repository-catalog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate source catalog
+        run: python3 scripts/validate-repositories.py
