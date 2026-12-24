@@ -13,7 +13,7 @@ checks = {
     "wykrywanie baterii": 'trim(type) != "Battery"' in source,
     "odczyt procentowego poziomu": ' / "capacity"' in source and '"%"' in source,
     "status ładowania": 'status) == "Charging"' in source,
-    "odświeżanie co 2 sekundy": "now - lastBatteryCheck >= 2000" in source,
+    "odświeżanie co około minutę": "now - lastBatteryCheck >= 60000" in source,
     "obsługa braku danych": '"Bateria: --"' in source,
     "obsługa power supply w jądrze": "CONFIG_POWER_SUPPLY=y" in kernel,
     "dokumentacja wskaźnika": "poziom naładowania baterii w procentach" in docs,
