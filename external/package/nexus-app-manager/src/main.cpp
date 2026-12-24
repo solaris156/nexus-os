@@ -1,0 +1,251 @@
+#include <SDL.h>
+#include <SDL_ttf.h>
+
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <cstdlib>
+#include <sstream>
+#include <string>
+#include <sys/wait.h>
+#include <vector>
+
+struct Package {
+    std::string id;
+    std::string label;
+    std::string description;
+};
+
+static const SDL_Color BG{13, 18, 27, 255};
+static const SDL_Color PANEL{23, 31, 44, 255};
+static const SDL_Color CARD{31, 42, 58, 255};
+static const SDL_Color SELECTED{28, 105, 111, 255};
+static const SDL_Color ACCENT{64, 218, 194, 255};
+static const SDL_Color FG{239, 244, 249, 255};
+static const SDL_Color MUTED{151, 166, 184, 255};
+static const SDL_Color WARN{255, 190, 90, 255};
+
+static TTF_Font *openFont(int size) {
+    const char *paths[] = {
+        "/usr/share/fonts/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/dejavu/DejaVuSansCondensed.ttf"
+    };
+    for (const char *path : paths) {
+        if (TTF_Font *font = TTF_OpenFont(path, size)) return font;
+    }
+    return nullptr;
+}
+
+static void drawText(SDL_Renderer *renderer, TTF_Font *font, const std::string &value,
+                     int x, int y, SDL_Color color) {
+    if (!font || value.empty()) return;
+    SDL_Surface *surface = TTF_RenderUTF8_Blended(font, value.c_str(), color);
+    if (!surface) return;
+    SDL_Texture *texture = SDL_CreateTextureFromSurface(renderer, surface);
+    if (texture) {
+        SDL_Rect dst{x, y, surface->w, surface->h};
+        SDL_RenderCopy(renderer, texture, nullptr, &dst);
+        SDL_DestroyTexture(texture);
+    }
+    SDL_FreeSurface(surface);
+}
+
+static void fill(SDL_Renderer *renderer, int x, int y, int w, int h, SDL_Color color) {
+    SDL_Rect rect{x, y, w, h};
+    SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
+    SDL_RenderFillRect(renderer, &rect);
+}
+
+static std::string runCommand(const std::string &command) {
+    std::string output;
+    FILE *pipe = popen((command + " 2>&1").c_str(), "r");
+    if (!pipe) return "Nie można uruchomić nexus-apps.";
+    char buffer[512];
+    while (fgets(buffer, sizeof(buffer), pipe)) output += buffer;
+    int status = pclose(pipe);
+    if (status != 0 && output.empty()) output = "Polecenie zakończyło się błędem.";
+    return output;
+}
+
+static bool safeId(const std::string &id) {
+    if (id.empty() || id.size() > 64) return false;
+    return std::all_of(id.begin(), id.end(), [](unsigned char c) {
+        return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+               c == '.' || c == '_' || c == '-';
+    });
+}
+
+static std::vector<Package> parsePackages(const std::string &output) {
+    std::vector<Package> packages;
+    std::istringstream input(output);
+    std::string line;
+    Package *current = nullptr;
+    while (std::getline(input, line)) {
+        if (line.empty()) continue;
+        if (std::isspace(static_cast<unsigned char>(line.front()))) {
+            if (current && current->description.empty()) {
+                current->description = line.substr(line.find_first_not_of(" \t"));
+            }
+            continue;
+        }
+        std::istringstream fields(line);
+        std::string id;
+        fields >> id;
+        if (!safeId(id)) {
+            current = nullptr;
+            continue;
+        }
+        std::string rest;
+        std::getline(fields, rest);
+        Package package;
+        package.id = id;
+        package.label = rest.empty() ? id : rest;
+        packages.push_back(std::move(package));
+        current = &packages.back();
+    }
+    return packages;
+}
+
+static std::vector<Package> refreshPackages(std::string &message) {
+    const std::string refresh = runCommand("nexus-apps repo refresh");
+    const std::string listing = runCommand("nexus-apps search");
+    auto packages = parsePackages(listing);
+    if (packages.empty()) {
+        message = listing.find("Nie znaleziono pakietów") != std::string::npos
+            ? "Brak dostępnych pakietów w aktywnych indeksach."
+            : "Nie udało się pobrać katalogu. Sprawdź sieć i repozytoria.";
+    } else {
+        message = "Katalog odświeżony. Pakietów: " + std::to_string(packages.size());
+    }
+    if (refresh.find("Błąd") != std::string::npos) message += " (sprawdź komunikat repozytorium)";
+    return packages;
+}
+
+int main() {
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) return 1;
+    if (TTF_Init() != 0) {
+        SDL_Quit();
+        return 1;
+    }
+    SDL_SetHint(SDL_HINT_RENDER_DRIVER, "opengles2");
+    SDL_Window *window = SDL_CreateWindow("NEXUS App Manager", SDL_WINDOWPOS_UNDEFINED,
+        SDL_WINDOWPOS_UNDEFINED, 640, 480, SDL_WINDOW_FULLSCREEN);
+    if (!window) {
+        TTF_Quit();
+        SDL_Quit();
+        return 1;
+    }
+    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1,
+        SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    if (!renderer) renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
+    if (!renderer) {
+        SDL_DestroyWindow(window);
+        TTF_Quit();
+        SDL_Quit();
+        return 1;
+    }
+
+    TTF_Font *font = openFont(16);
+    TTF_Font *small = openFont(12);
+    TTF_Font *large = openFont(24);
+    SDL_GameController *controller = nullptr;
+    for (int i = 0; i < SDL_NumJoysticks(); ++i) {
+        if (SDL_IsGameController(i)) {
+            controller = SDL_GameControllerOpen(i);
+            if (controller) break;
+        }
+    }
+
+    std::string message = "Pobieranie katalogu aplikacji...";
+    std::vector<Package> packages = refreshPackages(message);
+    int selected = 0;
+    bool running = true;
+    bool busy = false;
+
+    while (running) {
+        SDL_Event event;
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_QUIT) running = false;
+            if (event.type == SDL_KEYDOWN) {
+                const auto key = event.key.keysym.sym;
+                if (key == SDLK_ESCAPE || key == SDLK_BACKSPACE) running = false;
+                else if (key == SDLK_UP && selected > 0) --selected;
+                else if (key == SDLK_DOWN && selected + 1 < static_cast<int>(packages.size())) ++selected;
+                else if (key == SDLK_r) {
+                    message = "Odświeżanie repozytoriów...";
+                    packages = refreshPackages(message);
+                    selected = 0;
+                } else if (key == SDLK_RETURN && !packages.empty()) {
+                    const auto id = packages[selected].id;
+                    if (safeId(id)) {
+                        busy = true;
+                        message = "Instalowanie " + id + "...";
+                        runCommand("nexus-apps install " + id);
+                        message = "Zakończono instalację. Sprawdź listę aplikacji.";
+                        busy = false;
+                    }
+                }
+            }
+            if (event.type == SDL_CONTROLLERBUTTONDOWN) {
+                const auto button = event.cbutton.button;
+                if (button == SDL_CONTROLLER_BUTTON_B) running = false;
+                else if (button == SDL_CONTROLLER_BUTTON_DPAD_UP && selected > 0) --selected;
+                else if (button == SDL_CONTROLLER_BUTTON_DPAD_DOWN && selected + 1 < static_cast<int>(packages.size())) ++selected;
+                else if (button == SDL_CONTROLLER_BUTTON_X) {
+                    message = "Odświeżanie repozytoriów...";
+                    packages = refreshPackages(message);
+                    selected = 0;
+                } else if (button == SDL_CONTROLLER_BUTTON_A && !packages.empty()) {
+                    const auto id = packages[selected].id;
+                    if (safeId(id)) {
+                        busy = true;
+                        message = "Instalowanie " + id + "...";
+                        runCommand("nexus-apps install " + id);
+                        message = "Zakończono instalację. Sprawdź listę aplikacji.";
+                        busy = false;
+                    }
+                }
+            }
+        }
+
+        SDL_SetRenderDrawColor(renderer, BG.r, BG.g, BG.b, 255);
+        SDL_RenderClear(renderer);
+        fill(renderer, 0, 0, 640, 58, PANEL);
+        fill(renderer, 0, 56, 640, 2, ACCENT);
+        drawText(renderer, large, "NEXUS APP MANAGER", 20, 15, FG);
+        drawText(renderer, small, "KATALOG APLIKACJI I DODATKÓW", 350, 24, MUTED);
+
+        if (packages.empty()) {
+            fill(renderer, 28, 115, 584, 210, CARD);
+            drawText(renderer, font, "Brak dostępnych pakietów.", 50, 155, FG);
+            drawText(renderer, small, "Oficjalny indeks jest na razie pusty.", 50, 194, MUTED);
+            drawText(renderer, small, "Dodaj indeks NEXUS przez polecenie nexus-apps repo add.", 50, 220, MUTED);
+            drawText(renderer, small, "X / R: odśwież katalog", 50, 270, ACCENT);
+        } else {
+            drawText(renderer, small, "Dostępne pakiety: " + std::to_string(packages.size()), 24, 76, MUTED);
+            const int start = std::max(0, selected - 8);
+            for (int i = start; i < static_cast<int>(packages.size()) && i < start + 10; ++i) {
+                const int y = 110 + (i - start) * 29;
+                if (i == selected) fill(renderer, 22, y - 3, 596, 26, SELECTED);
+                drawText(renderer, font, packages[i].id, 34, y, i == selected ? FG : MUTED);
+                drawText(renderer, small, packages[i].label, 230, y + 3, i == selected ? FG : MUTED);
+            }
+        }
+        fill(renderer, 0, 416, 640, 24, PANEL);
+        drawText(renderer, small, message, 14, 421, WARN);
+        drawText(renderer, small, "A / ENTER: instaluj   X / R: odśwież   B / ESC: wróć", 18, 448, MUTED);
+        SDL_RenderPresent(renderer);
+        if (!busy) SDL_Delay(16);
+    }
+
+    if (controller) SDL_GameControllerClose(controller);
+    if (font) TTF_CloseFont(font);
+    if (small) TTF_CloseFont(small);
+    if (large) TTF_CloseFont(large);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    TTF_Quit();
+    SDL_Quit();
+    return 0;
+}
