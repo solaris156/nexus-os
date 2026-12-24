@@ -77,6 +77,10 @@ static std::vector<SystemEntry> loadSystems() {
         item.extensions = split(fields[3], ',');
         systems.push_back(std::move(item));
     }
+    SystemEntry appManager;
+    appManager.id = "apps";
+    appManager.name = "Aplikacje";
+    systems.push_back(std::move(appManager));
     return systems;
 }
 
@@ -153,6 +157,26 @@ static void launchGame(const SystemEntry &system, const fs::path &rom, std::stri
     }
     if (pid < 0) {
         message = "Nie można uruchomić emulatora.";
+        return;
+    }
+    int status = 0;
+    waitpid(pid, &status, 0);
+    message = "Powrót do NEXUS OS.";
+}
+
+static void launchAppManager(std::string &message) {
+    const char *executable = "/usr/bin/nexus-app-manager-ui";
+    if (!fs::exists(executable)) {
+        message = "Menedżer aplikacji nie jest zainstalowany.";
+        return;
+    }
+    pid_t pid = fork();
+    if (pid == 0) {
+        execl(executable, "nexus-app-manager-ui", static_cast<char *>(nullptr));
+        _exit(127);
+    }
+    if (pid < 0) {
+        message = "Nie można uruchomić menedżera aplikacji.";
         return;
     }
     int status = 0;
@@ -241,9 +265,13 @@ int main() {
                     else if (key == SDLK_UP && selectedSystem >= columns) selectedSystem -= columns;
                     else if (key == SDLK_DOWN && selectedSystem + columns < static_cast<int>(systems.size())) selectedSystem += columns;
                     else if (key == SDLK_RETURN && !systems.empty()) {
-                        scanRoms(systems[selectedSystem]);
-                        selectedGame = 0;
-                        inGames = true;
+                        if (systems[selectedSystem].id == "apps") {
+                            launchAppManager(message);
+                        } else {
+                            scanRoms(systems[selectedSystem]);
+                            selectedGame = 0;
+                            inGames = true;
+                        }
                     } else if (key == SDLK_ESCAPE) running = false;
                 }
             }
@@ -269,9 +297,13 @@ int main() {
                     else if (button == SDL_CONTROLLER_BUTTON_DPAD_UP && selectedSystem >= columns) selectedSystem -= columns;
                     else if (button == SDL_CONTROLLER_BUTTON_DPAD_DOWN && selectedSystem + columns < static_cast<int>(systems.size())) selectedSystem += columns;
                     else if (button == SDL_CONTROLLER_BUTTON_A) {
-                        scanRoms(systems[selectedSystem]);
-                        selectedGame = 0;
-                        inGames = true;
+                        if (systems[selectedSystem].id == "apps") {
+                            launchAppManager(message);
+                        } else {
+                            scanRoms(systems[selectedSystem]);
+                            selectedGame = 0;
+                            inGames = true;
+                        }
                     }
                     else if (button == SDL_CONTROLLER_BUTTON_B) powerConfirm = true;
                 }
@@ -318,7 +350,9 @@ int main() {
                 const int y = 145 + row * 92;
                 rect(renderer, x, y, 184, 76, i == selectedSystem ? C_SELECTED : C_CARD);
                 text(renderer, font, systems[i].name, x + 12, y + 12, C_TEXT);
-                text(renderer, small, std::to_string(systems[i].roms.size()) + " gier", x + 12, y + 43, C_MUTED);
+                const std::string subtitle = systems[i].id == "apps"
+                    ? "instaluj aplikacje" : std::to_string(systems[i].roms.size()) + " gier";
+                text(renderer, small, subtitle, x + 12, y + 43, C_MUTED);
             }
             text(renderer, small, "A: wybierz   START: zasilanie   P: wyłącz", 24, 448, C_MUTED);
         }
