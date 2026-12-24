@@ -21,6 +21,12 @@ external/package/nexus-app-manager/nexus-app-manager.mk
 external/package/nexus-app-manager/LICENSE
 external/package/nexus-app-manager/src/nexus-apps
 external/package/nexus-app-manager/src/nexus-ports
+external/package/nexus-portmaster/Config.in
+external/package/nexus-portmaster/nexus-portmaster.mk
+external/package/nexus-portmaster/nexus-portmaster.hash
+external/package/nexus-portmaster/LICENSE
+external/package/nexus-portmaster/S03nexus-portmaster
+external/package/nexus-portmaster/nexus-portmaster
 external/package/nexus-app-manager/src/main.cpp
 external/package/nexus-app-manager/src/CMakeLists.txt
 scripts/test-nexus-app-manager.py
@@ -86,6 +92,8 @@ sh -n scripts/check-host.sh
 sh -n scripts/validate-tree.sh
 sh -n external/package/nexus-base/src/nexus-diagnostics
 sh -n external/package/nexus-base/S02nexus-data
+sh -n external/package/nexus-portmaster/S03nexus-portmaster
+sh -n external/package/nexus-portmaster/nexus-portmaster
 sh -n external/package/nexus-base/S40nexus-wifi
 sh -n external/package/nexus-base/nexus-wifi
 sh -n external/package/nexus-launcher/S99nexus-launcher
