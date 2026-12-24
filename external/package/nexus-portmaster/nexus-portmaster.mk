@@ -1,0 +1,20 @@
+################################################################################
+# Official PortMaster GUI + HarbourMaster bundle
+################################################################################
+
+NEXUS_PORTMASTER_VERSION = 2026.12.16-1557
+NEXUS_PORTMASTER_SITE = https://github.com/PortsMaster/PortMaster-GUI/releases/download/$(NEXUS_PORTMASTER_VERSION)
+NEXUS_PORTMASTER_SOURCE = PortMaster.zip
+NEXUS_PORTMASTER_LICENSE = MIT
+NEXUS_PORTMASTER_LICENSE_FILES = PortMaster/LICENSE
+NEXUS_PORTMASTER_DEPENDENCIES = python3 sdl2
+
+define NEXUS_PORTMASTER_INSTALL_TARGET_CMDS
+	$(INSTALL) -d $(TARGET_DIR)/usr/share/nexus-portmaster
+	cp -a $(@D)/PortMaster $(TARGET_DIR)/usr/share/nexus-portmaster/
+	echo "$(NEXUS_PORTMASTER_VERSION)" > $(TARGET_DIR)/usr/share/nexus-portmaster/version
+	$(INSTALL) -D -m 0755 $(NEXUS_PORTMASTER_PKGDIR)/S03nexus-portmaster $(TARGET_DIR)/etc/init.d/S03nexus-portmaster
+	$(INSTALL) -D -m 0755 $(NEXUS_PORTMASTER_PKGDIR)/nexus-portmaster $(TARGET_DIR)/usr/bin/nexus-portmaster
+endef
+
+$(eval $(generic-package))
