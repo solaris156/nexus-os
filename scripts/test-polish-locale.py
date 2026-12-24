@@ -19,6 +19,7 @@ def main():
     app_manager = read("external/package/nexus-app-manager/src/main.cpp")
     systems = read("external/package/nexus-launcher/src/systems.conf")
     docs = read("docs/LOCALIZATION.md")
+    retroarch = read("external/package/nexus-retroarch/retroarch.cfg")
 
     require("BR2_ENABLE_LOCALE=y" in config, "włącz obsługę lokalizacji w Buildroot")
     require('BR2_GENERATE_LOCALE="pl_PL.UTF-8"' in config, "generuj lokalizację pl_PL.UTF-8")
@@ -36,6 +37,7 @@ def main():
         require(phrase in app_manager, f"brak polskiego tekstu w menedżerze: {phrase}")
     require("Przenośna konsola PlayStation" in systems, "brak polskiej nazwy platformy PSP")
     require("pl_PL.UTF-8" in docs, "brak dokumentacji lokalizacji")
+    require('user_language = "14"' in retroarch, "RetroArch nie jest ustawiony na język polski")
 
     print("Lokalizacja polska: konfiguracja i podstawowe teksty interfejsu są obecne.")
 
