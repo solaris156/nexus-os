@@ -206,10 +206,9 @@ int main() {
                 const auto key = event.key.keysym.sym;
                 if (key == SDLK_ESCAPE || key == SDLK_BACKSPACE) running = false;
                 else if (key == SDLK_p) {
-                    portMode = !portMode;
-                    message = portMode ? "Otwieranie katalogu PortMaster..." : "Otwieranie katalogu NEXUS...";
-                    packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
-                    selected = 0;
+                    message = "Uruchamiam oficjalny PortMaster...";
+                    runCommand("nexus-ports gui");
+                    message = "Powrót do NEXUS App Manager.";
                 }
                 else if (key == SDLK_UP && selected > 0) --selected;
                 else if (key == SDLK_DOWN && selected + 1 < static_cast<int>(packages.size())) ++selected;
@@ -239,10 +238,9 @@ int main() {
                 const auto button = event.cbutton.button;
                 if (button == SDL_CONTROLLER_BUTTON_B) running = false;
                 else if (button == SDL_CONTROLLER_BUTTON_Y) {
-                    portMode = !portMode;
-                    message = portMode ? "Otwieranie katalogu PortMaster..." : "Otwieranie katalogu NEXUS...";
-                    packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
-                    selected = 0;
+                    message = "Uruchamiam oficjalny PortMaster...";
+                    runCommand("nexus-ports gui");
+                    message = "Powrót do NEXUS App Manager.";
                 }
                 else if (button == SDL_CONTROLLER_BUTTON_START && portMode && !packages.empty()) {
                     const auto runtime = packages[selected].runtime;
