@@ -13,6 +13,7 @@ Buildroot generuje polską lokalizację dla zewnętrznego zestawu narzędzi glib
 ## Elementy NEXUS objęte tłumaczeniem
 - Menu główne i komunikaty launchera.
 - Menedżer aplikacji NEXUS.
+- RetroArch z ustawionym polskim interfejsem użytkownika.
 - Polecenia i komunikaty narzędzi nexus-apps oraz nexus-ports.
 - Narzędzie diagnostyczne nexus-diagnostics.
 - Obsługa Wi-Fi i komunikaty startowe usług systemowych.
