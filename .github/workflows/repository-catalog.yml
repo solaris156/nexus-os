@@ -6,15 +6,19 @@ on:
       - "configs/repositories.json"
       - "configs/software-matrix.json"
       - "external/package/nexus-app-manager/**"
-      - "scripts/test-nexus-app-manager.py"\n      - "scripts/test-nexus-portmaster.py"
+      - "scripts/test-nexus-app-manager.py"
+      - "scripts/test-nexus-portmaster.py"
       - "docs/APP_MANAGER.md"
       - "docs/REPOSITORIES.md"
       - "docs/SOFTWARE_MATRIX.md"
-      - "scripts/validate-repositories.py"\n      - "scripts/test-nexus-portmaster.py"
+      - "scripts/validate-repositories.py"
       - ".github/workflows/repository-catalog.yml"
   pull_request:
     paths:
       - "configs/repositories.json"
+      - "external/package/nexus-app-manager/**"
+      - "scripts/test-nexus-app-manager.py"
+      - "scripts/test-nexus-portmaster.py"
       - "scripts/validate-repositories.py"
       - ".github/workflows/repository-catalog.yml"
   workflow_dispatch:
@@ -30,8 +34,10 @@ jobs:
         uses: actions/checkout@v4
       - name: Validate source catalog
         run: python3 scripts/validate-repositories.py
-      - name: Test App Manager offline
-        run: |\n          python3 scripts/test-nexus-app-manager.py\n          python3 scripts/test-nexus-portmaster.py
+      - name: Test App Manager and PortMaster adapter offline
+        run: |
+          python3 scripts/test-nexus-app-manager.py
+          python3 scripts/test-nexus-portmaster.py
       - name: Install SDL2 build dependencies
         run: |
           sudo apt-get update
