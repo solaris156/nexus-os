@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "name": "NEXUS OS Official Applications",
+  "description": "Official NEXUS OS package index. Packages are published only after target compatibility and license review.",
+  "updated": "2026-12-24",
+  "packages": []
+}
