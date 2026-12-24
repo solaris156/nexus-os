@@ -1,6 +1,7 @@
 config BR2_PACKAGE_NEXUS_RCLONE
 	bool "rclone (ARM64 upstream release)"
 	depends on BR2_aarch64
+	select BR2_PACKAGE_HOST_UNZIP
 	help
 	  Optional rclone binary for cloud and remote file transfers.
 	  Credentials must remain in the user's writable data partition.
