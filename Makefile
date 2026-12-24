@@ -1,12 +1,12 @@
 .PHONY: help validate host-check config-info build-rootfs build
 
 help:
-	@echo "NEXUS OS development helpers"
-	@echo "  make validate      Validate repository structure, shell syntax and source catalog"
-	@echo "  make host-check    Check basic host tools"
-	@echo "  make config-info   Show the canonical Buildroot defconfig"
-	@echo "  make build-rootfs  Build kernel, rootfs, U-Boot and candidate SD images"
-	@echo "  make build         Alias for build-rootfs"
+	@echo "Narzędzia deweloperskie NEXUS OS"
+	@echo "  make validate      Sprawdź strukturę repozytorium, składnię skryptów i katalog źródeł"
+	@echo "  make host-check    Sprawdź podstawowe narzędzia komputera"
+	@echo "  make config-info   Pokaż główną konfigurację Buildroot"
+	@echo "  make build-rootfs  Zbuduj jądro, system plików, U-Boot i testowe obrazy karty SD"
+	@echo "  make build         Skrót polecenia build-rootfs"
 
 validate:
 	sh ./scripts/validate-tree.sh
@@ -16,8 +16,8 @@ host-check:
 	sh ./scripts/check-host.sh
 
 config-info:
-	@echo "Canonical Buildroot defconfig: external/configs/nexus_rg40xx_h_defconfig"
-	@echo "The output images are experimental and not hardware-validated."
+	@echo "Główna konfiguracja Buildroot: external/configs/nexus_rg40xx_h_defconfig"
+	@echo "Obrazy wynikowe są eksperymentalne i nie zostały sprawdzone na sprzęcie."
 
 build-rootfs:
 	bash ./scripts/build-rootfs.sh
