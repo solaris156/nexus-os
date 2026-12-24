@@ -19,7 +19,7 @@ case "$1" in
       [ -n "$iface" ] || { sleep 1; n=$((n + 1)); }
     done
     if [ -z "$iface" ]; then
-      echo "NEXUS Wi-Fi: wlan interface not found"
+      echo "NEXUS Wi-Fi: nie znaleziono interfejsu sieci bezprzewodowej"
       exit 0
     fi
     mkdir -p /var/run/wpa_supplicant /run
@@ -53,7 +53,7 @@ case "$1" in
     "$0" start
     ;;
   *)
-    echo "Usage: $0 {start|stop|restart}"
+    echo "Użycie: $0 {start|stop|restart}"
     exit 1
     ;;
 esac
