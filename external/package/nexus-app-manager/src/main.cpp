@@ -201,8 +201,8 @@ int main() {
                     if (safeId(id)) {
                         busy = true;
                         message = "Instalowanie " + id + "...";
-                        runCommand("nexus-apps install " + id);
-                        message = "Zakończono instalację. Sprawdź listę aplikacji.";
+                        const std::string result = runCommand("nexus-apps install " + id);
+                        message = result.substr(0, 110);
                         busy = false;
                     }
                 }
