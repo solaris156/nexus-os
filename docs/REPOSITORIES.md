@@ -123,3 +123,12 @@ W szczególności:
 - Xfce może być osobnym wariantem desktopowym, ale nie powinien być częścią domyślnego obrazu.
 - Universal ROM Tools pozostaje pozycją nierozpoznaną do czasu potwierdzenia oficjalnego adresu.
 
+
+
+### Tiny Scraper (Anbernic RGXX)
+
+Oficjalne repozytorium: https://github.com/Julioevm/tiny-scraper
+
+Tiny Scraper jest lekkim narzędziem dla konsol Anbernic RGXX, które pobiera okładki i grafiki gier z ScreenScraper. Projekt wymienia RG40XX H na liście obsługiwanych urządzeń. W NEXUS OS pozycja ma status kandydata do adaptacji. Przed przygotowaniem paczki trzeba sprawdzić wersję Pythona, SDL2/Pillow, obsługę kontrolera, układ katalogów ROM oraz sposób przechowywania danych logowania do ScreenScraper.
+
+Nie należy zakładać, że ZIP przygotowany dla stock firmware zadziała bez zmian w NEXUS OS. Dane logowania ScreenScraper powinny być przechowywane lokalnie z ograniczonymi uprawnieniami i nigdy nie trafiać do publicznego repozytorium.
