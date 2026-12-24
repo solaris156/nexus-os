@@ -1,0 +1,14 @@
+config BR2_PACKAGE_NEXUS_PPSSPP
+	bool "PPSSPP standalone PSP emulator"
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_PACKAGE_SDL3
+	depends on BR2_PACKAGE_SDL3_TTF
+	depends on BR2_PACKAGE_ALSA_LIB
+	depends on BR2_PACKAGE_MESA3D_OPENGL_EGL
+	depends on BR2_PACKAGE_MESA3D_OPENGL_ES
+	select BR2_PACKAGE_ZLIB
+	select BR2_PACKAGE_LIBPNG
+	help
+	  Standalone PPSSPP PSP emulator for Anbernic RG40XX H.
+	  Uses SDL3, SDL3_ttf and EGL/OpenGL ES. Vulkan and desktop
+	  window-system backends are disabled for the Allwinner H700.
