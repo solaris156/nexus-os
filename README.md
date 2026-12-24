@@ -10,7 +10,7 @@ Modularna dystrybucja Linux dla Anbernic RG40XX H (Allwinner H700).
 
 ## Co już jest w projekcie
 - Buildroot i konfiguracja AArch64 Cortex-A53.
-- NEXUS App Manager 0.1.0: CLI do repozytoriów HTTPS, wyszukiwania, weryfikacji SHA-256 i instalacji paczek `.nexus` na `/userdata/apps`.
+- NEXUS App Manager 0.1.1: CLI do repozytoriów HTTPS, wyszukiwania, weryfikacji SHA-256 i instalacji paczek `.nexus` na `/userdata/apps`.
 - Mainline kernel 7.3.5, H700 patch series i dwa warianty DTB panelu.
 - Panfrost/Mesa oraz SDL2 KMSDRM/OpenGL ES.
 - RTL8821CS Wi-Fi/Bluetooth: sterowniki, firmware, wpa_supplicant i BlueZ.
@@ -24,7 +24,7 @@ Modularna dystrybucja Linux dla Anbernic RG40XX H (Allwinner H700).
 
 ## Katalog zewnętrznych źródeł
 
-Projekt ma centralny katalog kandydackich źródeł w `configs/repositories.json` oraz zasady integracji w [docs/REPOSITORIES.md](docs/REPOSITORIES.md). NEXUS App Manager 0.1.0 ma backend CLI oraz podstawowy interfejs SDL2 dostępny z launchera pod kafelkiem „Aplikacje”. Obsługuje indeksy HTTPS w formacie NEXUS, wyszukiwanie, weryfikację SHA-256 i instalowanie paczek `.nexus` na partycji danych. Instrukcja znajduje się w [docs/APP_MANAGER.md](docs/APP_MANAGER.md).
+Projekt ma centralny katalog kandydackich źródeł w `configs/repositories.json` oraz zasady integracji w [docs/REPOSITORIES.md](docs/REPOSITORIES.md). NEXUS App Manager 0.1.1 ma backend CLI, interfejs SDL2 oraz adapter PortMaster dostępny z launchera pod kafelkiem „Aplikacje”. Obsługuje indeksy HTTPS w formacie NEXUS, wyszukiwanie, weryfikację SHA-256 i instalowanie paczek `.nexus` na partycji danych. Instrukcja znajduje się w [docs/APP_MANAGER.md](docs/APP_MANAGER.md).
 
 Uwzględnione grupy:
 - firmware i projekty H700: StockOS Modification, muOS, KNULLI, ROCKNIX, Batocera i MinUI;
@@ -63,7 +63,7 @@ Po uruchomieniu systemu:
     nexus-apps run package-id
     nexus-apps remove-app package-id
 
-Oficjalny indeks jest na razie pusty. Można dodawać własne indeksy HTTPS w formacie NEXUS. Pakiety można przygotowywać narzędziem `scripts/make-nexus-package.py`. Interfejs graficzny jest pierwszą wersją: pozwala przeglądać i instalować pakiety oraz odświeżać indeksy. Dodawanie źródeł z poziomu UI, podpisywanie indeksów i natywne adaptery do repozytoriów PortMaster/muOS/KNULLI/ROCKNIX/Batocera są jeszcze do wykonania. Szczegóły: [docs/APP_MANAGER.md](docs/APP_MANAGER.md).
+Oficjalny indeks jest na razie pusty. Można dodawać własne indeksy HTTPS w formacie NEXUS. Pakiety można przygotowywać narzędziem `scripts/make-nexus-package.py`. Interfejs graficzny jest pierwszą wersją: pozwala przeglądać i instalować pakiety oraz odświeżać indeksy. Przełączanie do katalogu PortMaster odbywa się klawiszem P lub przyciskiem Y. Adapter deleguje instalację i runtime'y do oficjalnego HarbourMaster, który trzeba zainstalować osobno. Szczegóły: [docs/APP_MANAGER.md](docs/APP_MANAGER.md).
 
 ## Co jeszcze nie jest gotowe
 
@@ -71,7 +71,7 @@ Dostępne są rdzenie Game Boy, Game Boy Advance i NES oraz PPSSPP dla PSP. PPSS
 
 Kandydackie obrazy wymagają testów sprzętowych: panel, sterowanie, dźwięk, Wi-Fi, Bluetooth, bateria, uśpienie i stabilność.
 
-NEXUS App Manager ma działający backend CLI do indeksów NEXUS, instalacji, listowania, uruchamiania i usuwania paczek `.nexus`. Oficjalny indeks jest na razie pusty. Nie ma jeszcze interfejsu graficznego, adapterów natywnych PortMaster/muOS/KNULLI/ROCKNIX/Batocera ani weryfikacji podpisów indeksu. Zobacz [docs/APP_MANAGER.md](docs/APP_MANAGER.md) i [docs/REPOSITORIES.md](docs/REPOSITORIES.md).
+NEXUS App Manager ma działający backend CLI do indeksów NEXUS, instalacji, listowania, uruchamiania i usuwania paczek `.nexus`. Oficjalny indeks jest na razie pusty. Interfejs graficzny obsługuje katalog NEXUS i tryb PortMaster. Adapter wymaga osobno zainstalowanego HarbourMaster. Weryfikacja podpisów indeksów NEXUS pozostaje do wykonania. Zobacz [docs/APP_MANAGER.md](docs/APP_MANAGER.md) i [docs/REPOSITORIES.md](docs/REPOSITORIES.md).
 
 ## Ważne przed testem
 
