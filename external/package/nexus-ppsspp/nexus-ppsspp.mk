@@ -1,0 +1,34 @@
+################################################################################
+# NEXUS PPSSPP standalone package
+################################################################################
+
+NEXUS_PPSSPP_VERSION = facf1f401c5fe1cf56c66463352c80ec1f2f7419
+NEXUS_PPSSPP_SITE = $(call github,hrydgard,ppsspp,$(NEXUS_PPSSPP_VERSION))
+NEXUS_PPSSPP_LICENSE = GPL-2.0+
+NEXUS_PPSSPP_LICENSE_FILES = LICENSE.TXT
+NEXUS_PPSSPP_DEPENDENCIES = host-pkgconf sdl3 sdl3_ttf alsa-lib zlib libpng
+
+NEXUS_PPSSPP_CONF_OPTS = \
+	-DUSE_SYSTEM_ZLIB=ON \
+	-DUSE_SYSTEM_LIBPNG=ON \
+	-DUSE_SYSTEM_LIBZIP=OFF \
+	-DUSE_SYSTEM_FREETYPE=OFF \
+	-DUSE_SYSTEM_MINIUPNPC=OFF \
+	-DUSE_MINIUPNPC=OFF \
+	-DUSE_DISCORD=OFF \
+	-DUSE_FFMPEG=OFF \
+	-DARM_NO_VULKAN=ON \
+	-DUSE_VULKAN_DISPLAY_KHR=OFF \
+	-DUSE_WAYLAND_WSI=OFF \
+	-DUSING_X11_VULKAN=OFF \
+	-DUSING_EGL=ON \
+	-DUSING_GLES2=ON \
+	-DPPSSPP_NO_X11=ON \
+	-DHEADLESS=OFF \
+	-DUNITTEST=OFF \
+	-DATLAS_TOOL=OFF \
+	-DUSE_CCACHE=OFF \
+	-DCMAKE_BUILD_TYPE=Release \
+	-DCMAKE_INSTALL_PREFIX=/usr
+
+$(eval $(cmake-package))
