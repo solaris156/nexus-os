@@ -14,6 +14,7 @@ struct Package {
     std::string id;
     std::string label;
     std::string description;
+    std::string runtime;
 };
 
 static const SDL_Color BG{13, 18, 27, 255};
@@ -125,6 +126,8 @@ static std::vector<Package> refreshPortPackages(std::string &message) {
         port.id = id;
         port.label = title + (arch.empty() ? "" : " [" + arch + "]");
         port.description = description;
+        port.runtime = runtime;
+        if (!runtime.empty()) port.label += " (runtime: " + runtime + ")";
         ports.push_back(std::move(port));
     }
     if (ports.empty()) {
