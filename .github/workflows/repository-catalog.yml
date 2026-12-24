@@ -29,3 +29,11 @@ jobs:
         run: python3 scripts/validate-repositories.py
       - name: Test App Manager offline
         run: python3 scripts/test-nexus-app-manager.py
+      - name: Install SDL2 build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ libsdl2-dev libsdl2-ttf-dev
+      - name: Compile App Manager graphical interface
+        run: |
+          cmake -S external/package/nexus-app-manager/src -B /tmp/nexus-app-manager-build
+          cmake --build /tmp/nexus-app-manager-build --parallel 2
