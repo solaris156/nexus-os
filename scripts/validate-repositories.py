@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "configs" / "repositories.json"
+MATRIX = ROOT / "configs" / "software-matrix.json"
 ALLOWED_INTEGRATIONS = {
     "native_adapter",
     "source_build",
@@ -81,9 +82,41 @@ def main() -> None:
     if policy.get("install_external_apps_outside_base_rootfs") is not True:
         fail("external applications must be installed outside the base rootfs")
 
+    try:
+        matrix = json.loads(MATRIX.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        fail(f"missing {MATRIX.relative_to(ROOT)}")
+    except json.JSONDecodeError as exc:
+        fail(f"invalid software matrix JSON at line {exc.lineno}, column {exc.colno}: {exc.msg}")
+
+    if matrix.get("schema_version") != 1:
+        fail("software matrix schema_version must be 1")
+    software = matrix.get("software")
+    if not isinstance(software, list) or not software:
+        fail("software matrix must contain a non-empty software array")
+    source_ids = seen
+    software_ids: set[str] = set()
+    allowed_statuses = {"included", "experimental", "candidate", "planned", "host_only", "reference_only", "blocked"}
+    for index, item in enumerate(software):
+        label = f"software[{index}]"
+        if not isinstance(item, dict):
+            fail(f"{label} must be an object")
+        for field in ("id", "name", "category", "source_id", "delivery", "device_status", "notes"):
+            if not isinstance(item.get(field), str) or not item[field]:
+                fail(f"{label}.{field} must be a non-empty string")
+        if not ID_PATTERN.fullmatch(item["id"]):
+            fail(f"{label}.id must be lowercase kebab-case")
+        if item["id"] in software_ids:
+            fail(f"duplicate software id: {item['id']}")
+        software_ids.add(item["id"])
+        if item["source_id"] not in source_ids:
+            fail(f"{label}.source_id does not exist in repositories.json: {item['source_id']}")
+        if item["device_status"] not in allowed_statuses:
+            fail(f"{label}.device_status is not supported")
+
     print(
-        f"repository catalog: OK ({len(seen)} sources, "
-        f"{len(ALLOWED_INTEGRATIONS)} supported integration modes)"
+        f"repository catalog: OK ({len(seen)} sources); "
+        f"software matrix: OK ({len(software_ids)} entries)"
     )
 
 
