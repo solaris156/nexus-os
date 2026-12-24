@@ -3,6 +3,10 @@ set -eu
 
 required="
 README.md
+configs/repositories.json
+configs/software-matrix.json
+docs/REPOSITORIES.md
+docs/SOFTWARE_MATRIX.md
 Makefile
 external/external.desc
 external/Config.in
