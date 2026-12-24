@@ -12,414 +12,681 @@
     {
       "id": "anbernic-stockos-mod",
       "name": "Anbernic H700 StockOS Modification",
-      "category": ["firmware", "hardware-reference", "utilities"],
+      "category": [
+        "firmware",
+        "hardware-reference",
+        "utilities"
+      ],
       "url": "https://github.com/cbepx-me/Anbernic-H700-RG-xx-StockOS-Modification",
       "kind": "git",
       "integration": "reference_only",
       "status": "candidate",
-      "compatibility": ["h700-family"],
+      "compatibility": [
+        "h700-family"
+      ],
       "notes": "Analyze H700-specific scripts and configuration. Do not import its root filesystem or system binaries."
     },
     {
       "id": "muos",
       "name": "muOS / MustardOS",
-      "category": ["firmware", "applications", "themes", "utilities"],
+      "category": [
+        "firmware",
+        "applications",
+        "themes",
+        "utilities"
+      ],
       "url": "https://github.com/MustardOS",
       "website": "https://muos.dev/",
       "kind": "git-organization",
       "integration": "reference_only",
       "status": "candidate",
-      "compatibility": ["handheld-linux"],
+      "compatibility": [
+        "handheld-linux"
+      ],
       "notes": "Use as a source of ideas and selectively port code after license, ABI and hardware review."
     },
     {
       "id": "knulli",
       "name": "KNULLI",
-      "category": ["firmware", "emulation", "themes", "utilities"],
+      "category": [
+        "firmware",
+        "emulation",
+        "themes",
+        "utilities"
+      ],
       "url": "https://github.com/knulli-cfw",
       "website": "https://knulli.org/",
       "kind": "git-organization",
       "integration": "reference_only",
       "status": "candidate",
-      "compatibility": ["handheld-linux"],
+      "compatibility": [
+        "handheld-linux"
+      ],
       "notes": "Reference source only; do not install distribution-specific binaries into NEXUS OS."
     },
     {
       "id": "rocknix",
       "name": "ROCKNIX",
-      "category": ["firmware", "kernel", "drivers", "emulation"],
+      "category": [
+        "firmware",
+        "kernel",
+        "drivers",
+        "emulation"
+      ],
       "url": "https://github.com/ROCKNIX",
       "website": "https://rocknix.org/",
       "kind": "git-organization",
       "integration": "reference_only",
       "status": "candidate",
-      "compatibility": ["handheld-linux"],
+      "compatibility": [
+        "handheld-linux"
+      ],
       "notes": "Review device support and patch provenance before porting."
     },
     {
       "id": "batocera",
       "name": "Batocera Linux",
-      "category": ["firmware", "kernel", "drivers", "emulation", "utilities"],
+      "category": [
+        "firmware",
+        "kernel",
+        "drivers",
+        "emulation",
+        "utilities"
+      ],
       "url": "https://github.com/batocera-linux",
       "website": "https://batocera.org/",
       "kind": "git-organization",
       "integration": "reference_only",
       "status": "candidate",
-      "compatibility": ["h700-family", "aarch64"],
+      "compatibility": [
+        "h700-family",
+        "aarch64"
+      ],
       "notes": "Useful source of H700 patches and package recipes; pin exact commits and audit patch applicability."
     },
     {
       "id": "minui",
       "name": "MinUI",
-      "category": ["frontend", "applications"],
+      "category": [
+        "frontend",
+        "applications"
+      ],
       "url": "https://github.com/shauninman/MinUI",
       "kind": "git",
       "integration": "reference_only",
       "status": "candidate",
-      "compatibility": ["handheld-linux"],
+      "compatibility": [
+        "handheld-linux"
+      ],
       "notes": "Reference for minimal UI and interaction design."
     },
     {
       "id": "portmaster",
       "name": "PortMaster ports",
-      "category": ["games", "ports"],
+      "category": [
+        "games",
+        "ports"
+      ],
       "url": "https://github.com/PortsMaster/PortMaster-New",
       "website": "https://portmaster.games/",
       "kind": "git",
       "integration": "native_adapter",
       "status": "candidate",
-      "compatibility": ["aarch64", "handheld-linux"],
+      "compatibility": [
+        "aarch64",
+        "handheld-linux"
+      ],
       "notes": "First planned external adapter. Each port still needs device, runtime, control and license checks."
     },
     {
       "id": "portmaster-runtimes",
       "name": "PortMaster runtimes",
-      "category": ["runtime", "libraries"],
+      "category": [
+        "runtime",
+        "libraries"
+      ],
       "url": "https://github.com/PortsMaster/PortMaster-New/tree/main/runtimes",
       "kind": "git-subdirectory",
       "integration": "manual_review",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Runtime libraries must be versioned and isolated; never overwrite base system libraries."
     },
     {
       "id": "retroarch",
       "name": "RetroArch",
-      "category": ["emulators", "frontend"],
+      "category": [
+        "emulators",
+        "frontend"
+      ],
       "url": "https://github.com/libretro/RetroArch",
       "kind": "git",
       "integration": "source_build",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "NEXUS currently maintains its own Buildroot package."
     },
     {
       "id": "libretro-cores",
       "name": "Libretro cores",
-      "category": ["emulators", "cores"],
+      "category": [
+        "emulators",
+        "cores"
+      ],
       "url": "https://github.com/libretro",
       "kind": "git-organization",
       "integration": "source_build",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Select cores individually based on performance, license and Buildroot availability."
     },
     {
       "id": "libretro-buildbot",
       "name": "Libretro Buildbot",
-      "category": ["emulators", "binary-artifacts"],
+      "category": [
+        "emulators",
+        "binary-artifacts"
+      ],
       "url": "https://buildbot.libretro.com/",
       "kind": "binary-index",
       "integration": "metadata_only",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Do not assume downloaded binaries match NEXUS ABI; prefer source builds."
     },
     {
       "id": "ppsspp",
       "name": "PPSSPP",
-      "category": ["emulators"],
+      "category": [
+        "emulators"
+      ],
       "url": "https://github.com/hrydgard/ppsspp",
       "kind": "git",
       "integration": "source_build",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "NEXUS currently carries a standalone package; physical-device performance remains to be tested."
     },
     {
       "id": "flycast",
       "name": "Flycast",
-      "category": ["emulators"],
+      "category": [
+        "emulators"
+      ],
       "url": "https://github.com/flyinghead/flycast",
       "kind": "git",
       "integration": "source_build",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Experimental candidate; measure performance and graphics backend compatibility."
     },
     {
       "id": "mame",
       "name": "MAME",
-      "category": ["emulators"],
+      "category": [
+        "emulators"
+      ],
       "url": "https://github.com/mamedev/mame",
       "kind": "git",
       "integration": "source_build",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Build only selected lightweight configurations where practical."
     },
     {
       "id": "dosbox-staging",
       "name": "DOSBox Staging",
-      "category": ["emulators"],
+      "category": [
+        "emulators"
+      ],
       "url": "https://github.com/dosbox-staging/dosbox-staging",
       "kind": "git",
       "integration": "source_build",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Candidate for ARM64 source build."
     },
     {
       "id": "duckstation",
       "name": "DuckStation",
-      "category": ["emulators"],
+      "category": [
+        "emulators"
+      ],
       "url": "https://github.com/stenzek/duckstation",
       "kind": "git",
       "integration": "manual_review",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Performance and graphics requirements may exceed the H700 target."
     },
     {
       "id": "dolphin",
       "name": "Dolphin",
-      "category": ["emulators"],
+      "category": [
+        "emulators"
+      ],
       "url": "https://github.com/dolphin-emu/dolphin",
       "kind": "git",
       "integration": "reference_only",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Reference only; not a realistic performance target for RG40XX H."
     },
     {
       "id": "pcsx2",
       "name": "PCSX2",
-      "category": ["emulators"],
+      "category": [
+        "emulators"
+      ],
       "url": "https://github.com/PCSX2/pcsx2",
       "kind": "git",
       "integration": "reference_only",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Reference only; not a realistic performance target for H700."
     },
     {
       "id": "godot",
       "name": "Godot Engine",
-      "category": ["game-engines", "applications"],
+      "category": [
+        "game-engines",
+        "applications"
+      ],
       "url": "https://github.com/godotengine/godot",
       "kind": "git",
       "integration": "manual_review",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "A full editor is not suitable for the handheld; runtime/export templates may be useful."
     },
     {
       "id": "love2d",
       "name": "LÖVE",
-      "category": ["game-engines", "applications"],
+      "category": [
+        "game-engines",
+        "applications"
+      ],
       "url": "https://github.com/love2d/love",
       "kind": "git",
       "integration": "source_build",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Potential runtime for lightweight 2D games."
     },
     {
       "id": "sdl",
       "name": "SDL",
-      "category": ["libraries", "multimedia"],
+      "category": [
+        "libraries",
+        "multimedia"
+      ],
       "url": "https://github.com/libsdl-org/SDL",
       "kind": "git",
       "integration": "source_build",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Keep SDL versions consistent with NEXUS packages and ABI."
     },
     {
       "id": "linux-kernel",
       "name": "Linux kernel",
-      "category": ["kernel", "drivers"],
+      "category": [
+        "kernel",
+        "drivers"
+      ],
       "url": "https://kernel.org/",
       "kind": "source-website",
       "integration": "reference_only",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Kernel source and releases; NEXUS must pin a tested version and patch set."
     },
     {
       "id": "mesa",
       "name": "Mesa",
-      "category": ["graphics", "drivers"],
+      "category": [
+        "graphics",
+        "drivers"
+      ],
       "url": "https://gitlab.freedesktop.org/mesa/mesa",
       "kind": "git",
       "integration": "source_build",
       "status": "candidate",
-      "compatibility": ["aarch64", "panfrost"],
+      "compatibility": [
+        "aarch64",
+        "panfrost"
+      ],
       "notes": "Build against the selected kernel/DRM stack; validate Panfrost on device."
     },
     {
       "id": "freedesktop",
       "name": "freedesktop.org projects",
-      "category": ["graphics", "libraries", "multimedia"],
+      "category": [
+        "graphics",
+        "libraries",
+        "multimedia"
+      ],
       "url": "https://gitlab.freedesktop.org/",
       "kind": "git-host",
       "integration": "manual_review",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Select individual upstream projects; this is not one installable package repository."
     },
     {
       "id": "retroarch-assets",
       "name": "RetroArch assets",
-      "category": ["themes", "artwork"],
+      "category": [
+        "themes",
+        "artwork"
+      ],
       "url": "https://github.com/libretro/retroarch-assets",
       "kind": "git",
       "integration": "metadata_only",
       "status": "candidate",
-      "compatibility": ["all"],
+      "compatibility": [
+        "all"
+      ],
       "notes": "Review asset licenses before bundling or redistributing."
     },
     {
       "id": "emulationstation",
       "name": "EmulationStation",
-      "category": ["frontend", "themes"],
+      "category": [
+        "frontend",
+        "themes"
+      ],
       "url": "https://github.com/EmulationStation",
       "kind": "git-organization",
       "integration": "manual_review",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Select a maintained implementation/fork and audit dependencies before integration."
     },
     {
       "id": "skraper",
       "name": "Skraper",
-      "category": ["metadata", "artwork"],
+      "category": [
+        "metadata",
+        "artwork"
+      ],
       "url": "https://www.skraper.net/",
       "kind": "website",
       "integration": "manual_review",
       "status": "candidate",
-      "compatibility": ["host-tool"],
+      "compatibility": [
+        "host-tool"
+      ],
       "notes": "Host-side library metadata workflow; not assumed to be a native RG40XX application."
     },
     {
       "id": "openssh",
       "name": "OpenSSH",
-      "category": ["network", "administration"],
+      "category": [
+        "network",
+        "administration"
+      ],
       "url": "https://github.com/openssh/openssh-portable",
       "kind": "git",
       "integration": "source_build",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Optional feature; SSH server disabled by default."
     },
     {
       "id": "syncthing",
       "name": "Syncthing",
-      "category": ["network", "sync"],
+      "category": [
+        "network",
+        "sync"
+      ],
       "url": "https://github.com/syncthing/syncthing",
       "kind": "git",
       "integration": "manual_review",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Optional service; account for RAM, storage and battery impact."
     },
     {
       "id": "rclone",
       "name": "rclone",
-      "category": ["network", "sync", "cloud"],
+      "category": [
+        "network",
+        "sync",
+        "cloud"
+      ],
       "url": "https://github.com/rclone/rclone",
       "kind": "git",
       "integration": "manual_review",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Optional tool; user supplies cloud credentials."
     },
     {
       "id": "aria2",
       "name": "aria2",
-      "category": ["network", "downloads"],
+      "category": [
+        "network",
+        "downloads"
+      ],
       "url": "https://github.com/aria2/aria2",
       "kind": "git",
       "integration": "source_build",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Optional download utility."
     },
     {
       "id": "filebrowser",
       "name": "File Browser",
-      "category": ["network", "file-management"],
+      "category": [
+        "network",
+        "file-management"
+      ],
       "url": "https://github.com/filebrowser/filebrowser",
       "kind": "git",
       "integration": "manual_review",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Optional web service; disabled by default and must require authentication."
     },
     {
       "id": "yt-dlp",
       "name": "yt-dlp",
-      "category": ["multimedia", "downloads"],
+      "category": [
+        "multimedia",
+        "downloads"
+      ],
       "url": "https://github.com/yt-dlp/yt-dlp",
       "kind": "git",
       "integration": "manual_review",
       "status": "candidate",
-      "compatibility": ["aarch64"],
+      "compatibility": [
+        "aarch64"
+      ],
       "notes": "Optional utility; users must respect applicable law and service terms."
     },
     {
       "id": "github",
       "name": "GitHub",
-      "category": ["source-hosting", "applications"],
+      "category": [
+        "source-hosting",
+        "applications"
+      ],
       "url": "https://github.com/",
       "kind": "source-host",
       "integration": "metadata_only",
       "status": "candidate",
-      "compatibility": ["all"],
+      "compatibility": [
+        "all"
+      ],
       "notes": "Discover upstream releases and source repositories; never trust arbitrary release assets automatically."
     },
     {
       "id": "gitlab",
       "name": "GitLab",
-      "category": ["source-hosting", "applications"],
+      "category": [
+        "source-hosting",
+        "applications"
+      ],
       "url": "https://gitlab.com/",
       "kind": "source-host",
       "integration": "metadata_only",
       "status": "candidate",
-      "compatibility": ["all"],
+      "compatibility": [
+        "all"
+      ],
       "notes": "Discover source projects and releases; verify each upstream project."
     },
     {
       "id": "codeberg",
       "name": "Codeberg",
-      "category": ["source-hosting", "applications"],
+      "category": [
+        "source-hosting",
+        "applications"
+      ],
       "url": "https://codeberg.org/",
       "kind": "source-host",
       "integration": "metadata_only",
       "status": "candidate",
-      "compatibility": ["all"],
+      "compatibility": [
+        "all"
+      ],
       "notes": "Discover source projects; verify each upstream project."
     },
     {
       "id": "sourceforge",
       "name": "SourceForge",
-      "category": ["source-hosting", "applications"],
+      "category": [
+        "source-hosting",
+        "applications"
+      ],
       "url": "https://sourceforge.net/",
       "kind": "source-host",
       "integration": "metadata_only",
       "status": "candidate",
-      "compatibility": ["all"],
+      "compatibility": [
+        "all"
+      ],
       "notes": "Discover source archives; verify signatures, hashes and licenses per project."
+    },
+    {
+      "id": "retropie-setup",
+      "name": "RetroPie Setup",
+      "category": [
+        "emulation",
+        "frontend",
+        "utilities"
+      ],
+      "url": "https://github.com/RetroPie/RetroPie-Setup",
+      "website": "https://retropie.org.uk/",
+      "kind": "git",
+      "integration": "reference_only",
+      "status": "candidate",
+      "compatibility": [
+        "linux",
+        "aarch64"
+      ],
+      "notes": "Źródło referencyjne skryptów i integracji RetroPie. Skrypt jest projektowany dla konkretnych dystrybucji i platform; nie uruchamiać bezpośrednio na NEXUS. Portować wybrane moduły po audycie zależności, licencji i ABI."
+    },
+    {
+      "id": "scrcpy",
+      "name": "scrcpy",
+      "category": [
+        "host-tools",
+        "android",
+        "remote-control"
+      ],
+      "url": "https://github.com/Genymobile/scrcpy",
+      "kind": "git",
+      "integration": "reference_only",
+      "status": "candidate",
+      "compatibility": [
+        "linux-host",
+        "macos-host",
+        "windows-host"
+      ],
+      "notes": "Narzędzie hosta do wyświetlania i sterowania urządzeniem Android. Nie jest narzędziem do zdalnego sterowania RG40XX H; może być używane na komputerze deweloperskim do obsługi telefonów."
+    },
+    {
+      "id": "xfce",
+      "name": "Xfce Desktop Environment",
+      "category": [
+        "desktop",
+        "window-manager",
+        "applications"
+      ],
+      "url": "https://gitlab.xfce.org/xfce",
+      "website": "https://www.xfce.org/",
+      "kind": "git-organization",
+      "integration": "manual_review",
+      "status": "candidate",
+      "compatibility": [
+        "aarch64",
+        "linux"
+      ],
+      "notes": "Opcjonalne środowisko desktopowe dla wariantu H700. Nie włączać domyślnie: pełny pulpit i usługi zwiększają zużycie RAM/CPU i nie są priorytetem dla ekranu 640x480."
+    },
+    {
+      "id": "universal-rom-tools",
+      "name": "Universal ROM Tools",
+      "category": [
+        "rom-management",
+        "metadata",
+        "host-tools"
+      ],
+      "url": null,
+      "kind": "unverified-reference",
+      "integration": "manual_review",
+      "status": "candidate",
+      "compatibility": [
+        "host-tool"
+      ],
+      "notes": "Nazwa występuje w dostarczonym materiale jako narzędzia do bibliotek gier. Nie dodano adresu ani automatycznego pobierania, ponieważ nie udało się jednoznacznie ustalić oficjalnego projektu. Wymaga potwierdzenia źródła."
     }
   ],
   "security_policy": {
