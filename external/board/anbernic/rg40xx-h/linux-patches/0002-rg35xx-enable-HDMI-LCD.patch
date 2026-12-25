@@ -706,7 +706,7 @@ index 5de68cbb6060..dc275d77546d 100644
  			   SUN8I_MIXER_BLEND_PIPE_CTL_EN_MSK, 0);
  }
  
-@@ -532,5 +528,4 @@ static int sun8i_mixer_bind(struct device *dev, struct device *master,
+@@ -531,3 +531,2 @@ static int sun8i_mixer_bind(struct device *dev, struct device *master,
  	if (!mixer)
  		return -ENOMEM;
  	dev_set_drvdata(dev, mixer);
