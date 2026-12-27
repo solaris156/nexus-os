@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "external/package/nexus-base/nexus-performance"
 
 def run(env, command):
-    return subprocess.run([str(SCRIPT), command], env=env, text=True,
+    return subprocess.run(["sh", str(SCRIPT), command], env=env, text=True,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
 
 def main():
