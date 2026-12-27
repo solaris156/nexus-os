@@ -46,6 +46,8 @@ jobs:
 
       - name: Test reversible CPU/GPU performance profiles
         run: python3 scripts/test-nexus-performance.py
+      - name: Test opt-in Syncthing scan-on-exit
+        run: python3 scripts/test-nexus-syncthing.py
 
       - name: Fetch pinned Buildroot
         run: |
