@@ -203,8 +203,12 @@ def main():
 
     if "BR2_PACKAGE_NEXUS_PANEL_FIRMWARE=y" not in defconfig:
         fail("panel firmware package is not enabled in the RG40XX H defconfig")
-    if "1a46fe0fcaee5df3446308758c28bda0d45e3ed1" not in defconfig:
-        fail("corrected DE33 patch is not pinned in the kernel defconfig")
+    local_de33 = "$(BR2_EXTERNAL_NEXUS_PATH)/board/anbernic/rg40xx-h/linux-patches/0002-rg35xx-enable-HDMI-LCD.patch"
+    if local_de33 not in defconfig:
+        fail("corrected DE33 patch is not referenced as a local external-tree patch")
+    de33_patch = (ROOT / "external/board/anbernic/rg40xx-h/linux-patches/0002-rg35xx-enable-HDMI-LCD.patch").read_text()
+    if "@@ -531,5 +531,4 @@ static int sun8i_mixer_bind" not in de33_patch:
+        fail("DE33 mixer hunk header is not corrected")
 
     package_mk = (PKG / "nexus-panel-firmware.mk").read_text()
     if "/lib/firmware/panels/" not in package_mk:
