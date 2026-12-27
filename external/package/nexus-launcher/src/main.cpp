@@ -272,6 +272,7 @@ static void launchGame(const SystemEntry &system, const fs::path &rom, std::stri
     int status = 0;
     waitpid(pid, &status, 0);
     std::system("/usr/bin/nexus-performance game-stop >/dev/null 2>&1");
+    std::system("/usr/bin/nexus-syncthing scan >/dev/null 2>&1");
     message = "Powrót do NEXUS OS.";
 }
 
