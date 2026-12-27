@@ -26,11 +26,12 @@ def main():
         mount.write_text(r'''#!/bin/sh
 [ "$1" = "-t" ] || exit 2
 fstype="$2"
+[ "$fstype" = "ext4" ] || exit 1
 [ "$3" = "-o" ] || exit 2
 opts="$4"
 device="$5"
 target="$6"
-case "$opts" in ro,nosuid,nodev,noexec) ;; *) exit 3 ;; esac
+case "$opts" in ro,nosuid,nodev,noexec,noload) ;; *) exit 3 ;; esac
 source="$device.content"
 [ -d "$source" ] || exit 1
 [ -d "$target" ] && rmdir "$target"
