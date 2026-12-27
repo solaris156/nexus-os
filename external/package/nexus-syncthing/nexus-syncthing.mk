@@ -15,6 +15,7 @@ endef
 
 define NEXUS_SYNCTHING_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/syncthing $(TARGET_DIR)/usr/bin/syncthing
+	$(INSTALL) -D -m 0755 $(NEXUS_SYNCTHING_PKGDIR)/nexus-syncthing $(TARGET_DIR)/usr/bin/nexus-syncthing
 endef
 
 $(eval $(generic-package))
