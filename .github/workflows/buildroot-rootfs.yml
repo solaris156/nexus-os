@@ -60,6 +60,9 @@ jobs:
             BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
             BR2_DL_DIR="$GITHUB_WORKSPACE/dl" linux-extract
           python3 scripts/install-kernel-panel-firmware.py "$GITHUB_WORKSPACE/out/build/linux-7.3.5"
+          make -C buildroot O="$GITHUB_WORKSPACE/out" \
+            BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
+            BR2_DL_DIR="$GITHUB_WORKSPACE/dl" linux-reconfigure
 
       - name: Build root filesystem
         run: |
