@@ -66,3 +66,19 @@ interfejsy, które nie udostępniają danego governora.
 Polecenia diagnostyczne: `nexus-performance status` oraz
 `nexus-performance restore`. Rzeczywisty wpływ na temperaturę, baterię i
 płynność wymaga pomiarów na konsoli.
+
+## Syncthing po zakończeniu gry
+
+Jeśli opcjonalny pakiet Syncthing jest zainstalowany i użytkownik uruchomi
+go poleceniem `nexus-syncthing start`, można włączyć skanowanie folderów
+po wyjściu z emulatora:
+
+```sh
+nexus-syncthing scan-on-exit on
+nexus-syncthing status
+```
+
+Wyłączenie: `nexus-syncthing scan-on-exit off`. Sam Syncthing nie startuje
+automatycznie i nie jest włączony domyślnie. Skanowanie jest wywoływane
+wyłącznie po opt-in; nie uruchamia synchronizacji na karcie SD2 montowanej
+przez NEXUS tylko do odczytu.
