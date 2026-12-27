@@ -38,3 +38,31 @@ Mapowanie przycisków należy jeszcze sprawdzić na fizycznej konsoli. Obsługa 
 - /userdata/roms/psp
 
 Opcjonalne pliki BIOS dla Game Boy należy umieścić w /userdata/bios. NEXUS OS nie zawiera gier, plików BIOS ani materiałów chronionych prawem autorskim.
+
+## Druga karta microSD
+
+NEXUS może wykryć katalogi gier na karcie w drugim slocie RG40XX H. Obsługiwane
+są popularne nazwy katalogów:
+- `Roms/<system>` — PaperPlane;
+- `roms/<system>` — ROCKNIX/KNULLI;
+- `ROMS/<SYSTEM>` — układ spotykany w muOS.
+
+Karta jest montowana wyłącznie do odczytu w `/mnt/nexus-sd2`. NEXUS nie
+zmienia jej plików, nie naprawia systemu plików i nie zapisuje na niej stanów
+gry. Zapisy i BIOS pozostają w `/userdata`.
+
+Po włożeniu karty po uruchomieniu menu naciśnij **R** na klawiaturze lub
+**X** na kontrolerze, aby ponownie wykryć kartę i odświeżyć listę gier.
+Dostępne polecenia: `nexus-sd2 status|scan|stop`.
+
+## Profil wydajności podczas gry
+
+Przed uruchomieniem emulatora NEXUS próbuje przełączyć CPU na dostępny
+governor `schedutil` (awaryjnie `performance`) oraz GPU na
+`simple_ondemand` (awaryjnie `performance`). Po wyjściu z gry przywraca
+wcześniejsze ustawienia. Nie ustawia częstotliwości ani napięć i pomija
+interfejsy, które nie udostępniają danego governora.
+
+Polecenia diagnostyczne: `nexus-performance status` oraz
+`nexus-performance restore`. Rzeczywisty wpływ na temperaturę, baterię i
+płynność wymaga pomiarów na konsoli.
