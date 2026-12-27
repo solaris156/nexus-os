@@ -310,7 +310,8 @@ int main() {
     TTF_Font *small = openFont(12);
     TTF_Font *large = openFont(25);
     std::vector<SystemEntry> systems = loadSystems();
-    refreshLibrary(systems, message);
+    std::system("/usr/bin/nexus-sd2 scan >/dev/null 2>&1");
+    for (auto &system : systems) scanRoms(system);
 
     SDL_GameController *controller = nullptr;
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
