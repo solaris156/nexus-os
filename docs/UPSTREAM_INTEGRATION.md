@@ -234,3 +234,27 @@ usługi użytkownik może włączyć skanowanie folderów po zamknięciu emulato
 Wywołanie używa lokalnego REST API Syncthing z kluczem z jego własnego
 `config.xml`. Gdy usługa nie działa lub opcja jest wyłączona, launcher
 niczego nie uruchamia i nie zmienia konfiguracji synchronizacji.
+
+
+### Bootloader, aktualizacje i diagnostyka startu
+
+W PaperPlane warto dodatkowo wykorzystać zestaw poprawek U-Boot:
+- pomiar etapów startu od SPL do kernela (bootstage marks);
+- cichszy start bez zbędnych komunikatów;
+- ograniczenie kopiowania obrazu kernela;
+- wykrywanie LPDDR3/LPDDR4 po strapach i dobór właściwego treningu DRAM;
+- odczyt rewizji panelu z PE6;
+- mechanizm `ppslot` z wyborem partycji systemowej, próbą aktualizacji i powrotem do poprzedniego slotu.
+
+Ostatni element jest szczególnie interesujący dla aktualizacji OTA, ale nie
+można go skopiować bez zmiany układu partycji. PaperPlane używa partycji
+BOOT oraz dwóch partycji systemowych; NEXUS ma obecnie pojedynczy rootfs
+na p2 i dane użytkownika na p3. Najpierw trzeba zaprojektować A/B rootfs,
+kontrolę poprawnego startu, rollback i aktualizację bez dotykania userdata.
+Do czasu takiego projektu nie włączamy `ppslot` ani automatycznego
+nadpisywania U-Boot.
+
+NEXUS już buduje oddzielne stuby suspend dla LPDDR3 i LPDDR4 w TF-A.
+Warto przenieść z PaperPlane bootstage marks, bo pozwolą mierzyć czas
+poszczególnych etapów i wskazać, czy opóźnienie powstaje w SPL, U-Boot,
+kernelu czy usługach userspace.
