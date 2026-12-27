@@ -84,6 +84,7 @@ scripts/build-rootfs.sh
 scripts/make-sd-images.sh
 docs/HARDWARE_STACK.md
 docs/KERNEL_PATCHES.md
+docs/UPSTREAM_INTEGRATION.md
 docs/CORES.md
 docs/LAUNCHER.md
 docs/NETWORK_AUDIO.md
