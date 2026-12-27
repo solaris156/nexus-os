@@ -56,8 +56,8 @@ jobs:
 
       - name: Extract Linux and stage built-in LCD firmware
         run: |
-          make -C buildroot O="$GITHUB_WORKSPACE/out" \\
-            BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \\
+          make -C buildroot O="$GITHUB_WORKSPACE/out" \
+            BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
             BR2_DL_DIR="$GITHUB_WORKSPACE/dl" linux-extract
           python3 scripts/install-kernel-panel-firmware.py "$GITHUB_WORKSPACE/out/build/linux-7.3.5"
 
