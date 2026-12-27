@@ -116,6 +116,8 @@ def main():
         fail("panel firmware is not embedded into the kernel")
     if 'CONFIG_EXTRA_FIRMWARE_DIR="firmware"' not in kernel_config:
         fail("kernel firmware directory is not configured")
+    if "CONFIG_JOYSTICK_ROCKNIX_SINGLEADC=y" not in kernel_config:
+        fail("ROCKNIX single-ADC joystick driver is not enabled")
 
     build_script = (ROOT / "scripts/build-rootfs.sh").read_text()
     if not ("linux-extract" in build_script and "install-kernel-panel-firmware.py" in build_script):
@@ -123,7 +125,39 @@ def main():
     if not (build_script.index("linux-extract") < build_script.index("install-kernel-panel-firmware.py") < build_script.index('-j"$JOBS"')):
         fail("kernel firmware staging is not ordered between extraction and the full build")
 
+    base_dts = (BOARD / "dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts").read_text()
+    for token in (
+        '#include "sun50i-h700-pp-sd2.dtsi"',
+        '#include "sun50i-h700-pp-gpu-opp.dtsi"',
+        "mmc0 = &mmc0;",
+        "mmc1 = &mmc2;",
+        "mmc2 = &mmc1;",
+        "stick-range = <2766>;",
+        "stick-deadzone = <45>;",
+        '&hdmi {',
+        '&{/connector} {',
+        "&ahub1_mach_hdmi {",
+        "regulator-min-microvolt = <900000>;",
+        "regulator-max-microvolt = <960000>;",
+    ):
+        if token not in base_dts:
+            fail(f"RG40XX H Device Tree is missing {token}")
+
+    sd2_dtsi = (BOARD / "dts/allwinner/sun50i-h700-pp-sd2.dtsi").read_text()
+    if "&mmc2 {" not in sd2_dtsi or "regulator-always-on;" not in sd2_dtsi:
+        fail("second SD slot power and MMC configuration are incomplete")
+
+    gpu_dtsi = (BOARD / "dts/allwinner/sun50i-h700-pp-gpu-opp.dtsi").read_text()
+    if "opp-696000000" not in gpu_dtsi or "opp-microvolt = <960000>;" not in gpu_dtsi:
+        fail("PaperPlane H700 GPU OPP table is incomplete")
+
     defconfig = (ROOT / "external/configs/nexus_rg40xx_h_defconfig").read_text()
+    for patch in (
+        "2018-input-joystick-add-the-rocknix-singleadc-joypad-driver.patch",
+        "2021-input-rocknix-singleadc-joypad-learnt-stick-centre-and-range.patch",
+    ):
+        if patch not in defconfig:
+            fail(f"kernel patch series is missing {patch}")
     if "BR2_PACKAGE_NEXUS_PANEL_FIRMWARE=y" not in defconfig:
         fail("panel firmware package is not enabled in the RG40XX H defconfig")
 
