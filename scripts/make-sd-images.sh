@@ -26,69 +26,80 @@ for dram in lpddr4 lpddr3; do
   esac
   [[ -s "$uboot" ]] || { echo "Missing $dram U-Boot SPL: $uboot" >&2; exit 1; }
 
-  # Use a unique work directory. Never delete an existing build or diagnostic
-  # directory: interrupted builds must remain available for inspection.
-  mkdir -p "$OUT_DIR/build"
-  work="$(mktemp -d "$OUT_DIR/build/nexus-image-$dram.XXXXXX")"
-  input="$work/input"
-  output="$work/output"
-  tmp="$work/tmp"
-  rootpath="$work/root"
-  cfg="$work/genimage.cfg"
-  mkdir -p "$input" "$output" "$tmp" "$rootpath"
+  for panel in original v2; do
+    if [[ "$panel" == "original" ]]; then
+      model="rg40xx-h"
+      dtb="sun50i-h700-anbernic-rg40xx-h.dtb"
+    else
+      model="rg40xx-h-v2-panel"
+      dtb="sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb"
+    fi
+    [[ -s "$BINARIES_DIR/$dtb" ]] || { echo "Missing panel DTB: $dtb" >&2; exit 1; }
 
-  cp "$BINARIES_DIR/Image" "$input/Image"
-  cp "$BINARIES_DIR/boot.scr" "$input/boot.scr"
-  cp "$BINARIES_DIR/rootfs.ext4" "$input/rootfs.ext4"
-  cp "$uboot" "$input/u-boot-sunxi-with-spl.bin"
-  cp "$BINARIES_DIR/sun50i-h700-anbernic-rg40xx-h.dtb" "$input/"
-  cp "$BINARIES_DIR/sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb" "$input/"
+    mkdir -p "$OUT_DIR/build"
+    work="$(mktemp -d "$OUT_DIR/build/nexus-image-$dram-$panel.XXXXXX")"
+    input="$work/input"
+    output="$work/output"
+    tmp="$work/tmp"
+    rootpath="$work/root"
+    cfg="$work/genimage.cfg"
+    mkdir -p "$input" "$output" "$tmp" "$rootpath"
 
-  if [[ "$dram" == "lpddr3" ]]; then
-    cp "$BINARIES_DIR/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo" "$input/"
-  fi
+    cp "$BINARIES_DIR/Image" "$input/Image"
+    cp "$BINARIES_DIR/boot.scr" "$input/boot.scr"
+    cp "$BINARIES_DIR/rootfs.ext4" "$input/rootfs.ext4"
+    cp "$uboot" "$input/u-boot-sunxi-with-spl.bin"
+    cp "$BINARIES_DIR/$dtb" "$input/$dtb"
 
-  cat > "$input/nexus-boot.conf" <<EOF
-h700_model=rg40xx-h
+    if [[ "$dram" == "lpddr3" ]]; then
+      overlay="sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo"
+      [[ -s "$BINARIES_DIR/$overlay" ]] || { echo "Missing DDR3 overlay: $overlay" >&2; exit 1; }
+      cp "$BINARIES_DIR/$overlay" "$input/$overlay"
+    fi
+
+    cat > "$input/nexus-boot.conf" <<EOF
+h700_model=$model
 h700_dram=$dram
 EOF
 
-  # genimage expects explicit file declarations inside the vfat section.
-  # The DDR3 overlay is included only in the LPDDR3 image.
-  while IFS= read -r line; do
-    if [[ "$line" == *"@files"* ]]; then
-      for f in Image boot.scr nexus-boot.conf \
-        sun50i-h700-anbernic-rg40xx-h.dtb \
-        sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb; do
-        printf '\t\tfile %s { image = "%s" }\n' "$f" "$f" >> "$cfg"
-      done
-      if [[ "$dram" == "lpddr3" ]]; then
-        printf '\t\tfile sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo { image = "sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo" }\n' >> "$cfg"
+    # Generate a per-variant FAT file list; do not ship the other panel DTB.
+    while IFS= read -r line; do
+      if [[ "$line" == *"@files"* ]]; then
+        for file in Image boot.scr nexus-boot.conf "$dtb"; do
+          printf '\t\tfile %s { image = "%s" }\n' "$file" "$file" >> "$cfg"
+        done
+        if [[ "$dram" == "lpddr3" ]]; then
+          printf '\t\tfile %s { image = "%s" }\n' "$overlay" "$overlay" >> "$cfg"
+        fi
+      else
+        printf '%s\n' "$line" >> "$cfg"
       fi
-    else
-      printf '%s\n' "$line" >> "$cfg"
-    fi
-  done < "$CONFIG"
+    done < "$CONFIG"
 
-  "$GENIMAGE" \
-    --config "$cfg" \
-    --rootpath "$rootpath" \
-    --inputpath "$input" \
-    --outputpath "$output" \
-    --tmppath "$tmp"
+    "$GENIMAGE" \
+      --config "$cfg" \
+      --rootpath "$rootpath" \
+      --inputpath "$input" \
+      --outputpath "$output" \
+      --tmppath "$tmp"
 
-  image="$output/nexus-os.img"
-  [[ -s "$image" ]] || { echo "genimage did not create $image" >&2; exit 1; }
-  cp "$image" "$BINARIES_DIR/nexus-os-rg40xx-h-$dram.img"
-  echo "Created candidate image: $BINARIES_DIR/nexus-os-rg40xx-h-$dram.img"
+    image="$output/nexus-os.img"
+    [[ -s "$image" ]] || { echo "genimage did not create $image" >&2; exit 1; }
+    cp "$image" "$BINARIES_DIR/nexus-os-rg40xx-h-$dram-$panel-panel.img"
+    echo "Created candidate image: $BINARIES_DIR/nexus-os-rg40xx-h-$dram-$panel-panel.img"
+  done
 done
 
 (
   cd "$BINARIES_DIR"
-  sha256sum nexus-os-rg40xx-h-lpddr3.img nexus-os-rg40xx-h-lpddr4.img > NEXUS-SD-IMAGES-SHA256SUMS
+  sha256sum \
+    nexus-os-rg40xx-h-lpddr3-original-panel.img \
+    nexus-os-rg40xx-h-lpddr3-v2-panel.img \
+    nexus-os-rg40xx-h-lpddr4-original-panel.img \
+    nexus-os-rg40xx-h-lpddr4-v2-panel.img > NEXUS-SD-IMAGES-SHA256SUMS
 )
 
 echo
-echo "Experimental SD images created for both DRAM variants."
-echo "Do NOT flash until the device DRAM and panel revision are identified."
-echo "These images have not been tested on physical RG40XX H hardware."
+echo "Created four experimental SD image candidates (2 DRAM x 2 panel variants)."
+echo "Do NOT flash until the exact DRAM and panel revision are identified."
+echo "Bootloader DRAM timings remain subject to hardware validation."
