@@ -52,7 +52,7 @@ def check_patch_hunk_counts(path):
             )
 
     for number, line in enumerate(lines, 1):
-        match = re.match(r"^@@ -\\d+(?:,(\\d+))? \\+\\d+(?:,(\\d+))? @@", line)
+        match = re.match(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@", line)
         if match:
             finish()
             hunk = (number, int(match.group(1) or 1), int(match.group(2) or 1))
@@ -70,7 +70,7 @@ def check_patch_hunk_counts(path):
             old_count += 1
         elif line.startswith("+") and not line.startswith("+++"):
             new_count += 1
-        elif line.startswith("\\\\"):
+        elif line.startswith(chr(92)):
             continue
 
     finish()
