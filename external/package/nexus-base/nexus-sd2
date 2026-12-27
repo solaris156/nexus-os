@@ -19,7 +19,7 @@ do_scan() {
   current="$(mounted_source)"
   if [ -n "$current" ]; then
     case "$current" in
-      /dev/mmcblk1p*) echo "NEXUS SD2: already mounted read-only from $current"; return 0 ;;
+      "${DEVICE_PREFIX}"*) echo "NEXUS SD2: already mounted read-only from $current"; return 0 ;;
       *) echo "NEXUS SD2: mount point is occupied by $current; leaving it untouched" >&2; return 1 ;;
     esac
   fi
@@ -45,7 +45,7 @@ case "${1:-}" in
   stop)
     current="$(mounted_source)"
     case "$current" in
-      /dev/mmcblk1p*) "$UMOUNT_BIN" "$MOUNT_POINT" ;;
+      "${DEVICE_PREFIX}"*) "$UMOUNT_BIN" "$MOUNT_POINT" ;;
       "") exit 0 ;;
       *) echo "NEXUS SD2: refusing to unmount unrelated source $current" >&2; exit 1 ;;
     esac ;;
