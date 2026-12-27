@@ -14,6 +14,13 @@ export PATH="$OUT_DIR/host/bin:$OUT_DIR/host/sbin:$PATH"
 BOARD_DIR="$ROOT_DIR/external/board/anbernic/rg40xx-h"
 CONFIG="$BOARD_DIR/genimage.cfg"
 
+PANEL_VARIANT="${NEXUS_PANEL:-original}"
+case "$PANEL_VARIANT" in
+  original) H700_MODEL="rg40xx-h" ;;
+  v2) H700_MODEL="rg40xx-h-v2-panel" ;;
+  *) echo "Invalid NEXUS_PANEL=$PANEL_VARIANT (use original or v2)." >&2; exit 2 ;;
+esac
+
 [[ -x "$GENIMAGE" ]] || { echo "Missing host genimage: $GENIMAGE" >&2; exit 1; }
 [[ -s "$BINARIES_DIR/Image" ]] || { echo "Missing kernel Image" >&2; exit 1; }
 [[ -s "$BINARIES_DIR/rootfs.ext4" ]] || { echo "Missing rootfs.ext4" >&2; exit 1; }
@@ -49,7 +56,7 @@ for dram in lpddr4 lpddr3; do
   fi
 
   cat > "$input/nexus-boot.conf" <<EOF
-h700_model=rg40xx-h
+h700_model=$H700_MODEL
 h700_dram=$dram
 EOF
 
