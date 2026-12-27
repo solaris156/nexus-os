@@ -27,3 +27,18 @@ Before updating the pin:
 
 Upstream source and licensing information:
 https://github.com/batocera-linux/batocera.linux/tree/9d095092efac5fcda7478e77b3becdba81a01006/board/batocera/allwinner/h700/linux_patches
+
+
+## RG40XX H — PaperPlane hardware additions
+
+The RG40XX H defconfig also pins two PaperPlaneOS patches at commit
+`0ea4e485c7ed91df84a8af4f9077f150ef0f0199`:
+- `2018-input-joystick-add-the-rocknix-singleadc-joypad-driver.patch`
+  (ROCKNIX driver origin commit `ac1be0fa0c4e1f7feb9a900fc428d7ac6014029c`);
+- `2021-input-rocknix-singleadc-joypad-learnt-stick-centre-and-range.patch`.
+
+They provide the single-ADC gamepad driver and calibrated stick handling for
+the existing RG40XX H Device Tree node. The same board DTS imports the
+PaperPlane second-SD-slot and GPU OPP include files. These patches are pinned
+but are not considered validated until they apply and compile against Linux
+7.3.5 and the input, SD, HDMI and GPU paths are tested on the handheld.
