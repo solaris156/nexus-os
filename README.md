@@ -21,7 +21,8 @@ NEXUS OS używa polskiego jako domyślnego języka. Ustawienia `pl_PL.UTF-8` są
 - ALSA i narzędzia diagnostyczne dźwięku.
 - U-Boot v2026.04 + TF-A, osobne obrazy LPDDR3 i LPDDR4.
 - Systemowy rootfs, partycja danych NEXUSDATA i diagnostyka.
-- Launcher SDL2 z obsługą kontrolera i listą systemów.
+- Launcher SDL2 z obsługą kontrolera, drugiej karty microSD i aliasów ROM.
+- Bezpieczny montaż drugiej karty SD tylko do odczytu oraz odwracalne profile CPU/GPU podczas gry.
 - RetroArch dla KMS/DRM, OpenGL ES i ALSA.
 - Rdzenie libretro Gambatte (Game Boy), mGBA (Game Boy Advance) i FCEUmm (NES).
 - PPSSPP 2.0.2 jako osobny emulator PSP, z SDL3/SDL3_ttf i renderowaniem EGL/OpenGL ES; Vulkan wyłączony dla H700.
@@ -54,6 +55,10 @@ Skrypt pobiera Buildroot 2026.11, kompiluje kernel, rootfs, U-Boot i składa:
 
 Domyślnie używa dwóch zadań równoległych i katalogu `~/nexus-work`.
 Można zmienić katalog przez `NEXUS_WORKDIR` i liczbę zadań przez `JOBS`.
+
+## Integracja z innymi systemami
+
+Najważniejsze rozwiązania z PaperPlane, ROCKNIX, Batocera, KNULLI i muOS oraz status ich przenoszenia opisuje [docs/UPSTREAM_INTEGRATION.md](docs/UPSTREAM_INTEGRATION.md). Dokument rozdziela funkcje już wdrożone od tych, które wymagają portu U-Boot, zmian frontendu lub testów na fizycznym urządzeniu.
 
 ## NEXUS App Manager
 
