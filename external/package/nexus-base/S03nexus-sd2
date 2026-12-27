@@ -1,0 +1,8 @@
+#!/bin/sh
+case "$1" in
+  start) /usr/bin/nexus-sd2 start ;;
+  stop) /usr/bin/nexus-sd2 stop ;;
+  restart) /usr/bin/nexus-sd2 stop; /usr/bin/nexus-sd2 start ;;
+  *) echo "Usage: $0 {start|stop|restart}" >&2; exit 1 ;;
+esac
+exit 0
