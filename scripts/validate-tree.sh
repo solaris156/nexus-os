@@ -35,7 +35,6 @@ external/package/nexus-app-manager/src/main.cpp
 external/package/nexus-app-manager/src/CMakeLists.txt
 scripts/test-nexus-app-manager.py
 scripts/test-nexus-portmaster.py
-python3 scripts/test-rg40xxh-panels.py
 scripts/make-nexus-package.py
 docs/APP_MANAGER.md
 repository/index.json
@@ -117,6 +116,7 @@ python3 scripts/test-nexus-app-manager.py
 python3 scripts/test-polish-locale.py
 python3 scripts/test-battery-display.py
 python3 scripts/test-nexus-portmaster.py
+python3 scripts/test-rg40xxh-panels.py
 
 echo "Repository structure and shell syntax look valid."
 echo "This does not prove that the images boot on physical RG40XX H hardware."
