@@ -41,6 +41,11 @@ jobs:
 
       - name: Run RG40XX H panel integration checks
         run: python3 scripts/test-rg40xxh-panels.py
+      - name: Test second SD card discovery
+        run: python3 scripts/test-nexus-sd2.py
+
+      - name: Test reversible CPU/GPU performance profiles
+        run: python3 scripts/test-nexus-performance.py
 
       - name: Fetch pinned Buildroot
         run: |
