@@ -120,9 +120,9 @@ def main():
         fail("ROCKNIX single-ADC joystick driver is not enabled")
 
     build_script = (ROOT / "scripts/build-rootfs.sh").read_text()
-    if not ("linux-extract" in build_script and "install-kernel-panel-firmware.py" in build_script):
+    if not ("linux-extract" in build_script and "install-kernel-panel-firmware.py" in build_script and "linux-reconfigure" in build_script):
         fail("build script does not stage firmware before kernel configuration")
-    if not (build_script.index("linux-extract") < build_script.index("install-kernel-panel-firmware.py") < build_script.index('-j"$JOBS"')):
+    if not (build_script.index("linux-extract") < build_script.index("install-kernel-panel-firmware.py") < build_script.index("linux-reconfigure") < build_script.index('-j"$JOBS"')):
         fail("kernel firmware staging is not ordered between extraction and the full build")
 
     base_dts = (BOARD / "dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts").read_text()
