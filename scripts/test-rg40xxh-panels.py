@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Static regression checks for the RG40XX H LCD panel integration."""
+
+import json
+import struct
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BOARD = ROOT / "external/board/anbernic/rg40xx-h"
+PKG = ROOT / "external/package/nexus-panel-firmware"
+GENERATOR = PKG / "src/make_panel_h700.py"
+
+PANELS = {
+    "original": {
+        "json": "anbernic,rg40xx-panel.json",
+        "compatible": 'compatible = "anbernic,rg40xx-panel", "panel-mipi-dpi-spi";',
+        "waits": (1, 10, 120, 0),
+        "bus_flags": 10,
+        "timings": 2,
+        "first_command": bytes((2, 0xFF, 0x30, 2, 0xFF, 0x52)),
+    },
+    "v2": {
+        "json": "anbernic,rg40xx-v2-panel.json",
+        "compatible": 'compatible = "anbernic,rg40xx-v2-panel", "panel-mipi-dpi-spi";',
+        "waits": (5, 20, 120, 0),
+        "bus_flags": 70,
+        "timings": 1,
+        "first_command": bytes((4, 0xD7, 0x61, 0x74, 0x97)),
+    },
+}
+
+
+def fail(message):
+    raise SystemExit("RG40XX H panel test failed: " + message)
+
+
+def main():
+    if not GENERATOR.is_file():
+        fail("missing panel firmware generator")
+
+    for variant, expected in PANELS.items():
+        desc_path = PKG / "src/panels" / expected["json"]
+        desc = json.loads(desc_path.read_text(encoding="utf-8"))
+        if desc.get("file") != expected["json"].replace(".json", ".panel"):
+            fail(f"{variant}: firmware filename does not match the description")
+
+        with tempfile.TemporaryDirectory(prefix="nexus-panel-test-") as tmp:
+            output = Path(tmp) / desc["file"]
+            subprocess.run(
+                [sys.executable, "-I", str(GENERATOR), str(desc_path), str(output)],
+                check=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
+            blob = output.read_bytes()
+
+        if blob[:16] != b"PANEL-FIRMWARE\x00\x01":
+            fail(f"{variant}: invalid firmware magic or version")
+        if len(blob) < 96:
+            fail(f"{variant}: firmware table is unexpectedly short")
+
+        config = struct.unpack_from(">HHH2s8sHHHH8sHHII2sBB", blob, 16)
+        width, height, rotation = config[:3]
+        waits = config[5:9]
+        bus_flags = config[13]
+        timing_count = config[16]
+
+        if (width, height, rotation) != (81, 61, 0):
+            fail(f"{variant}: unexpected physical panel dimensions")
+        if tuple(waits) != expected["waits"]:
+            fail(f"{variant}: reset/init/sleep/backlight delays differ")
+        if bus_flags != expected["bus_flags"]:
+            fail(f"{variant}: bus flags differ")
+        if timing_count != expected["timings"]:
+            fail(f"{variant}: unexpected timing count")
+
+        timing = struct.unpack_from(">8HII", blob, 64)
+        if timing[:8] != (640, 64, 4, 42, 480, 100, 4, 16):
+            fail(f"{variant}: unexpected 640x480 porch timing")
+        if timing[8] != 27000:
+            fail(f"{variant}: preferred clock is not 27 MHz")
+
+        command_offset = 64 + timing_count * 32
+        if not blob[command_offset:].startswith(expected["first_command"]):
+            fail(f"{variant}: panel initialization sequence differs")
+
+        dts_path = BOARD / "dts/allwinner" / (
+            "sun50i-h700-anbernic-rg40xx-h.dts"
+            if variant == "original"
+            else "sun50i-h700-anbernic-rg40xx-h-v2-panel.dts"
+        )
+        dts = dts_path.read_text(encoding="utf-8")
+        if expected["compatible"] not in dts:
+            fail(f"{variant}: Device Tree compatible does not select its firmware")
+
+    defconfig = (ROOT / "external/configs/nexus_rg40xx_h_defconfig").read_text()
+    if "BR2_PACKAGE_NEXUS_PANEL_FIRMWARE=y" not in defconfig:
+        fail("panel firmware package is not enabled in the RG40XX H defconfig")
+
+    package_mk = (PKG / "nexus-panel-firmware.mk").read_text()
+    if "/lib/firmware/panels/" not in package_mk:
+        fail("package does not install firmware at the kernel-requested path")
+
+    image_script = (ROOT / "scripts/make-sd-images.sh").read_text()
+    if 'NEXUS_PANEL' not in image_script or 'rg40xx-h-v2-panel' not in image_script:
+        fail("SD image builder does not expose original/v2 panel selection")
+    for dtb in (
+        "sun50i-h700-anbernic-rg40xx-h.dtb",
+        "sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb",
+    ):
+        if dtb not in image_script:
+            fail(f"SD image builder does not include {dtb}")
+
+    uboot_mk = (ROOT / "external/package/nexus-uboot-h700/nexus-uboot-h700.mk").read_text()
+    if "lpddr3" not in uboot_mk or "lpddr4" not in uboot_mk:
+        fail("separate LPDDR3 and LPDDR4 U-Boot variants are not configured")
+
+    print("RG40XX H: oba firmware LCD, Device Tree i wybór panelu przeszły kontrole statyczne.")
+
+
+if __name__ == "__main__":
+    main()
