@@ -221,3 +221,14 @@ Testy hosta i CI nie zastępują testu fizycznej konsoli. Przed uznaniem
 funkcji za wspieraną trzeba sprawdzić oba panele, oba typy DRAM, kontrolery,
 HDMI audio, Wi-Fi/Bluetooth, temperaturę, baterię i wielokrotne
 usypianie/wybudzanie.
+
+
+### Syncthing po zakończeniu gry — wdrożenie opt-in
+
+Wzorzec skanowania po wyjściu z gry z PaperPlane/KNULLI jest teraz
+dostępny w NEXUS przez wrapper `nexus-syncthing`. Pakiet pozostaje
+opcjonalny i nie jest uruchamiany automatycznie. Po ręcznym uruchomieniu
+usługi użytkownik może włączyć skanowanie folderów po zamknięciu emulatora.
+Wywołanie używa lokalnego REST API Syncthing z kluczem z jego własnego
+`config.xml`. Gdy usługa nie działa lub opcja jest wyłączona, launcher
+niczego nie uruchamia i nie zmienia konfiguracji synchronizacji.
