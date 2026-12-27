@@ -1,0 +1,32 @@
+name: Validate NEXUS upstream lock
+
+on:
+  push:
+    branches:
+      - integration/**
+      - test/nexus-os-build
+    paths:
+      - "configs/upstream-lock.json"
+      - "scripts/check-upstream-lock.py"
+      - ".github/workflows/upstream-lock-check.yml"
+  pull_request:
+    branches:
+      - test/nexus-os-build
+    paths:
+      - "configs/upstream-lock.json"
+      - "scripts/check-upstream-lock.py"
+      - ".github/workflows/upstream-lock-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upstream-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate upstream lock metadata
+        run: python3 scripts/check-upstream-lock.py
+      - name: Validate JSON syntax
+        run: python3 -m json.tool configs/upstream-lock.json > /dev/null

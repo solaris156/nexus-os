@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "project": "NEXUS OS",
+  "target": {
+    "device": "Anbernic RG40XX H",
+    "soc": "Allwinner H700",
+    "architecture": "aarch64",
+    "ram_mb": 1024,
+    "display": "640x480",
+    "hardware_revision": "UNVERIFIED",
+    "memory_type": "UNVERIFIED",
+    "panel_revision": "UNVERIFIED"
+  },
+  "checked_at": "2026-12-27",
+  "policy": {
+    "version_selection": "Prefer the newest upstream stable release that is compatible with the exact RG40XX H hardware revision. Development/nightly releases may be tested in a separate CI lane but are not promoted to the default image without passing tests.",
+    "source_policy": "Build from source where possible. Do not copy opaque binaries or another distribution's root filesystem into NEXUS.",
+    "firmware_policy": "Do not bundle copyrighted BIOS/firmware dumps. Validate user-supplied files by documented hashes and support legally distributable replacements.",
+    "reproducibility": "Every promoted source must be pinned to an immutable tag, commit, or verified source archive hash."
+  },
+  "upstream_firmware": [
+    {
+      "id": "batocera",
+      "repository": "https://github.com/batocera-linux/batocera.linux",
+      "release": "45",
+      "release_date": "2026-12-05",
+      "device_target": "anbernic-rg40xx-h-v2-panel-ddr3",
+      "role": "Primary reference for current H700 board configuration, kernel patches, graphics, emulator integration and build scripts.",
+      "compatibility": "Only confirmed for the v2 panel + LPDDR3 image target listed upstream; do not assume compatibility with other revisions.",
+      "status": "reference-pinned"
+    },
+    {
+      "id": "rocknix",
+      "repository": "https://github.com/ROCKNIX/distribution",
+      "release": "20261202",
+      "image_build": "20261201",
+      "device_target": "ROCKNIX-H700.aarch64-20261201-DDR3 and DDR4",
+      "role": "Reference for current H700 kernel/device support, power management, suspend/resume and device drivers.",
+      "compatibility": "Separate DDR3 and DDR4 images are published for the H700 device family; exact panel/device-tree compatibility still requires identification.",
+      "status": "reference-pinned"
+    },
+    {
+      "id": "muos",
+      "repository": "https://muos.dev/",
+      "release": "2612 Supernova",
+      "device_target": "Anbernic RG40XX H / H700 family",
+      "role": "Reference for fast boot, performance profiles, PortMaster integration, frontend behaviour and user-facing tools.",
+      "compatibility": "Use source/configuration as reference; do not import prebuilt binaries into the NEXUS rootfs.",
+      "status": "candidate-version-verify-upstream"
+    },
+    {
+      "id": "knulli",
+      "repository": "https://github.com/knulli-cfw/distribution",
+      "release": "20251230 Gladiator II",
+      "device_target": "knulli-h700-rg40xx-h",
+      "role": "Reference for EmulationStation integration, controller mappings, Bluetooth, HDMI, battery handling and suspend behaviour.",
+      "compatibility": "Official RG40XX H build is available; kernel/bootloader provenance must be reviewed before reuse.",
+      "status": "reference-pinned"
+    },
+    {
+      "id": "minui",
+      "repository": "https://github.com/shauninman/MinUI",
+      "release": "MinUI-20251127-1",
+      "device_target": "RG40XXH (Legacy)",
+      "role": "UX reference for minimal launcher, save-state workflow, suspend/resume and quick game resume.",
+      "compatibility": "Upstream repository is archived and RG40XXH support is Legacy; use as design reference, not as the system base.",
+      "status": "archived-reference"
+    },
+    {
+      "id": "stockmod",
+      "repository": "https://github.com/cbepx-me/Anbernic-H700-RG-xx-StockOS-Modification",
+      "release": "4.1.0",
+      "device_target": "RG40XX H / H700",
+      "role": "Reference for compatibility with stock firmware, Game Manager, app integration, Syncthing and device-specific utilities.",
+      "compatibility": "Version is a candidate from current community firmware reporting; verify exact upstream tag/release asset before importing any code.",
+      "status": "candidate-version-verify-upstream"
+    }
+  ],
+  "build_base": {
+    "buildroot": {
+      "version": "2026.11",
+      "status": "currently-pinned-in-nexus",
+      "policy": "Keep one Buildroot base. Do not mix package metadata from different Buildroot snapshots."
+    },
+    "linux": {
+      "version": "7.3.5",
+      "status": "current-nexus-candidate-not-yet-hardware-validated",
+      "policy": "Compare against the current Batocera 45 and ROCKNIX H700 kernel trees. Promote only after a clean patch-application test, config diff and hardware smoke test."
+    }
+  },
+  "emulator_policy": {
+    "frontend": [
+      "RetroArch"
+    ],
+    "core_policy": "Resolve newest stable upstream core versions at audit time, then pin exact commits and source hashes in package recipes.",
+    "standalone_candidates": [
+      "PPSSPP",
+      "Flycast",
+      "MAME",
+      "DOSBox Staging",
+      "DuckStation",
+      "Dolphin",
+      "PCSX2",
+      "ScummVM"
+    ],
+    "performance_policy": "A current release is not automatically suitable for Cortex-A53 / Mali-G31 / 1 GB RAM. Each emulator must pass ARM64 build, launch, controller, audio, graphics and performance checks. Dolphin and PCSX2 remain reference-only unless evidence shows otherwise.",
+    "bios_policy": "No copyrighted BIOS bundles. Provide a BIOS directory layout, user-file scanner, checksums and missing-file report."
+  },
+  "promotion_gates": [
+    "Source URL and immutable tag/commit verified",
+    "License and redistribution terms reviewed",
+    "Buildroot recipe and dependency closure reviewed",
+    "ARM64 build succeeds reproducibly",
+    "No conflicting kernel ABI or rootfs library versions",
+    "Device-tree, panel and DRAM variant explicitly identified",
+    "Boot, display, audio, controls, Wi-Fi/Bluetooth and suspend/resume tested on hardware",
+    "Emulator performance tested on the actual RG40XX H"
+  ]
+}
