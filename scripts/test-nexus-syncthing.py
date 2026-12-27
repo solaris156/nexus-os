@@ -27,7 +27,7 @@ def main():
             "NEXUS_TEST_RUNNING": "1",
             "NEXUS_TEST_WGET_LOG": str(root / "wget.log"),
         })
-        subprocess.run([str(SCRIPT), "scan"], env=env, check=True)
+        subprocess.run(["sh", str(SCRIPT), "scan"], env=env, check=True)
         if (root / "wget.log").exists():
             raise SystemExit("Syncthing scan ran without explicit opt-in")
         subprocess.run([str(SCRIPT), "scan-on-exit", "on"], env=env, check=True)
