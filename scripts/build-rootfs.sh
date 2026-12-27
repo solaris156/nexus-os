@@ -44,6 +44,13 @@ make -C "$SRC_DIR" O="$OUT_DIR" \
 python3 "$ROOT_DIR/scripts/install-kernel-panel-firmware.py" \
   "$OUT_DIR/build/linux-7.3.5"
 
+# Force kernel configuration after the firmware files are staged. This also
+# applies the pinned kernel patch series before the main parallel build.
+make -C "$SRC_DIR" O="$OUT_DIR" \
+  BR2_EXTERNAL="$ROOT_DIR/external" \
+  BR2_DL_DIR="$DL_DIR" \
+  linux-reconfigure
+
 make -C "$SRC_DIR" O="$OUT_DIR" \
   BR2_EXTERNAL="$ROOT_DIR/external" \
   BR2_DL_DIR="$DL_DIR" \
