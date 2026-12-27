@@ -27,7 +27,9 @@ do_scan() {
   for dev in "${DEVICE_PREFIX}"[1-8]; do
     is_device "$dev" || continue
     for fs in vfat exfat ext4 ntfs3; do
-      if "$MOUNT_BIN" -t "$fs" -o ro,nosuid,nodev,noexec "$dev" "$MOUNT_POINT" >/dev/null 2>&1; then
+      opts=ro,nosuid,nodev,noexec
+      [ "$fs" = ext4 ] && opts=ro,nosuid,nodev,noexec,noload
+      if "$MOUNT_BIN" -t "$fs" -o "$opts" "$dev" "$MOUNT_POINT" >/dev/null 2>&1; then
         if has_game_tree; then
           echo "NEXUS SD2: games partition mounted read-only from $dev ($fs)"
           found=1
