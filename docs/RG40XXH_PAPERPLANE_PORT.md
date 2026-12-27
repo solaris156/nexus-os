@@ -19,14 +19,17 @@ Dlatego nie kopiujemy automatycznie jego patchy ani kernela.
 ## Firmware paneli
 
 Pakiet `nexus-panel-firmware` generuje pliki binarne w trakcie budowania
-rootfs i instaluje je do:
+rootfs, osadza je również w kernelu przez `CONFIG_EXTRA_FIRMWARE` i instaluje je do:
 
 - `/lib/firmware/panels/anbernic,rg40xx-panel.panel`
 - `/lib/firmware/panels/anbernic,rg40xx-v2-panel.panel`
 
 To ścieżka oczekiwana przez sterownik `panel-mipi-dpi-spi` z poprawki
-Batocera przypiętej w NEXUS. Generator zachowuje wersję formatu firmware
-i dane inicjalizacyjne z opisów PaperPlane.
+Batocera przypiętej w NEXUS. Przed kompilacją kernela skrypt budowania uruchamia
+cel `linux-extract`, generuje oba pliki w katalogu źródeł Linux i ustawia
+`CONFIG_EXTRA_FIRMWARE_DIR=firmware`. Dzięki temu sterownik ma firmware już
+podczas wczesnego probe, a pakiet rootfs zapewnia te same pliki w systemie.
+Generator zachowuje wersję formatu firmware i dane inicjalizacyjne z opisów PaperPlane.
 
 Oba warianty mają rozdzielczość 640×480 i preferowany zegar 27 MHz, ale
 różnią się kontrolerem, sekwencją inicjalizacji, opóźnieniami i flagami
