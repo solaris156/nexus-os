@@ -113,3 +113,111 @@ NEXUS nie jest uznawany za gotowy po samej konfiguracji. Wymagane są:
 ## Licencje i pochodzenie
 
 Przed włączeniem każdego importowanego komponentu należy zachować jego licencję, informacje o autorach i wymagane pliki NOTICE/COPYING. Licencja repozytorium nadrzędnego nie zastępuje licencji poszczególnych pakietów, firmware i zasobów.
+
+
+---
+
+## Rozszerzony audyt PaperPlane, ROCKNIX, Batocera, KNULLI i muOS
+
+Ta część uzupełnia wcześniejszy plan o konkretne rozwiązania sprzętowe i
+funkcje, które sprawdziliśmy dla RG40XX H. Zachowujemy dotychczasowe
+odniesienia do ARMIGA i innych projektów; poniższa lista opisuje dodatkowe
+źródła oraz aktualny stan prac.
+
+### PaperPlane OS
+
+Źródło: https://github.com/PaperPlaneOS/paperplane
+
+Przeniesione lub przygotowane na gałęzi testowej:
+- dwa zestawy danych inicjalizacji LCD (oryginalny i V2);
+- generator firmware panelu i osadzanie plików w kernelu przed kompilacją;
+- konfiguracja drugiego kontrolera microSD;
+- wzorzec OPP GPU, z limitem do 648 MHz zgodnym z tabelą Batocera;
+- aliasy katalogów ROM dla układów PaperPlane, ROCKNIX/KNULLI i muOS.
+
+Do dalszego portu:
+- odczyt PE6 w U-Boot i automatyczny wybór panelu;
+- wykrywanie LPDDR3/LPDDR4 w loaderze zamiast wybierania dwóch obrazów;
+- resume do ostatniej gry i Game Switcher;
+- optymalizacja czasu startu;
+- Tailscale i Syncthing uruchamiane na żądanie.
+
+Game Switcher PaperPlane nie jest pojedynczą poprawką RetroArch. Wymaga
+współpracy menu, procesu emulatora, zapisu stanu i ostatniej klatki,
+wyciszenia audio oraz ścieżki wznowienia. Nie kopiujemy go w ciemno do
+obecnego launchera NEXUS.
+
+### ROCKNIX
+
+Źródło: https://github.com/ROCKNIX/distribution
+
+Wykorzystujemy:
+- mainline Linux i Panfrost jako kierunek dla grafiki H700;
+- sterownik single-ADC joypad i poprawki kalibracji analogów;
+- konfigurację drugiego slotu microSD;
+- ustawienia kontrolerów Bluetooth i zachowanie LED jako referencję.
+
+ROCKNIX dokumentuje także CPU 1,5 GHz jako opcję overclockingu. NEXUS nie
+włącza tego domyślnie. Priorytetem są stabilność, temperatura i czas pracy
+na baterii. ROCKNIX opisuje swój tryb suspend jako fake suspend, więc nie
+traktujemy go jako potwierdzenia deep sleep.
+
+### Batocera
+
+Źródło: https://github.com/batocera-linux/batocera.linux
+
+W NEXUS wykorzystujemy przypięte poprawki H700 dla DRM/DE33, panelu MIPI,
+PWM/backlight, HDMI audio, joypada, baterii, MMC, zegarów i obsługi
+zasilania. Patchset jest weryfikowany względem Linux 7.3.5. Tabela GPU
+kończy się na 648 MHz; wyższy krok 696 MHz z KNULLI nie jest włączony.
+
+Warto jeszcze przenieść po testach:
+- głębokie uśpienie H700 i wznowienie;
+- aktualizację U-Boot jako osobną, kontrolowaną operację;
+- obsługę RTC oraz pełniejsze informacje o baterii;
+- pozostałe poprawki oszczędzania energii.
+
+### KNULLI
+
+Źródło: https://github.com/knulli-cfw/knulli-linux
+
+KNULLI pozostaje cennym źródłem zachowania interfejsu i funkcji użytkowych:
+- Battery HUD;
+- GPU Boost, który dobiera wydajność GPU do obciążenia CPU;
+- skanowanie Syncthing po zamknięciu gry;
+- ustawienia kontrolerów, LED i urządzeń audio.
+
+W NEXUS istnieje już wskaźnik baterii i odwracalny profil CPU/GPU:
+CPU przechodzi na `schedutil`, a GPU na `simple_ondemand` podczas gry,
+po czym wracają wcześniejsze wartości. To bezpieczniejszy punkt startowy
+niż sztywne częstotliwości. Pełny dynamiczny boost, Syncthing i Bluetooth
+audio wymagają osobnych testów.
+
+KNULLI dla RG40XX H opisuje kernel Allwinner BSP 4.9.170. Nie mieszamy go
+z mainline 7.3.5 NEXUS.
+
+### muOS
+
+Źródło: https://community.muos.dev/t/how-to-add-more-content/297
+
+muOS pozwala na własne nazwy podkatalogów w folderze `roms` na SD1 lub
+SD2. NEXUS rozpoznaje typowe nazwy folderów, a dodatkowe aliasy można
+dopisać w `/userdata/system/sd2-folders.conf`. Karta SD2 jest montowana
+tylko do odczytu; import nie zmienia oryginalnej struktury ani zapisów.
+
+### Status implementacji na gałęzi testowej
+
+- LCD: firmware obu wariantów i dwa DTB; automatyczny wybór PE6 jeszcze nie.
+- DRAM: oddzielne obrazy LPDDR3/LPDDR4; automatyczne wykrywanie jeszcze nie.
+- SD2: wykrywanie partycji z ROM-ami, montowanie read-only i skanowanie
+  katalogów; nie wyjmować karty podczas pracy urządzenia.
+- GPU: OPP do 648 MHz oraz profil `simple_ondemand`; wymaga pomiarów.
+- CPU: profil `schedutil` na czas gry; bez podkręcania.
+- Bateria: wskaźnik procentowy w launcherze z odświeżaniem co około minutę.
+- Game Switcher, resume, deep sleep, Bluetooth audio, LED RGB i Syncthing
+  po wyjściu z gry: do kolejnych etapów.
+
+Testy hosta i CI nie zastępują testu fizycznej konsoli. Przed uznaniem
+funkcji za wspieraną trzeba sprawdzić oba panele, oba typy DRAM, kontrolery,
+HDMI audio, Wi-Fi/Bluetooth, temperaturę, baterię i wielokrotne
+usypianie/wybudzanie.
