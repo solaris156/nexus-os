@@ -234,8 +234,8 @@
       "category": "system-tools",
       "source_id": "syncthing",
       "delivery": "Optional app package",
-      "device_status": "candidate",
-      "notes": "Pakiet NEXUS pobiera przypięty upstream ARM64 release v2.2.0; nie jest domyślnie włączony i nie ma jeszcze init service ani testów na urządzeniu."
+      "device_status": "experimental",
+      "notes": "Pakiet NEXUS ARM64 v2.2.0 jest włączony w development defconfig i ma przypięty SHA-256. Brak automatycznego uruchamiania usługi oraz testów na fizycznym RG40XX H."
     },
     {
       "id": "aria2",
@@ -243,8 +243,8 @@
       "category": "system-tools",
       "source_id": "aria2",
       "delivery": "Optional Buildroot package",
-      "device_status": "candidate",
-      "notes": "Nie dodano jeszcze recepty ani pakietu NEXUS. Wymaga integracji źródłowej z zależnościami TLS/BitTorrent i testów."
+      "device_status": "experimental",
+      "notes": "Pakiet źródłowy NEXUS aria2 1.37.0 jest włączony w development defconfig; dodano SHA-256 oficjalnego archiwum upstream. RPC i BitTorrent pozostają wyłączone w recepturze. Wymaga kompilacji i testów na urządzeniu."
     },
     {
       "id": "yt-dlp",
@@ -252,8 +252,8 @@
       "category": "system-tools",
       "source_id": "yt-dlp",
       "delivery": "Optional app package",
-      "device_status": "candidate",
-      "notes": "Pakiet NEXUS pobiera przypięty standalone ARM64 release 2026.12.12; nie jest domyślnie włączony, wymaga aktualizacji wraz ze zmianami serwisów."
+      "device_status": "experimental",
+      "notes": "Pakiet NEXUS standalone ARM64 2026.12.12 jest włączony w development defconfig i ma przypięty SHA-256. Wymaga okresowych aktualizacji i testów na urządzeniu."
     },
     {
       "id": "rclone",
@@ -261,8 +261,8 @@
       "category": "system-tools",
       "source_id": "rclone",
       "delivery": "Optional app package",
-      "device_status": "candidate",
-      "notes": "Pakiet NEXUS pobiera przypięty upstream ARM64 release v1.76.1; nie jest domyślnie włączony. Wymaga host-unzip i lokalnej konfiguracji poświadczeń."
+      "device_status": "experimental",
+      "notes": "Pakiet NEXUS ARM64 v1.76.1 jest włączony w development defconfig, ma przypięty SHA-256 i zależność host-unzip. Poświadczenia należy przechowywać na /userdata."
     },
     {
       "id": "filebrowser",
@@ -270,8 +270,8 @@
       "category": "system-tools",
       "source_id": "filebrowser",
       "delivery": "Optional web service",
-      "device_status": "candidate",
-      "notes": "Pakiet NEXUS pobiera przypięty upstream ARM64 release v2.63.23; nie jest domyślnie włączony. Wymaga ręcznej konfiguracji uwierzytelniania i bezpiecznego bind address."
+      "device_status": "experimental",
+      "notes": "Pakiet NEXUS ARM64 v2.63.23 jest włączony w development defconfig i ma przypięty SHA-256. Nie uruchamiamy serwera automatycznie; przed użyciem wymagane uwierzytelnianie i ograniczenie nasłuchu do zaufanej sieci."
     },
     {
       "id": "scrcpy",
