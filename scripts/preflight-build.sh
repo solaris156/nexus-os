@@ -71,6 +71,16 @@ required=(
   BR2_PACKAGE_NEXUS_RCLONE
   BR2_PACKAGE_NEXUS_YTDLP
   BR2_PACKAGE_NEXUS_ARIA2
+  BR2_PACKAGE_WPA_SUPPLICANT
+  BR2_PACKAGE_WPA_SUPPLICANT_CLI
+  BR2_PACKAGE_LINUX_FIRMWARE
+  BR2_PACKAGE_LINUX_FIRMWARE_RTL_RTW88
+  BR2_PACKAGE_LINUX_FIRMWARE_RTL_88XX_BT
+  BR2_PACKAGE_BLUEZ5_UTILS
+  BR2_PACKAGE_OPENSSH_SERVER
+  BR2_PACKAGE_PARTED
+  BR2_PACKAGE_E2FSPROGS
+  BR2_PACKAGE_E2FSPROGS_RESIZE2FS
 )
 for symbol in "${required[@]}"; do
   grep -qx "$symbol=y" "$CONFIG" || fail "$symbol is not enabled in the resolved Buildroot configuration"
@@ -84,6 +94,6 @@ echo "PREFLIGHT PASS"
 echo "Buildroot: $actual_version"
 echo "Kernel: Linux 7.3.5"
 echo "Pinned kernel patch URLs: $PATCH_COUNT"
-echo "Enabled utility packages: Syncthing, File Browser, rclone, yt-dlp, aria2"
+echo "Enabled packages: Syncthing, File Browser, rclone, yt-dlp, aria2, Wi-Fi, Bluetooth, SSH and userdata resize"
 echo "Build output: $OUT_DIR"
 echo "No kernel, rootfs, bootloader or SD image has been compiled."
