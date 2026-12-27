@@ -30,19 +30,19 @@ def main():
         subprocess.run(["sh", str(SCRIPT), "scan"], env=env, check=True)
         if (root / "wget.log").exists():
             raise SystemExit("Syncthing scan ran without explicit opt-in")
-        subprocess.run([str(SCRIPT), "scan-on-exit", "on"], env=env, check=True)
+        subprocess.run(["sh", str(SCRIPT), "scan-on-exit", "on"], env=env, check=True)
         env["NEXUS_TEST_RUNNING"] = "0"
-        subprocess.run([str(SCRIPT), "scan"], env=env, check=True)
+        subprocess.run(["sh", str(SCRIPT), "scan"], env=env, check=True)
         if (root / "wget.log").exists():
             raise SystemExit("Syncthing scan ran while daemon was stopped")
         env["NEXUS_TEST_RUNNING"] = "1"
-        subprocess.run([str(SCRIPT), "scan"], env=env, check=True)
+        subprocess.run(["sh", str(SCRIPT), "scan"], env=env, check=True)
         request = (root / "wget.log").read_text()
         if "X-API-Key: test-api-key-123" not in request or "/rest/db/scan" not in request:
             raise SystemExit("Syncthing scan did not call the authenticated REST endpoint")
-        subprocess.run([str(SCRIPT), "scan-on-exit", "off"], env=env, check=True)
+        subprocess.run(["sh", str(SCRIPT), "scan-on-exit", "off"], env=env, check=True)
         (root / "wget.log").unlink()
-        subprocess.run([str(SCRIPT), "scan"], env=env, check=True)
+        subprocess.run(["sh", str(SCRIPT), "scan"], env=env, check=True)
         if (root / "wget.log").exists():
             raise SystemExit("Syncthing scan ran after opt-out")
     print("NEXUS Syncthing: opt-in scan-on-game-exit tests passed.")
