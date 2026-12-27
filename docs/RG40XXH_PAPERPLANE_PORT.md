@@ -28,7 +28,7 @@ PaperPlane. Poprawki te muszą zostać skompilowane i sprawdzone z Linux 7.3.5.
 Dodane zostało również:
 - `sun50i-h700-pp-sd2.dtsi`: konfiguracja drugiego slotu microSD i jego
   zasilania; aliasy MMC utrzymują kartę systemową jako mmc0.
-- `sun50i-h700-pp-gpu-opp.dtsi`: tabela OPP GPU H700 do 696 MHz oraz zakres
+- `sun50i-h700-pp-gpu-opp.dtsi`: tabela OPP GPU H700 do 648 MHz oraz zakres
   zasilania GPU 900–960 mV.
 - włączenie kontrolera HDMI, złącza i węzłów HDMI audio. Węzły audio korzystają
   z już przypiętej w NEXUS poprawki Batocera 0204, więc nie kopiujemy drugiej,
