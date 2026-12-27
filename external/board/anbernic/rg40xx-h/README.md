@@ -43,3 +43,16 @@ one. There is no automatic panel detection in the current NEXUS boot path.
 The image builder creates separate LPDDR3 and LPDDR4 images with their
 matching U-Boot SPL variants. Identify the console's memory type before
 choosing an image. This is not an automatic memory-detection mechanism.
+
+
+## Additional H700 hardware integration
+
+The RG40XX H DTS imports the second microSD-slot configuration and GPU OPP
+table from PaperPlaneOS. It also enables the HDMI controller, connector and
+the HDMI audio nodes provided by the already-pinned Batocera 0204 patch.
+The GPIO/ADC gamepad node is backed by the PaperPlane-pinned ROCKNIX
+single-ADC driver and its learned stick-centre/range patch.
+
+These source imports are pinned to PaperPlaneOS commit
+`0ea4e485c7ed91df84a8af4f9077f150ef0f0199`. They still require a successful
+Linux 7.3.5 build and physical-device validation.
