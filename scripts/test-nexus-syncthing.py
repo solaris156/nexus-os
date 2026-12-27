@@ -7,8 +7,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "external/package/nexus-syncthing/nexus-syncthing"
+CONFIG = ROOT / "external/package/nexus-syncthing/Config.in"
 
 def main():
+    if "select BR2_PACKAGE_WGET" not in CONFIG.read_text():
+        raise SystemExit("Syncthing package must select wget for local REST API scans")
     with tempfile.TemporaryDirectory(prefix="nexus-sync-test-") as tmp:
         root = Path(tmp)
         home, bin_dir = root / "home", root / "bin"
