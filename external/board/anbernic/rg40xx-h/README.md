@@ -27,9 +27,11 @@ The two Device Trees select different firmware tables:
 - `sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb`: v2 panel.
 
 The `nexus-panel-firmware` Buildroot package generates both version-1
-`.panel` files from the PaperPlaneOS descriptions and installs them under
-`/lib/firmware/panels/`. The panel compatible string in the selected DTB
-must match the firmware filename.
+`.panel` files from the PaperPlaneOS descriptions. The build script also
+places them in the Linux source tree before kernel configuration, so
+`CONFIG_EXTRA_FIRMWARE` embeds them in the kernel for early panel probe. The
+package additionally installs them under `/lib/firmware/panels/`. The panel
+compatible string in the selected DTB must match the firmware filename.
 
 Choose the default panel when building the SD images with
 `NEXUS_PANEL=original` or `NEXUS_PANEL=v2`. Both DTBs are included in the
