@@ -187,7 +187,7 @@ def main():
         fail("second SD slot power and MMC configuration are incomplete")
 
     gpu_dtsi = (BOARD / "dts/allwinner/sun50i-h700-pp-gpu-opp.dtsi").read_text()
-    if "opp-696000000" not in gpu_dtsi or "opp-microvolt = <960000>;" not in gpu_dtsi:
+    if "opp-648000000" not in gpu_dtsi or "opp-696000000" in gpu_dtsi or "opp-microvolt = <960000>;" not in gpu_dtsi:
         fail("PaperPlane H700 GPU OPP table is incomplete")
 
     defconfig = (ROOT / "external/configs/nexus_rg40xx_h_defconfig").read_text()
@@ -197,6 +197,10 @@ def main():
     ):
         if patch not in defconfig:
             fail(f"kernel patch series is missing {patch}")
+    folder_map = (ROOT / "external/package/nexus-launcher/src/sd2-folders.conf").read_text()
+    if "gba|gameboyadvance" not in folder_map or "nes|famicom" not in folder_map:
+        fail("second-card folder aliases are incomplete")
+
     if "BR2_PACKAGE_NEXUS_PANEL_FIRMWARE=y" not in defconfig:
         fail("panel firmware package is not enabled in the RG40XX H defconfig")
     if "1a46fe0fcaee5df3446308758c28bda0d45e3ed1" not in defconfig:
