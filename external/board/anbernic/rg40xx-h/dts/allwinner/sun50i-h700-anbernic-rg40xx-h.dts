@@ -6,17 +6,38 @@
  */
 
 #include "sun50i-h700-anbernic-rg35xx-plus.dts"
+#include "sun50i-h700-pp-sd2.dtsi"
+#include "sun50i-h700-pp-gpu-opp.dtsi"
 
 / {
 	model = "Anbernic RG40XX H";
 	compatible = "anbernic,rg40xx-h", "allwinner,sun50i-h700";
 	rocknix-dt-id = "sun50i-h700-anbernic-rg40xx-h";
+
+	aliases {
+		mmc0 = &mmc0;
+		mmc1 = &mmc2;
+		mmc2 = &mmc1;
+	};
 };
 
 &joypad {
 	invert-absrx;
 	invert-absry;
 	amux-count = <4>;
+	button-adc-scale = <2>;
+	button-adc-fuzz = <4>;
+	button-adc-flat = <0>;
+	stick-range = <2766>;
+	stick-deadzone = <45>;
+	abs_x-p-tuning = <100>;
+	abs_x-n-tuning = <100>;
+	abs_y-p-tuning = <100>;
+	abs_y-n-tuning = <100>;
+	abs_rx-p-tuning = <100>;
+	abs_rx-n-tuning = <100>;
+	abs_ry-p-tuning = <100>;
+	abs_ry-n-tuning = <100>;
 	pwms = <&pwm 3 1000000 0>;
 	pinctrl-0 = <&joy_mux_pin>, <&pwm3_pin>;
 };
@@ -37,4 +58,33 @@
 
 &panel {
 	compatible = "anbernic,rg40xx-panel", "panel-mipi-dpi-spi";
+};
+
+
+/* Enable the H700 HDMI display pipeline and connector. */
+&hdmi {
+	status = "okay";
+};
+
+&{/connector} {
+	status = "okay";
+};
+
+/* HDMI audio nodes supplied by NEXUS's pinned Batocera 0204 patch. */
+&ahub_dam_plat {
+	status = "okay";
+};
+
+&ahub1_plat {
+	status = "okay";
+};
+
+&ahub1_mach_hdmi {
+	status = "okay";
+};
+
+/* Permit the GPU OPP table to select its documented 900-960 mV range. */
+&reg_dcdc2 {
+	regulator-min-microvolt = <900000>;
+	regulator-max-microvolt = <960000>;
 };
