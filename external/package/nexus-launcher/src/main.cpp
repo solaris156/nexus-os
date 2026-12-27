@@ -9,6 +9,7 @@
 #include <iostream>
 #include <cstdint>
 #include <string>
+#include <set>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -89,19 +90,55 @@ static std::vector<SystemEntry> loadSystems() {
     return systems;
 }
 
+static std::string upper(std::string s) {
+    std::transform(s.begin(), s.end(), s.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+    return s;
+}
+
 static void scanRoms(SystemEntry &system) {
     system.roms.clear();
-    const fs::path dir = fs::path("/userdata/roms") / system.id;
     std::error_code ec;
-    fs::create_directories(dir, ec);
-    if (!fs::exists(dir, ec)) return;
-    for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
-        if (!it->is_regular_file(ec)) continue;
-        const std::string ext = lower(it->path().extension().string());
-        if (std::find(system.extensions.begin(), system.extensions.end(), ext) != system.extensions.end())
-            system.roms.push_back(it->path());
+    const fs::path userDir = fs::path("/userdata/roms") / system.id;
+    fs::create_directories(userDir, ec);
+
+    std::vector<std::string> names{system.id, upper(system.id)};
+    if (system.id == "gb") {
+        names.push_back("gbc");
+        names.push_back("GBC");
+    }
+
+    std::vector<fs::path> directories{userDir};
+    for (const char *folder : {"Roms", "roms", "ROMS"}) {
+        for (const auto &name : names)
+            directories.push_back(fs::path("/mnt/nexus-sd2") / folder / name);
+    }
+
+    std::set<std::string> seen;
+    for (const auto &dir : directories) {
+        if (!fs::is_directory(dir, ec)) { ec.clear(); continue; }
+        for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
+            if (!it->is_regular_file(ec)) continue;
+            const std::string ext = lower(it->path().extension().string());
+            const std::string key = it->path().lexically_normal().string();
+            if (std::find(system.extensions.begin(), system.extensions.end(), ext) != system.extensions.end() &&
+                seen.insert(key).second)
+                system.roms.push_back(it->path());
+        }
+        ec.clear();
     }
     std::sort(system.roms.begin(), system.roms.end());
+}
+
+static void refreshLibrary(std::vector<SystemEntry> &systems, std::string &message) {
+    std::system("/usr/bin/nexus-sd2 scan >/dev/null 2>&1");
+    std::size_t total = 0;
+    for (auto &system : systems) {
+        if (system.id == "apps" || system.id == "portmaster") continue;
+        scanRoms(system);
+        total += system.roms.size();
+    }
+    message = "Biblioteka odświeżona. Znaleziono " + std::to_string(total) + " gier.";
 }
 
 static TTF_Font *openFont(int size) {
@@ -174,6 +211,7 @@ static void launchGame(const SystemEntry &system, const fs::path &rom, std::stri
         message = "Brak rdzenia emulatora: " + system.core;
         return;
     }
+    std::system("/usr/bin/nexus-performance game-start >/dev/null 2>&1");
     pid_t pid = fork();
     if (pid == 0) {
         if (standalonePsp) {
@@ -186,11 +224,13 @@ static void launchGame(const SystemEntry &system, const fs::path &rom, std::stri
         _exit(127);
     }
     if (pid < 0) {
+        std::system("/usr/bin/nexus-performance game-stop >/dev/null 2>&1");
         message = "Nie można uruchomić emulatora.";
         return;
     }
     int status = 0;
     waitpid(pid, &status, 0);
+    std::system("/usr/bin/nexus-performance game-stop >/dev/null 2>&1");
     message = "Powrót do NEXUS OS.";
 }
 
@@ -270,7 +310,7 @@ int main() {
     TTF_Font *small = openFont(12);
     TTF_Font *large = openFont(25);
     std::vector<SystemEntry> systems = loadSystems();
-    for (auto &system : systems) scanRoms(system);
+    refreshLibrary(systems, message);
 
     SDL_GameController *controller = nullptr;
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
@@ -308,6 +348,10 @@ int main() {
                     powerConfirm = true;
                 } else if (inGames) {
                     if (key == SDLK_ESCAPE || key == SDLK_BACKSPACE) inGames = false;
+                    else if (key == SDLK_r) {
+                        refreshLibrary(systems, message);
+                        selectedGame = 0;
+                    }
                     else if (key == SDLK_UP && selectedGame > 0) --selectedGame;
                     else if (key == SDLK_DOWN && selectedSystem >= 0 &&
                              selectedGame + 1 < static_cast<int>(systems[selectedSystem].roms.size())) ++selectedGame;
@@ -317,7 +361,8 @@ int main() {
                         scanRoms(systems[selectedSystem]);
                     }
                 } else {
-                    if (key == SDLK_LEFT && selectedSystem > 0) --selectedSystem;
+                    if (key == SDLK_r) refreshLibrary(systems, message);
+                    else if (key == SDLK_LEFT && selectedSystem > 0) --selectedSystem;
                     else if (key == SDLK_RIGHT && selectedSystem + 1 < static_cast<int>(systems.size())) ++selectedSystem;
                     else if (key == SDLK_UP && selectedSystem >= columns) selectedSystem -= columns;
                     else if (key == SDLK_DOWN && selectedSystem + columns < static_cast<int>(systems.size())) selectedSystem += columns;
@@ -344,6 +389,10 @@ int main() {
                 } else if (inGames) {
                     auto &roms = systems[selectedSystem].roms;
                     if (button == SDL_CONTROLLER_BUTTON_B) inGames = false;
+                    else if (button == SDL_CONTROLLER_BUTTON_X) {
+                        refreshLibrary(systems, message);
+                        selectedGame = 0;
+                    }
                     else if (button == SDL_CONTROLLER_BUTTON_DPAD_UP && selectedGame > 0) --selectedGame;
                     else if (button == SDL_CONTROLLER_BUTTON_DPAD_DOWN && selectedGame + 1 < static_cast<int>(roms.size())) ++selectedGame;
                     else if (button == SDL_CONTROLLER_BUTTON_A && selectedGame < static_cast<int>(roms.size())) {
@@ -351,7 +400,8 @@ int main() {
                         scanRoms(systems[selectedSystem]);
                     }
                 } else if (!systems.empty()) {
-                    if (button == SDL_CONTROLLER_BUTTON_DPAD_LEFT && selectedSystem > 0) --selectedSystem;
+                    if (button == SDL_CONTROLLER_BUTTON_X) refreshLibrary(systems, message);
+                    else if (button == SDL_CONTROLLER_BUTTON_DPAD_LEFT && selectedSystem > 0) --selectedSystem;
                     else if (button == SDL_CONTROLLER_BUTTON_DPAD_RIGHT && selectedSystem + 1 < static_cast<int>(systems.size())) ++selectedSystem;
                     else if (button == SDL_CONTROLLER_BUTTON_DPAD_UP && selectedSystem >= columns) selectedSystem -= columns;
                     else if (button == SDL_CONTROLLER_BUTTON_DPAD_DOWN && selectedSystem + columns < static_cast<int>(systems.size())) selectedSystem += columns;
