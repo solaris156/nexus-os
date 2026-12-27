@@ -190,8 +190,9 @@ KNULLI pozostaje cennym źródłem zachowania interfejsu i funkcji użytkowych:
 W NEXUS istnieje już wskaźnik baterii i odwracalny profil CPU/GPU:
 CPU przechodzi na `schedutil`, a GPU na `simple_ondemand` podczas gry,
 po czym wracają wcześniejsze wartości. To bezpieczniejszy punkt startowy
-niż sztywne częstotliwości. Pełny dynamiczny boost, Syncthing i Bluetooth
-audio wymagają osobnych testów.
+niż sztywne częstotliwości. Pełny dynamiczny boost, Bluetooth audio i
+fizyczne zachowanie synchronizacji wymagają osobnych testów. Skan Syncthing
+po wyjściu z gry działa jako opcjonalna funkcja.
 
 KNULLI dla RG40XX H opisuje kernel Allwinner BSP 4.9.170. Nie mieszamy go
 z mainline 7.3.5 NEXUS.
@@ -214,8 +215,9 @@ tylko do odczytu; import nie zmienia oryginalnej struktury ani zapisów.
 - GPU: OPP do 648 MHz oraz profil `simple_ondemand`; wymaga pomiarów.
 - CPU: profil `schedutil` na czas gry; bez podkręcania.
 - Bateria: wskaźnik procentowy w launcherze z odświeżaniem co około minutę.
-- Game Switcher, resume, deep sleep, Bluetooth audio, LED RGB i Syncthing
-  po wyjściu z gry: do kolejnych etapów.
+- Syncthing: opcjonalny skan po wyjściu z gry jest już dostępny; pełne
+  zarządzanie synchronizacją, Game Switcher, resume, deep sleep, Bluetooth
+  audio i LED RGB pozostają do kolejnych etapów.
 
 Testy hosta i CI nie zastępują testu fizycznej konsoli. Przed uznaniem
 funkcji za wspieraną trzeba sprawdzić oba panele, oba typy DRAM, kontrolery,
