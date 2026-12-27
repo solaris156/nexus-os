@@ -96,22 +96,63 @@ static std::string upper(std::string s) {
     return s;
 }
 
+static std::string normalizeFolderName(const std::string &value) {
+    std::string normalized;
+    for (unsigned char c : value) {
+        if (std::isalnum(c)) normalized.push_back(static_cast<char>(std::tolower(c)));
+    }
+    return normalized;
+}
+
+static std::vector<std::string> folderAliases(const std::string &systemId) {
+    std::vector<std::string> aliases{systemId, upper(systemId)};
+    if (systemId == "gb") aliases.insert(aliases.end(), {"gbc", "GBC", "gameboy", "gameboycolor"});
+    if (systemId == "gba") aliases.insert(aliases.end(), {"gameboyadvance", "Game Boy Advance"});
+    if (systemId == "nes") aliases.insert(aliases.end(), {"fc", "famicom", "Nintendo Entertainment System"});
+    if (systemId == "psp") aliases.insert(aliases.end(), {"playstationportable", "PlayStation Portable"});
+
+    for (const char *configPath : {"/etc/nexus/sd2-folders.conf", "/userdata/system/sd2-folders.conf"}) {
+        std::ifstream config(configPath);
+        std::string line;
+        while (std::getline(config, line)) {
+            line = trim(line);
+            if (line.empty() || line[0] == '#') continue;
+            const auto separator = line.find('|');
+            if (separator == std::string::npos) continue;
+            if (trim(line.substr(0, separator)) == systemId) {
+                const auto alias = trim(line.substr(separator + 1));
+                if (!alias.empty()) aliases.push_back(alias);
+            }
+        }
+    }
+
+    std::set<std::string> unique;
+    std::vector<std::string> normalized;
+    for (const auto &alias : aliases) {
+        const auto key = normalizeFolderName(alias);
+        if (!key.empty() && unique.insert(key).second) normalized.push_back(key);
+    }
+    return normalized;
+}
+
 static void scanRoms(SystemEntry &system) {
     system.roms.clear();
     std::error_code ec;
     const fs::path userDir = fs::path("/userdata/roms") / system.id;
     fs::create_directories(userDir, ec);
 
-    std::vector<std::string> names{system.id, upper(system.id)};
-    if (system.id == "gb") {
-        names.push_back("gbc");
-        names.push_back("GBC");
-    }
-
+    const auto aliases = folderAliases(system.id);
     std::vector<fs::path> directories{userDir};
     for (const char *folder : {"Roms", "roms", "ROMS"}) {
-        for (const auto &name : names)
-            directories.push_back(fs::path("/mnt/nexus-sd2") / folder / name);
+        const fs::path root = fs::path("/mnt/nexus-sd2") / folder;
+        if (!fs::is_directory(root, ec)) { ec.clear(); continue; }
+        for (fs::directory_iterator it(root, ec), end; !ec && it != end; it.increment(ec)) {
+            if (!it->is_directory(ec)) continue;
+            const auto key = normalizeFolderName(it->path().filename().string());
+            if (std::find(aliases.begin(), aliases.end(), key) != aliases.end())
+                directories.push_back(it->path());
+        }
+        ec.clear();
     }
 
     std::set<std::string> seen;
