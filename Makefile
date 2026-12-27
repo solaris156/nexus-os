@@ -16,6 +16,9 @@ validate:
 host-check:
 	sh ./scripts/check-host.sh
 
+preflight:
+	bash ./scripts/preflight-build.sh
+
 config-info:
 	@echo "Główna konfiguracja Buildroot: external/configs/nexus_rg40xx_h_defconfig"
 	@echo "Obrazy wynikowe są eksperymentalne i nie zostały sprawdzone na sprzęcie."
