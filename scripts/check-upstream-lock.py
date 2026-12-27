@@ -30,6 +30,8 @@ for item_id, item in entries.items():
         errors.append(f"{item_id}: role missing")
     if not item.get("status"):
         errors.append(f"{item_id}: status missing")
+    if item.get("status") == "reference-pinned" and not item.get("source_pins"):
+        errors.append(f"{item_id}: pinned status requires source_pins")
 
 for field in ("version_selection", "source_policy", "firmware_policy", "reproducibility"):
     if not data.get("policy", {}).get(field):
@@ -44,4 +46,7 @@ if errors:
 print(f"NEXUS upstream lock: OK ({len(entries)} upstream projects)")
 print(f"Target: {data['target']['device']} / {data['target']['soc']}")
 print(f"Audit date: {data['checked_at']}")
+unpinned = [item.get("id") for item in entries.values() if not item.get("source_pins")]
+if unpinned:
+    print("Reference-only entries without immutable source pins: " + ", ".join(sorted(unpinned)))
 print("Note: this is an offline metadata check, not a compatibility or release verification.")
