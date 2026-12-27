@@ -1,23 +1,48 @@
 #!/bin/sh
 #
-# Mount persistent user data from the third SD-card partition.
+# Grow the final userdata partition to the full SD-card capacity, then mount it.
 #
+
+DISK=/dev/mmcblk0
+PARTITION=/dev/mmcblk0p3
 
 case "$1" in
   start)
     mkdir -p /userdata
+
     n=0
-    while [ ! -b /dev/mmcblk0p3 ] && [ "$n" -lt 10 ]; do
+    while [ ! -b "$PARTITION" ] && [ "$n" -lt 15 ]; do
       sleep 1
       n=$((n + 1))
     done
-    if [ -b /dev/mmcblk0p3 ]; then
-      if ! grep -q ' /userdata ' /proc/mounts; then
-        mount -t ext4 -o noatime /dev/mmcblk0p3 /userdata || echo "NEXUS: nie można zamontować partycji danych użytkownika"
-      fi
-    else
-      echo "NEXUS: nie znaleziono partycji danych /dev/mmcblk0p3; używam systemu plików partycji głównej"
+
+    if [ ! -b "$PARTITION" ]; then
+      echo "NEXUS: nie znaleziono partycji danych $PARTITION"
+      exit 1
     fi
+
+    if ! grep -q ' /userdata ' /proc/mounts; then
+      if ! command -v parted >/dev/null 2>&1 || ! command -v resize2fs >/dev/null 2>&1; then
+        echo "NEXUS: brak parted lub resize2fs; nie można rozszerzyć userdata"
+        exit 1
+      fi
+
+      # Partition 3 is the final partition in the generated SD-card layout.
+      if ! parted -s "$DISK" resizepart 3 100%; then
+        echo "NEXUS: nie udało się rozszerzyć partycji userdata"
+        exit 1
+      fi
+      if ! resize2fs "$PARTITION"; then
+        echo "NEXUS: nie udało się rozszerzyć systemu plików userdata"
+        exit 1
+      fi
+
+      mount -t ext4 -o noatime "$PARTITION" /userdata || {
+        echo "NEXUS: nie można zamontować partycji danych użytkownika"
+        exit 1
+      }
+    fi
+
     mkdir -p /userdata/roms /userdata/bios /userdata/saves /userdata/states /userdata/system
     chmod 0755 /userdata /userdata/roms /userdata/bios /userdata/saves /userdata/states /userdata/system
     ;;

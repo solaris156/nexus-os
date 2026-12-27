@@ -16,7 +16,7 @@
     "version_selection": "Prefer the newest upstream stable release that is compatible with the exact RG40XX H hardware revision. Development/nightly releases may be tested in a separate CI lane but are not promoted to the default image without passing tests.",
     "source_policy": "Build from source where possible. Do not copy opaque binaries or another distribution's root filesystem into NEXUS.",
     "firmware_policy": "Do not bundle copyrighted BIOS/firmware dumps. Validate user-supplied files by documented hashes and support legally distributable replacements.",
-    "reproducibility": "Every promoted source must be pinned to an immutable tag, commit, or verified source archive hash."
+    "reproducibility": "Every promoted source must be pinned to an immutable tag, commit, or verified source archive hash. Entries without source_pins remain reference-only and must not be used as promoted build inputs."
   },
   "upstream_firmware": [
     {
@@ -27,17 +27,24 @@
       "device_target": "anbernic-rg40xx-h-v2-panel-ddr3",
       "role": "Primary reference for current H700 board configuration, kernel patches, graphics, emulator integration and build scripts.",
       "compatibility": "Only confirmed for the v2 panel + LPDDR3 image target listed upstream; do not assume compatibility with other revisions.",
-      "status": "reference-pinned"
+      "status": "reference-kernel-pinned",
+      "source_pins": [
+        {
+          "component": "H700 Linux patch baseline",
+          "repository": "https://github.com/batocera-linux/batocera.linux",
+          "commit": "9d095092efac5fcda7478e77b3becdba81a01006"
+        }
+      ]
     },
     {
       "id": "rocknix",
       "repository": "https://github.com/ROCKNIX/distribution",
-      "release": "20261202",
-      "image_build": "20261201",
+      "release": "20261226",
+      "image_build": "20261226",
       "device_target": "ROCKNIX-H700.aarch64-20261201-DDR3 and DDR4",
       "role": "Reference for current H700 kernel/device support, power management, suspend/resume and device drivers.",
-      "compatibility": "Separate DDR3 and DDR4 images are published for the H700 device family; exact panel/device-tree compatibility still requires identification.",
-      "status": "reference-pinned"
+      "compatibility": "Nightly DDR3 and DDR4 H700 images are reference candidates; source commit and exact panel/device-tree compatibility must be verified before promotion.",
+      "status": "nightly-reference-unpinned"
     },
     {
       "id": "muos",
@@ -55,7 +62,7 @@
       "device_target": "knulli-h700-rg40xx-h",
       "role": "Reference for EmulationStation integration, controller mappings, Bluetooth, HDMI, battery handling and suspend behaviour.",
       "compatibility": "Official RG40XX H build is available; kernel/bootloader provenance must be reviewed before reuse.",
-      "status": "reference-pinned"
+      "status": "reference-only-unpinned"
     },
     {
       "id": "minui",
