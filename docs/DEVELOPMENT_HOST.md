@@ -1,40 +1,58 @@
-# Development host
+# Środowisko deweloperskie NEXUS OS
 
-Planned environment:
-- macOS host on Intel hardware.
-- Ubuntu 24.04 LTS x86_64 virtual machine, after confirming host virtualization support.
-- Build and output directories on the VM's native ext4 virtual disk.
-- External SSD for backups and exported images, not as the active Buildroot
-  build tree if formatted exFAT.
+## Host
 
-The host has 8 GB RAM. Start conservatively:
-- 2 vCPUs.
-- 3 GB RAM for the VM, adjust only if macOS remains stable.
-- Dynamically allocated virtual disk sized to actual free host storage.
-- Build parallelism initially limited to 2 jobs.
+Docelowe środowisko pracy projektu:
+- Debian 13 x86_64.
+- 8 GB RAM.
+- 4 wątki CPU.
+- Buildroot 2026.11.
+- Kernel Linux 7.3.5 dla Allwinner H700.
+- Repozytorium: `~/Projects/nexus-os`.
+- Katalog roboczy Buildroot: `~/nexus-work`.
 
-Before creating the VM, check free internal disk space and confirm the
-virtualization application supports the host architecture. Do not store the
-Buildroot build tree on a macOS shared folder or exFAT volume.
+Buildroot powinien pracować na systemie plików Linux (najlepiej ext4). Nie umieszczaj aktywnego drzewa kompilacji na exFAT ani w katalogu współdzielonym z macOS/VM. Zachowaj wolne miejsce na źródła, cache pobrań, obiekty kompilacji i obrazy wynikowe.
 
-See [VM_SETUP.md](VM_SETUP.md) for the installation steps.
+## Wymagania hosta
 
-## Build
-From the repository root in Ubuntu:
+Uruchom:
+```sh
+make validate
+make host-check
+```
 
-    make validate
-    make host-check
-    make build-rootfs
+Na Debianie 13 brakujące podstawowe narzędzia można doinstalować poleceniem:
+```sh
+sudo apt update
+sudo apt install build-essential bc bison cpio file flex gawk git make patch perl python3 pkg-config rsync unzip wget curl xz-utils openssl
+```
 
-The build script pins Buildroot 2026.11 and places its source, download cache
-and output under ~/nexus-work by default. Override with NEXUS_WORKDIR.
-Use JOBS=2 initially.
+## Preflight konfiguracji Buildroot
 
-The current target builds a development root filesystem only. It does not
-include the final kernel, DTB, H700 bootloader or flashable SD-card layout.
-make build-rootfs must not be interpreted as producing a bootable image.
+Przed pierwszą kompilacją wykonaj:
+```sh
+make preflight
+```
 
-## Suggested host checks on macOS
-    df -h /
-    sysctl -n hw.memsize
-    system_profiler SPHardwareDataType
+Preflight pobiera lub sprawdza przypięty Buildroot 2026.11, generuje konfigurację dla zewnętrznego drzewa NEXUS i sprawdza, czy wymagane pakiety oraz kernel są faktycznie włączone. Nie buduje kernela, rootfs ani obrazu karty SD.
+
+## Pierwsza kompilacja
+
+Na hoście z 8 GB RAM zacznij od dwóch zadań:
+```sh
+JOBS=2 make build-rootfs
+```
+
+Kompilacja buduje kernel, root filesystem, warianty U-Boot oraz eksperymentalne obrazy SD. Katalog roboczy można zmienić przez `NEXUS_WORKDIR`, a liczbę równoległych zadań przez `JOBS`.
+
+## Ważne ograniczenia sprzętowe
+
+- Nie zapisuj obrazu na oryginalnej karcie Anbernic podczas pierwszej weryfikacji.
+- Wariant LPDDR3/LPDDR4 musi odpowiadać rzeczywistej pamięci urządzenia.
+- Panel V1/V2 musi być dobrany do faktycznej rewizji ekranu. Plik `nexus-boot.conf` na partycji boot pozwala wybrać `h700_model=rg40xx-h` albo `h700_model=rg40xx-h-v2-panel`.
+- Samo utworzenie obrazu nie potwierdza działania ekranu, dźwięku, Wi-Fi, kontrolerów, baterii ani suspend/resume.
+- Nie flashuj obrazu, dopóki nie zostanie potwierdzony wariant DRAM i panelu oraz sprawdzona zawartość obrazu.
+
+## Status
+
+NEXUS OS pozostaje projektem eksperymentalnym. Udany preflight potwierdza konfigurację Buildroot, a udany build potwierdza kompilowalność. Dopiero test na fizycznym RG40XX H potwierdzi zgodność sprzętową.

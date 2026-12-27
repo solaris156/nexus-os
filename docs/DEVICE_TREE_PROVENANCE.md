@@ -7,10 +7,10 @@ The kernel configuration, common H700 patch series and additional fragment
 are pinned to Batocera repository commit:
 9d095092efac5fcda7478e77b3becdba81a01006
 
-The 51 kernel patch URLs are stored in the NEXUS Buildroot defconfig and point
-to that immutable commit. They add H700 support not yet present in the vanilla
-kernel baseline, including the generic MIPI panel driver, joypad, PWM/backlight,
-power/charger and other H700 integration fixes.
+The active NEXUS defconfig contains 48 immutable kernel patch URLs. Three
+patch candidates previously reported as non-applicable to the selected clean
+kernel tree (0154, 0159 and 0162) are excluded. The complete active series
+still requires an end-to-end application test against a clean Linux 7.3.5 tree.
 
 Upstream references:
 - https://github.com/batocera-linux/batocera.linux/tree/9d095092efac5fcda7478e77b3becdba81a01006/board/batocera/allwinner/h700

@@ -9,6 +9,13 @@ on:
       - "scripts/build-rootfs.sh"
       - "scripts/make-sd-images.sh"
       - ".github/workflows/buildroot-rootfs.yml"
+  pull_request:
+    branches: [test/nexus-os-build]
+    paths:
+      - "external/**"
+      - "scripts/build-rootfs.sh"
+      - "scripts/make-sd-images.sh"
+      - ".github/workflows/buildroot-rootfs.yml"
 
 permissions:
   contents: read
