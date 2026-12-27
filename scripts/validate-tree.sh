@@ -73,6 +73,7 @@ scripts/test-rg40xxh-panels.py
 scripts/install-kernel-panel-firmware.py
 scripts/test-nexus-sd2.py
 scripts/test-nexus-performance.py
+scripts/test-nexus-syncthing.py
 docs/RG40XXH_PAPERPLANE_PORT.md
 external/package/nexus-base/S02nexus-data
 external/package/nexus-base/S40nexus-wifi
@@ -121,10 +122,11 @@ sh -n external/package/nexus-base/S40nexus-wifi
 sh -n external/package/nexus-base/S03nexus-sd2
 sh -n external/package/nexus-base/nexus-sd2
 sh -n external/package/nexus-base/nexus-performance
+sh -n external/package/nexus-syncthing/nexus-syncthing
 sh -n external/package/nexus-base/nexus-wifi
 sh -n external/package/nexus-base/nexus-locale.sh
 sh -n external/package/nexus-launcher/S99nexus-launcher
-python3 -m py_compile scripts/test-battery-display.py scripts/test-polish-locale.py scripts/validate-repositories.py scripts/test-nexus-app-manager.py scripts/test-nexus-portmaster.py scripts/make-nexus-package.py scripts/test-rg40xxh-panels.py scripts/install-kernel-panel-firmware.py scripts/test-nexus-sd2.py scripts/test-nexus-performance.py external/package/nexus-app-manager/src/nexus-apps external/package/nexus-app-manager/src/nexus-ports
+python3 -m py_compile scripts/test-battery-display.py scripts/test-polish-locale.py scripts/validate-repositories.py scripts/test-nexus-app-manager.py scripts/test-nexus-portmaster.py scripts/make-nexus-package.py scripts/test-rg40xxh-panels.py scripts/install-kernel-panel-firmware.py scripts/test-nexus-sd2.py scripts/test-nexus-performance.py scripts/test-nexus-syncthing.py external/package/nexus-app-manager/src/nexus-apps external/package/nexus-app-manager/src/nexus-ports
 python3 scripts/test-nexus-app-manager.py
 python3 scripts/test-polish-locale.py
 python3 scripts/test-battery-display.py
@@ -132,6 +134,7 @@ python3 scripts/test-nexus-portmaster.py
 python3 scripts/test-rg40xxh-panels.py
 python3 scripts/test-nexus-sd2.py
 python3 scripts/test-nexus-performance.py
+python3 scripts/test-nexus-syncthing.py
 
 echo "Repository structure and shell syntax look valid."
 echo "This does not prove that the images boot on physical RG40XX H hardware."
