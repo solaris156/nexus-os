@@ -26,13 +26,15 @@ for dram in lpddr4 lpddr3; do
   esac
   [[ -s "$uboot" ]] || { echo "Missing $dram U-Boot SPL: $uboot" >&2; exit 1; }
 
-  work="$OUT_DIR/build/nexus-image-$dram"
+  # Use a unique work directory. Never delete an existing build or diagnostic
+  # directory: interrupted builds must remain available for inspection.
+  mkdir -p "$OUT_DIR/build"
+  work="$(mktemp -d "$OUT_DIR/build/nexus-image-$dram.XXXXXX")"
   input="$work/input"
   output="$work/output"
   tmp="$work/tmp"
   rootpath="$work/root"
   cfg="$work/genimage.cfg"
-  rm -rf "$work"
   mkdir -p "$input" "$output" "$tmp" "$rootpath"
 
   cp "$BINARIES_DIR/Image" "$input/Image"
