@@ -49,6 +49,7 @@ external/package/nexus-launcher/Config.in
 external/package/nexus-launcher/nexus-launcher.mk
 external/package/nexus-launcher/src/main.cpp
 external/package/nexus-launcher/src/CMakeLists.txt
+external/package/nexus-launcher/src/sd2-folders.conf
 external/package/nexus-retroarch/Config.in
 external/package/nexus-retroarch/nexus-retroarch.mk
 external/package/nexus-retroarch/retroarch.cfg
