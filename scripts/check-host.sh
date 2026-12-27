@@ -37,7 +37,9 @@ fi
 if command -v free >/dev/null 2>&1; then
   free -h
 fi
-df -h "${NEXUS_WORKDIR:-$HOME/nexus-work}"
+workdir="${NEXUS_WORKDIR:-$HOME/nexus-work}"
+[ -d "$workdir" ] || workdir="$HOME"
+df -h "$workdir"
 
 if [ "$missing" -ne 0 ]; then
   cat >&2 <<'EOF'
