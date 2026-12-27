@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BOARD = ROOT / "external/board/anbernic/rg40xx-h"
 PKG = ROOT / "external/package/nexus-panel-firmware"
 GENERATOR = PKG / "src/make_panel_h700.py"
+INSTALLER = ROOT / "scripts/install-kernel-panel-firmware.py"
 
 PANELS = {
     "original": {
@@ -95,6 +96,32 @@ def main():
         dts = dts_path.read_text(encoding="utf-8")
         if expected["compatible"] not in dts:
             fail(f"{variant}: Device Tree compatible does not select its firmware")
+
+    with tempfile.TemporaryDirectory(prefix="nexus-kernel-firmware-") as tmp:
+        kernel_tree = Path(tmp)
+        (kernel_tree / "Makefile").write_text("# test Linux tree\\n")
+        subprocess.run(
+            [sys.executable, "-I", str(INSTALLER), str(kernel_tree)],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        for expected in PANELS.values():
+            generated = kernel_tree / "firmware/panels" / expected["json"].replace(".json", ".panel")
+            if not generated.is_file() or generated.stat().st_size < 96:
+                fail("kernel firmware installer did not create both panel tables")
+
+    kernel_config = (BOARD / "linux-sun50i-h700.config").read_text()
+    if 'CONFIG_EXTRA_FIRMWARE="panels/anbernic,rg40xx-panel.panel panels/anbernic,rg40xx-v2-panel.panel"' not in kernel_config:
+        fail("panel firmware is not embedded into the kernel")
+    if 'CONFIG_EXTRA_FIRMWARE_DIR="firmware"' not in kernel_config:
+        fail("kernel firmware directory is not configured")
+
+    build_script = (ROOT / "scripts/build-rootfs.sh").read_text()
+    if not ("linux-extract" in build_script and "install-kernel-panel-firmware.py" in build_script):
+        fail("build script does not stage firmware before kernel configuration")
+    if not (build_script.index("linux-extract") < build_script.index("install-kernel-panel-firmware.py") < build_script.index('-j"$JOBS"')):
+        fail("kernel firmware staging is not ordered between extraction and the full build")
 
     defconfig = (ROOT / "external/configs/nexus_rg40xx_h_defconfig").read_text()
     if "BR2_PACKAGE_NEXUS_PANEL_FIRMWARE=y" not in defconfig:
