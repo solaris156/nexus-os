@@ -2,6 +2,13 @@ name: Build NEXUS OS experimental SD images
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [test/nexus-os-build]
+    paths:
+      - "external/**"
+      - "scripts/**"
+      - "docs/RG40XXH_PAPERPLANE_PORT.md"
+      - ".github/workflows/buildroot-rootfs.yml"
   push:
     branches: [main]
     paths:
@@ -32,6 +39,9 @@ jobs:
           sudo apt-get install -y bc bison build-essential cpio file flex g++ gcc git \
             libncurses-dev libssl-dev make patch perl python3 rsync unzip wget xz-utils
 
+      - name: Run RG40XX H panel integration checks
+        run: python3 scripts/test-rg40xxh-panels.py
+
       - name: Fetch pinned Buildroot
         run: |
           git clone --depth 1 --branch 2026.11 \
@@ -43,6 +53,13 @@ jobs:
             BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
             BR2_DL_DIR="$GITHUB_WORKSPACE/dl" \
             nexus_rg40xx_h_defconfig
+
+      - name: Extract Linux and stage built-in LCD firmware
+        run: |
+          make -C buildroot O="$GITHUB_WORKSPACE/out" \\
+            BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \\
+            BR2_DL_DIR="$GITHUB_WORKSPACE/dl" linux-extract
+          python3 scripts/install-kernel-panel-firmware.py "$GITHUB_WORKSPACE/out/build/linux-7.3.5"
 
       - name: Build root filesystem
         run: |
@@ -62,6 +79,8 @@ jobs:
           test -s out/images/Image
           test -s out/images/rootfs.tar
           test -s out/images/rootfs.ext4
+          test -s out/target/lib/firmware/panels/anbernic,rg40xx-panel.panel
+          test -s out/target/lib/firmware/panels/anbernic,rg40xx-v2-panel.panel
           test -s out/images/sun50i-h700-anbernic-rg40xx-h.dtb
           test -s out/images/sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb
           test -s out/images/anbernic_rg35xx_h700/u-boot-sunxi-with-spl.bin
