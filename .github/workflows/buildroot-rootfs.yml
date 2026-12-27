@@ -3,18 +3,26 @@ name: Build NEXUS OS experimental SD images
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
+      - "integration/**"
     paths:
       - "external/**"
+      - "configs/**"
+      - "docs/UPSTREAM-INTEGRATION.md"
       - "scripts/build-rootfs.sh"
       - "scripts/make-sd-images.sh"
+      - "scripts/check-upstream-lock.py"
       - ".github/workflows/buildroot-rootfs.yml"
   pull_request:
-    branches: [test/nexus-os-build]
+    branches: [test/nexus-os-build, "fix/prebuild-audit-2026-12-27"]
     paths:
       - "external/**"
+      - "configs/**"
+      - "docs/UPSTREAM-INTEGRATION.md"
       - "scripts/build-rootfs.sh"
       - "scripts/make-sd-images.sh"
+      - "scripts/check-upstream-lock.py"
       - ".github/workflows/buildroot-rootfs.yml"
 
 permissions:
