@@ -35,6 +35,7 @@ external/package/nexus-app-manager/src/main.cpp
 external/package/nexus-app-manager/src/CMakeLists.txt
 scripts/test-nexus-app-manager.py
 scripts/test-nexus-portmaster.py
+python3 scripts/test-rg40xxh-panels.py
 scripts/make-nexus-package.py
 docs/APP_MANAGER.md
 repository/index.json
@@ -59,6 +60,15 @@ external/package/nexus-libretro-mgba/Config.in
 external/package/nexus-libretro-mgba/nexus-libretro-mgba.mk
 external/board/anbernic/rg40xx-h/linux-sun50i-h700.config
 external/board/anbernic/rg40xx-h/linux-defconfig-fragment.config
+external/package/nexus-panel-firmware/Config.in
+external/package/nexus-panel-firmware/nexus-panel-firmware.mk
+external/package/nexus-panel-firmware/src/LICENSE
+external/package/nexus-panel-firmware/src/README.md
+external/package/nexus-panel-firmware/src/make_panel_h700.py
+external/package/nexus-panel-firmware/src/panels/anbernic,rg40xx-panel.json
+external/package/nexus-panel-firmware/src/panels/anbernic,rg40xx-v2-panel.json
+scripts/test-rg40xxh-panels.py
+docs/RG40XXH_PAPERPLANE_PORT.md
 external/package/nexus-base/S02nexus-data
 external/package/nexus-base/S40nexus-wifi
 external/package/nexus-base/nexus-wifi
@@ -102,7 +112,7 @@ sh -n external/package/nexus-base/S40nexus-wifi
 sh -n external/package/nexus-base/nexus-wifi
 sh -n external/package/nexus-base/nexus-locale.sh
 sh -n external/package/nexus-launcher/S99nexus-launcher
-python3 -m py_compile scripts/test-battery-display.py scripts/test-polish-locale.py scripts/validate-repositories.py scripts/test-nexus-app-manager.py scripts/test-nexus-portmaster.py scripts/make-nexus-package.py external/package/nexus-app-manager/src/nexus-apps external/package/nexus-app-manager/src/nexus-ports
+python3 -m py_compile scripts/test-battery-display.py scripts/test-polish-locale.py scripts/validate-repositories.py scripts/test-nexus-app-manager.py scripts/test-nexus-portmaster.py scripts/make-nexus-package.py scripts/test-rg40xxh-panels.py external/package/nexus-app-manager/src/nexus-apps external/package/nexus-app-manager/src/nexus-ports
 python3 scripts/test-nexus-app-manager.py
 python3 scripts/test-polish-locale.py
 python3 scripts/test-battery-display.py
