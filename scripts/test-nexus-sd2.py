@@ -31,7 +31,7 @@ opts="$4"
 device="$5"
 target="$6"
 case "$opts" in ro,nosuid,nodev,noexec) ;; *) exit 3 ;; esac
-source="\${device}.content"
+source="$device.content"
 [ -d "$source" ] || exit 1
 [ -d "$target" ] && rmdir "$target"
 rm -f "$target"
