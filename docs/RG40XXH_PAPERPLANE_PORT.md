@@ -16,6 +16,29 @@ PaperPlane wskazuje RG40XX H jako obsługiwane urządzenie H700. Jego zestaw
 kernelowy bazuje jednak na Linux 7.2, podczas gdy NEXUS buduje Linux 7.3.5.
 Dlatego nie kopiujemy automatycznie jego patchy ani kernela.
 
+## Sterowanie, drugi slot SD, HDMI i GPU
+
+NEXUS zachowuje bazowy DTS RG40XX H i poprawkę Batocera 0140, która tworzy
+węzeł `rocknix-singleadc-joypad`. Dodane są przypięte do PaperPlane poprawki
+2018 (sterownik ROCKNIX single-ADC) i 2021 (uczenie środka i zakresu drążków).
+Sterownik jest włączony jako `CONFIG_JOYSTICK_ROCKNIX_SINGLEADC=y`.
+Parametry `stick-range=2766` i `stick-deadzone=45` pochodzą z konfiguracji
+PaperPlane. Poprawki te muszą zostać skompilowane i sprawdzone z Linux 7.3.5.
+
+Dodane zostało również:
+- `sun50i-h700-pp-sd2.dtsi`: konfiguracja drugiego slotu microSD i jego
+  zasilania; aliasy MMC utrzymują kartę systemową jako mmc0.
+- `sun50i-h700-pp-gpu-opp.dtsi`: tabela OPP GPU H700 do 696 MHz oraz zakres
+  zasilania GPU 900–960 mV.
+- włączenie kontrolera HDMI, złącza i węzłów HDMI audio. Węzły audio korzystają
+  z już przypiętej w NEXUS poprawki Batocera 0204, więc nie kopiujemy drugiej,
+  konkurencyjnej definicji tych samych węzłów z PaperPlane.
+
+Nie przenosimy własnościowego/niestandardowego ustawienia faz MMC
+`paperplane,hs-phase-180`, ponieważ wymaga ono dodatkowej poprawki kernela
+2013, której NEXUS obecnie nie ma. Nie kopiujemy też całej serii DE33 z
+PaperPlane, bo NEXUS ma już własną serię DE33/HDMI.
+
 ## Firmware paneli
 
 Pakiet `nexus-panel-firmware` generuje pliki binarne w trakcie budowania
