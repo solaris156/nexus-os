@@ -39,8 +39,8 @@
 			opp-microvolt = <900000>;
 		};
 
-		opp-696000000 {
-			opp-hz = /bits/ 64 <696000000>;
+		opp-648000000 {
+			opp-hz = /bits/ 64 <648000000>;
 			opp-microvolt = <960000>;
 		};
 	};
