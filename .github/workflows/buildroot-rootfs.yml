@@ -6,20 +6,24 @@ on:
     branches:
       - main
       - "integration/**"
+      - "fix/**"
     paths:
       - "external/**"
       - "configs/**"
-      - "docs/UPSTREAM-INTEGRATION.md"
+      - "docs/**"
       - "scripts/build-rootfs.sh"
       - "scripts/make-sd-images.sh"
       - "scripts/check-upstream-lock.py"
       - ".github/workflows/buildroot-rootfs.yml"
   pull_request:
-    branches: [test/nexus-os-build, "fix/prebuild-audit-2026-12-27"]
+    branches:
+      - test/nexus-os-build
+      - "integration/**"
+      - "fix/**"
     paths:
       - "external/**"
       - "configs/**"
-      - "docs/UPSTREAM-INTEGRATION.md"
+      - "docs/**"
       - "scripts/build-rootfs.sh"
       - "scripts/make-sd-images.sh"
       - "scripts/check-upstream-lock.py"
@@ -65,14 +69,15 @@ jobs:
             BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
             BR2_DL_DIR="$GITHUB_WORKSPACE/dl" -j2
 
-      - name: Assemble LPDDR3 and LPDDR4 SD image candidates
+      - name: Assemble four panel and DRAM SD image candidates
         run: |
           bash scripts/make-sd-images.sh "$GITHUB_WORKSPACE/out"
 
       - name: Verify kernel, bootloader and SD image outputs
         run: |
-          test -s out/images/nexus-os-rg40xx-h-lpddr3.img
-          test -s out/images/nexus-os-rg40xx-h-lpddr4.img
+          for variant in lpddr3-original-panel lpddr3-v2-panel lpddr4-original-panel lpddr4-v2-panel; do
+            test -s "out/images/nexus-os-rg40xx-h-$variant.img"
+          done
           test -s out/images/NEXUS-SD-IMAGES-SHA256SUMS
           test -s out/images/Image
           test -s out/images/rootfs.tar
@@ -90,8 +95,7 @@ jobs:
         with:
           name: nexus-os-experimental-sd-images-not-hardware-validated
           path: |
-            out/images/nexus-os-rg40xx-h-lpddr3.img
-            out/images/nexus-os-rg40xx-h-lpddr4.img
+            out/images/nexus-os-rg40xx-h-*-panel.img
             out/images/NEXUS-SD-IMAGES-SHA256SUMS
             out/images/Image
             out/images/*.dtb
