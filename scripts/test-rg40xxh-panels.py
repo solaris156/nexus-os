@@ -2,6 +2,7 @@
 """Static regression checks for the RG40XX H LCD panel integration."""
 
 import json
+import re
 import struct
 import subprocess
 import sys
@@ -38,9 +39,47 @@ def fail(message):
     raise SystemExit("RG40XX H panel test failed: " + message)
 
 
+def check_patch_hunk_counts(path):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    hunk = None
+    old_count = new_count = 0
+
+    def finish():
+        if hunk is not None and (old_count != hunk[1] or new_count != hunk[2]):
+            fail(
+                f"malformed patch hunk at line {hunk[0]}: "
+                f"expected {hunk[1]}/{hunk[2]}, got {old_count}/{new_count}"
+            )
+
+    for number, line in enumerate(lines, 1):
+        match = re.match(r"^@@ -\\d+(?:,(\\d+))? \\+\\d+(?:,(\\d+))? @@", line)
+        if match:
+            finish()
+            hunk = (number, int(match.group(1) or 1), int(match.group(2) or 1))
+            old_count = new_count = 0
+            continue
+        if hunk is None:
+            continue
+        if line.startswith("diff --git ") or line.startswith("From ") or line == "-- ":
+            finish()
+            hunk = None
+        elif line.startswith(" "):
+            old_count += 1
+            new_count += 1
+        elif line.startswith("-") and not line.startswith("---"):
+            old_count += 1
+        elif line.startswith("+") and not line.startswith("+++"):
+            new_count += 1
+        elif line.startswith("\\\\"):
+            continue
+
+    finish()
+
+
 def main():
     if not GENERATOR.is_file():
         fail("missing panel firmware generator")
+    check_patch_hunk_counts(BOARD / "linux-patches/0002-rg35xx-enable-HDMI-LCD.patch")
 
     for variant, expected in PANELS.items():
         desc_path = PKG / "src/panels" / expected["json"]
@@ -160,6 +199,8 @@ def main():
             fail(f"kernel patch series is missing {patch}")
     if "BR2_PACKAGE_NEXUS_PANEL_FIRMWARE=y" not in defconfig:
         fail("panel firmware package is not enabled in the RG40XX H defconfig")
+    if "1a46fe0fcaee5df3446308758c28bda0d45e3ed1" not in defconfig:
+        fail("corrected DE33 patch is not pinned in the kernel defconfig")
 
     package_mk = (PKG / "nexus-panel-firmware.mk").read_text()
     if "/lib/firmware/panels/" not in package_mk:
