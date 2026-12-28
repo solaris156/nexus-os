@@ -61,5 +61,5 @@ bash "$ROOT_DIR/scripts/make-sd-images.sh" "$OUT_DIR"
 echo
 echo "NEXUS kernel, root filesystem and experimental SD image build finished."
 echo "Artifacts are in: $OUT_DIR/images"
-echo "SD image candidates: nexus-os-rg40xx-h-lpddr3.img and nexus-os-rg40xx-h-lpddr4.img"
+echo "Universal A/B SD image: nexus-os-rg40xx-h-universal-ab.img"
 echo "WARNING: candidates are not tested on physical hardware. Select the matching DRAM and panel variant before use."
