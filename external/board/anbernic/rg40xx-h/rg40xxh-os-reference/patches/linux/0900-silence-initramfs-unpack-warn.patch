@@ -1,0 +1,16 @@
+
+[RG40XXH-OS: kontekst odświeżony dla Linux 7.3.10 (Buildroot stosuje patch -F0)]
+
+diff --git a/init/initramfs.c b/init/initramfs.c
+index 26ca0f1..2a98c1c 100644
+--- a/init/initramfs.c
++++ b/init/initramfs.c
+@@ -738,7 +738,7 @@ static void __init unpack_initramfs(async_cookie_t cookie)
+ #ifdef CONFIG_BLK_DEV_RAM
+ 		populate_initrd_image(err);
+ #else
+-		printk(KERN_EMERG "Initramfs unpacking failed: %s\n", err);
++		printk(KERN_DEBUG "Initramfs unpacking failed: %s\n", err);
+ #endif
+ 	}
+ }
