@@ -288,6 +288,14 @@ static void launchGame(const SystemEntry &system, const fs::path &rom, std::stri
     if (pid == 0) {
         if (portScript) {
             const std::string scriptName = rom.filename().string();
+            setenv("XDG_DATA_HOME", "/userdata/system", 1);
+            setenv("HM_TOOLS_DIR", "/userdata/system", 1);
+            setenv("HM_PORTS_DIR", "/userdata/roms/ports", 1);
+            setenv("HM_SCRIPTS_DIR", "/userdata/roms/ports", 1);
+            setenv("SDL_VIDEODRIVER", "kmsdrm", 1);
+            setenv("SDL_AUDIODRIVER", "alsa", 1);
+            setenv("SDL_RENDER_DRIVER", "opengles2", 1);
+            setenv("SDL_GAMECONTROLLERCONFIG_FILE", "/userdata/system/PortMaster/gamecontrollerdb.txt", 1);
             if (chdir("/userdata/roms/ports") != 0) _exit(126);
             execl("/bin/sh", "sh", scriptName.c_str(), static_cast<char *>(nullptr));
         } else if (standalonePsp) {
