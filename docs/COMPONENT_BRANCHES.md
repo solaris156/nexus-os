@@ -27,7 +27,9 @@ NEXUS OS is developed as independently reviewable components. Component branches
 
 ## CI model
 
-Each component branch has its own `.github/workflows/component-ci.yml`. It runs on pushes, pull requests and manual dispatch, and performs checks relevant to that component: required source/config files, DTS/boot-layout inputs, package recipe presence, shell syntax, hash-file formatting or emulator catalog JSON validity.
+Each component branch has its own `.github/workflows/component-ci.yml` for fast static checks and `.github/workflows/component-build.yml` for a component-specific build test. Package branches configure the pinned Buildroot 2026.11 tree and build only their selected package(s), not the full root filesystem. Network-service packages are enabled only inside their isolated CI build. Device-tree CI extracts the configured kernel source and compiles both RG40XX H DTS files; boot-layout CI builds host image tools and exercises the production image assembly script with synthetic inputs. Emulator-catalog CI validates the metadata because it is not a compilable package.
+
+The kernel branch also builds the currently selected NEXUS Linux 7.3.5 configuration. The separately imported Linux 7.3.10 patchset is tested in strict zero-fuzz mode, but is not yet activated in the system build. This distinction is intentional until the kernel version/config migration is audited.
 
 The kernel branch also retains `validate-rg40xxh-patchset.yml`, which downloads the pinned Linux 7.3.10 source archive, verifies its SHA-256 and applies the imported patch series with zero fuzz. This is separate from the lighter kernel-input check.
 
