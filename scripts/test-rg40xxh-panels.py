@@ -166,8 +166,6 @@ def main():
 
     base_dts = (BOARD / "dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts").read_text()
     for token in (
-        '#include "sun50i-h700-pp-sd2.dtsi"',
-        '#include "sun50i-h700-pp-gpu-opp.dtsi"',
         "mmc0 = &mmc0;",
         "mmc1 = &mmc2;",
         "mmc2 = &mmc1;",
