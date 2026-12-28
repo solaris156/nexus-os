@@ -8,6 +8,14 @@ if len(sys.argv) != 2:
     raise SystemExit("usage: test-upstream-mmc1.py <linux-source-tree>")
 
 root = Path(sys.argv[1])
+repo = Path(__file__).resolve().parents[1]
+board_dts = repo / "external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts"
+if '#include "sun50i-h700-anbernic-rg35xx-plus.dts"' not in board_dts.read_text(encoding="utf-8"):
+    raise SystemExit("NEXUS RG40XX H DTS no longer inherits the upstream RG35XX Plus base")
+original_patch = repo / "external/board/anbernic/rg40xx-h/linux-patches/upstream-original/009-0127-enable-mmc1-for-RG35XX-2024.patch"
+active_patch = repo / "external/board/anbernic/rg40xx-h/linux-patches/upstream/009-0127-enable-mmc1-for-RG35XX-2024.patch"
+if not original_patch.is_file() or active_patch.exists():
+    raise SystemExit("keep the complete original MMC1 patch for provenance, but do not reapply it to Linux 7.3.5")
 plus = root / "arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-plus.dts"
 if not plus.is_file():
     raise SystemExit(f"missing upstream H700 base DTS: {plus}")
