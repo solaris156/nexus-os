@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """NEXUS integration commands for the official PortMaster installation."""
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -13,6 +14,7 @@ PM_DIR = Path("/userdata/system/PortMaster")
 BACKEND = PM_DIR / "harbourmaster"
 GUI = PM_DIR / "pugwash"
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,95}$")
+ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
 
 class PortError(Exception):
@@ -23,6 +25,36 @@ def safe_name(value):
     if not NAME_RE.fullmatch(value) or value in (".", "..") or "/" in value or chr(92) in value:
         raise PortError("Nieprawidłowa nazwa portu lub środowiska uruchomieniowego.")
     return value
+
+
+def format_port_list(raw):
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise PortError(f"HarbourMaster zwrócił nieprawidłowy katalog JSON: {exc}") from exc
+    ports = data.get("ports") if isinstance(data, dict) else None
+    if not isinstance(ports, list):
+        raise PortError("HarbourMaster nie zwrócił listy portów.")
+    lines = []
+    for port in ports:
+        if not isinstance(port, dict) or not isinstance(port.get("attr"), dict):
+            continue
+        port_id = port.get("name", "")
+        if not isinstance(port_id, str) or not ID_RE.fullmatch(port_id):
+            continue
+        attr = port["attr"]
+        fields = (
+            port_id,
+            attr.get("title", port_id),
+            attr.get("desc", ""),
+            port.get("arch", attr.get("arch", "")),
+            attr.get("runtime", ""),
+        )
+        lines.append("\\t".join(
+            str(value if value is not None else "").replace("\\t", " ").replace("\\r", " ").replace("\\n", " ")
+            for value in fields
+        ))
+    return "\\n".join(lines)
 
 
 def environment():
@@ -79,7 +111,7 @@ def main():
         elif args.cmd == "refresh":
             print(run_tool(BACKEND, "update"))
         elif args.cmd == "list":
-            print(run_tool(BACKEND, "list"))
+            print(format_port_list(run_tool(BACKEND, "ports.json")))
         elif args.cmd == "runtimes":
             print(run_tool(BACKEND, "runtimes_list"))
         elif args.cmd == "install":
