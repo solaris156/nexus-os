@@ -73,6 +73,9 @@ def main():
     ])
     require("external/package/nexus-launcher/S99nexus-launcher", [
         "partycja /userdata nie jest zamontowana",
+        'while [ ! -e "$STOPFILE" ]',
+        "trap stop_child HUP INT TERM",
+        "ponawiam za 2 sekundy",
     ])
     require("external/package/nexus-portmaster/S03nexus-portmaster", [
         "partycja /userdata nie jest zamontowana",
