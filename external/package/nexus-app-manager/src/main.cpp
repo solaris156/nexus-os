@@ -109,6 +109,38 @@ static std::string runCommand(const std::string &command) {
     return output;
 }
 
+static bool restoreVideo(SDL_Window *&window, SDL_Renderer *&renderer) {
+    if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) return false;
+    window = SDL_CreateWindow("NEXUS — Menedżer aplikacji", SDL_WINDOWPOS_UNDEFINED,
+        SDL_WINDOWPOS_UNDEFINED, 640, 480, SDL_WINDOW_FULLSCREEN);
+    if (!window) {
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+        return false;
+    }
+    renderer = SDL_CreateRenderer(window, -1,
+        SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    if (!renderer) renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
+    if (!renderer) {
+        SDL_DestroyWindow(window);
+        window = nullptr;
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+        return false;
+    }
+    return true;
+}
+
+static std::string runPortMasterGui(SDL_Window *&window, SDL_Renderer *&renderer) {
+    SDL_DestroyRenderer(renderer);
+    renderer = nullptr;
+    SDL_DestroyWindow(window);
+    window = nullptr;
+    SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    const std::string output = runCommand("nexus-ports gui");
+    if (!restoreVideo(window, renderer))
+        return "PortMaster zakończył działanie, ale nie można odtworzyć ekranu NEXUS.";
+    return output.empty() ? "Powrót do menedżera aplikacji." : output;
+}
+
 static bool safeId(const std::string &id) {
     if (id.empty() || id.size() > 64) return false;
     return std::all_of(id.begin(), id.end(), [](unsigned char c) {
@@ -315,8 +347,7 @@ int main() {
                 }
                 else if (key == SDLK_p) {
                     message = "Uruchamiam oficjalny interfejs PortMaster...";
-                    runCommand("nexus-ports gui");
-                    message = "Powrót do menedżera aplikacji.";
+                    message = runPortMasterGui(window, renderer);
                 }
                 else if (key == SDLK_UP && selected > 0) --selected;
                 else if (key == SDLK_DOWN && selected + 1 < static_cast<int>(packages.size())) ++selected;
