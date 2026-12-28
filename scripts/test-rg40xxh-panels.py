@@ -197,6 +197,8 @@ def main():
         fail("GPU regulator range does not cover the selected OPP table")
 
     defconfig = (ROOT / "external/configs/nexus_rg40xx_h_defconfig").read_text()
+    if "BR2_PACKAGE_NEXUS_AB_BOOT_FILES=y" not in defconfig:
+        fail("per-slot kernel/DTB staging package is not enabled")
     local_de33 = "$(BR2_EXTERNAL_NEXUS_PATH)/board/anbernic/rg40xx-h/linux-patches/0002-rg35xx-enable-HDMI-LCD.patch"
     patch_dir = ROOT / "external/board/anbernic/rg40xx-h/linux-patches/upstream"
     upstream_patches = sorted(patch_dir.glob("*.patch"))
