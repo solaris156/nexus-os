@@ -48,6 +48,9 @@ external/package/nexus-bootctl/nexus-bootctl.mk
 external/package/nexus-bootctl/src/ppbootctl.c
 external/package/nexus-bootctl/src/ppbc.h
 external/package/nexus-bootctl/src/LICENSE
+external/package/nexus-ab-boot-files/Config.in
+external/package/nexus-ab-boot-files/nexus-ab-boot-files.mk
+external/package/nexus-ab-boot-files/src/README.md
 external/package/nexus-uboot-h700/nexus-h700.fragment
 external/package/nexus-uboot-h700/tf-a/0002-allwinner-h616-psci-system-suspend.patch
 external/package/nexus-uboot-h700/0001-Update-dram_sun50i_h616.c.patch
