@@ -202,8 +202,17 @@ def main():
     local_de33 = "$(BR2_EXTERNAL_NEXUS_PATH)/board/anbernic/rg40xx-h/linux-patches/0002-rg35xx-enable-HDMI-LCD.patch"
     patch_dir = ROOT / "external/board/anbernic/rg40xx-h/linux-patches/upstream"
     upstream_patches = sorted(patch_dir.glob("*.patch"))
-    if len(upstream_patches) != 52:
-        fail(f"expected 52 vendored upstream patches, found {len(upstream_patches)}")
+    if len(upstream_patches) != 55:
+        fail(f"expected 55 vendored upstream and trial patches, found {len(upstream_patches)}")
+    for patch in (
+        "053-paperplane-2009-mipi-panel-timing-logs.patch",
+        "054-paperplane-2017-rgb-panel-orientation.patch",
+        "055-paperplane-2023-mmc-pwrseq-scan.patch",
+    ):
+        candidate = patch_dir / patch
+        if not candidate.is_file():
+            fail(f"trial PaperPlane patch is missing {patch}")
+        check_patch_hunk_counts(candidate)
     for patch in (
         "011-2018-input-joystick-add-the-rocknix-singleadc-joypad-driver.patch",
         "012-2021-input-rocknix-singleadc-joypad-learnt-stick-centre-and-range.patch",
