@@ -3,7 +3,7 @@ name: Build NEXUS OS experimental SD images
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, integration/baseos-nexus-layer]
     paths:
       - "external/**"
       - "scripts/build-rootfs.sh"
