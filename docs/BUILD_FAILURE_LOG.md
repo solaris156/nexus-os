@@ -45,7 +45,7 @@ Druga rozbieżność wynikała z nieaktualnego fragmentu USB host w patchu z 202
 - [x] Konfiguracja USB host przeniesiona do właściwego DTS RG40XX H.
 - [x] Konflikt GPIO PI7 (LED/VBUS) usunięty.
 - [x] Manifest źródeł zaktualizowany.
-- [ ] Ponowny build CI po poprawkach — oczekuje na wynik.
+- [ ] Ponowny build CI po poprawkach — uruchomiony jako run `52296552685` dla HEAD `8d1d706260bc2fdbdeed705637b4032773621cd8`; status ostatniego odczytu: `pending`, brak jeszcze wyniku joba.
 - [ ] Test USB host, SD2, paneli i zasilania na fizycznej konsoli — nie wykonano.
 
 Nie uznajemy tej poprawki za potwierdzoną kompilacją, dopóki nowy przebieg CI nie przejdzie etapu nakładania wszystkich patchy i dalszej kompilacji. Nie wykonano flashowania urządzenia.
