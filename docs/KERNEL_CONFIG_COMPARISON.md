@@ -28,8 +28,12 @@ values. Ten differ:
 The comparison includes full generated `.config` files, not just fragments.
 The source configuration is generated with a different toolchain than the
 NEXUS Buildroot configuration, so the exact generated files must not be copied
-over one another. The module/built-in distinctions can affect initramfs,
-module-loading and boot ordering.
+over one another. Both full configurations currently set `CONFIG_ZRAM=m` and the default compressor
+string to `lzo-rle`; the source fragment's LZ4 preference does not survive into
+its generated full `.config`. The differing backend flags therefore do not by
+themselves prove that the source image is using LZ4 at runtime. The
+module/built-in distinctions can affect initramfs, module-loading and boot
+ordering.
 
 ## Interpretation and next steps
 
