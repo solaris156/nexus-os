@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline tests for the NEXUS wrapper around the upstream PortMaster CLI."""
 import importlib.util
+import json
 import tempfile
 import unittest
 from importlib.machinery import SourceFileLoader
@@ -29,6 +30,30 @@ class Tests(unittest.TestCase):
         self.assertEqual(env["HM_PORTS_DIR"], "/userdata/roms/ports")
         self.assertEqual(env["SDL_VIDEODRIVER"], "kmsdrm")
         self.assertEqual(env["SDL_AUDIODRIVER"], "alsa")
+
+    def test_harbourmaster_json_catalog_is_formatted_for_gui(self):
+        raw = json.dumps({
+            "ports": [{
+                "name": "2048",
+                "attr": {
+                    "title": "2048",
+                    "desc": "Puzzle game",
+                    "runtime": "frt_3.2.3",
+                    "arch": "aarch64",
+                },
+            }]
+        })
+        lines = APP.format_port_list(raw).splitlines()
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(lines[0].split("\\t"), [
+            "2048", "2048", "Puzzle game", "aarch64", "frt_3.2.3"
+        ])
+
+    def test_harbourmaster_json_catalog_rejects_bad_data(self):
+        with self.assertRaises(APP.PortError):
+            APP.format_port_list("not-json")
+        with self.assertRaises(APP.PortError):
+            APP.format_port_list('{"ports": {}}')
 
     def test_backend_timeout_is_reported(self):
         with tempfile.TemporaryDirectory() as temp:
