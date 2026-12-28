@@ -158,11 +158,11 @@ sh -n external/package/nexus-syncthing/nexus-syncthing
 sh -n external/package/nexus-base/nexus-wifi
 sh -n external/package/nexus-base/nexus-locale.sh
 sh -n external/package/nexus-launcher/S99nexus-launcher
-python3 -m py_compile scripts/test-battery-display.py scripts/test-polish-locale.py scripts/validate-repositories.py scripts/test-nexus-app-manager.py scripts/test-nexus-portmaster.py scripts/make-nexus-package.py scripts/test-rg40xxh-panels.py scripts/install-kernel-panel-firmware.py scripts/test-nexus-sd2.py scripts/test-nexus-performance.py scripts/test-nexus-syncthing.py scripts/test-nexus-ota.py scripts/test-nexus-platform-features.py external/package/nexus-app-manager/src/nexus-apps external/package/nexus-app-manager/src/nexus-ports
+python3 -m py_compile scripts/test-buildroot-package-install.py scripts/test-battery-display.py scripts/test-polish-locale.py scripts/validate-repositories.py scripts/test-nexus-app-manager.py scripts/test-nexus-portmaster.py scripts/make-nexus-package.py scripts/test-rg40xxh-panels.py scripts/install-kernel-panel-firmware.py scripts/test-nexus-sd2.py scripts/test-nexus-performance.py scripts/test-nexus-syncthing.py scripts/test-nexus-ota.py scripts/test-nexus-platform-features.py external/package/nexus-app-manager/src/nexus-apps external/package/nexus-app-manager/src/nexus-ports
 python3 scripts/test-nexus-app-manager.py
 python3 scripts/test-polish-locale.py
 python3 scripts/test-battery-display.py
-python3 scripts/test-nexus-portmaster.py
+python3 scripts/test-nexus-portmaster.py\npython3 scripts/test-buildroot-package-install.py
 python3 scripts/test-rg40xxh-panels.py
 python3 scripts/test-nexus-sd2.py
 python3 scripts/test-nexus-performance.py
