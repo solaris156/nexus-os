@@ -33,7 +33,7 @@ def main():
     require("external/package/nexus-retroarch/nexus-retroarch.mk", [
         "--enable-networking", "030-nci-bind-loopback.patch",
     ])
-    require("external/package/nexus-retroarch/030-nci-bind-loopback.patch", [
+    require("external/package/nexus-retroarch/local-patches/030-nci-bind-loopback.patch", [
         'socket_init((void**)&res, port, "127.0.0.1"',
     ])
     require("external/package/nexus-launcher/src/main.cpp", [
