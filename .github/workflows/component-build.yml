@@ -1,0 +1,76 @@
+name: Component Build — boot-layout
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-component-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Buildroot component test
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Buildroot host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential cpio file flex g++ gcc git \
+            libncurses-dev libssl-dev make patch perl python3 python3-pip rsync unzip wget xz-utils
+
+      - name: Cache Buildroot downloads
+        uses: actions/cache@v4
+        with:
+          path: dl
+          key: nexus-buildroot-2026.11-${{ runner.os }}-${{ hashFiles('external/package/**/*.hash', 'external/board/**/*.hash') }}
+          restore-keys: |
+            nexus-buildroot-2026.11-${{ runner.os }}-
+
+      - name: Fetch pinned Buildroot
+        run: |
+          git clone --depth 1 --branch 2026.11 \
+            https://gitlab.com/buildroot.org/buildroot.git buildroot
+
+      - name: Configure NEXUS for the RG40XX H
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p dl
+          make -C buildroot O="$GITHUB_WORKSPACE/output-buildroot" \
+            BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
+            BR2_DL_DIR="$GITHUB_WORKSPACE/dl" nexus_rg40xx_h_defconfig
+
+      - name: Build and test component
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          BUILDROOT_DIR="$GITHUB_WORKSPACE/buildroot"
+          OUTPUT_DIR="$GITHUB_WORKSPACE/output-buildroot"
+          make_args=(make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR"
+            BR2_EXTERNAL="$GITHUB_WORKSPACE/external"
+            BR2_DL_DIR="$GITHUB_WORKSPACE/dl")
+          "${make_args[@]}" -j2 host-genimage host-e2fsprogs host-dosfstools host-mtools
+          # Exercise the production SD-image assembly script with synthetic inputs.
+          mkdir -p "$OUTPUT_DIR/images/anbernic_rg35xx_h700" \
+            "$OUTPUT_DIR/images/anbernic_rg35xx_h700_lpddr3"
+          truncate -s 8M "$OUTPUT_DIR/images/Image"
+          truncate -s 16M "$OUTPUT_DIR/images/rootfs.ext4"
+          truncate -s 4096 "$OUTPUT_DIR/images/boot.scr"
+          truncate -s 512K "$OUTPUT_DIR/images/anbernic_rg35xx_h700/u-boot-sunxi-with-spl.bin"
+          truncate -s 512K "$OUTPUT_DIR/images/anbernic_rg35xx_h700_lpddr3/u-boot-sunxi-with-spl.bin"
+          truncate -s 4096 "$OUTPUT_DIR/images/sun50i-h700-anbernic-rg40xx-h.dtb"
+          truncate -s 4096 "$OUTPUT_DIR/images/sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb"
+          truncate -s 4096 "$OUTPUT_DIR/images/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo"
+          bash scripts/make-sd-images.sh "$OUTPUT_DIR"
+          test -s "$OUTPUT_DIR/images/nexus-os-rg40xx-h-lpddr3.img"
+          test -s "$OUTPUT_DIR/images/nexus-os-rg40xx-h-lpddr4.img"
+          echo "BUILD PASS: genimage assembled both synthetic DRAM image candidates"
