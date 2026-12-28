@@ -1,0 +1,13 @@
+#!/bin/sh
+LOCK=/run/rg40xxh/suspend.lock
+mkdir -p /run/rg40xxh
+if ! mkdir "$LOCK" 2>/dev/null; then exit 0; fi
+trap 'rmdir "$LOCK" 2>/dev/null' EXIT
+sync
+WIFI_UP=0
+if pidof wpa_supplicant >/dev/null 2>&1; then WIFI_UP=1; /etc/init.d/S35wifi stop >/dev/null 2>&1; fi
+echo mem > /sys/power/state 2>/dev/null || echo freeze > /sys/power/state
+sleep 1
+[ "$WIFI_UP" = 1 ] && /etc/init.d/S35wifi start >/dev/null 2>&1 &
+/usr/bin/rg40xxh-hdmi hotplug
+sleep 2

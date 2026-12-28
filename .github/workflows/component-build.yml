@@ -1,0 +1,35 @@
+name: Component Build — system-controls
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install host dependencies
+        run: sudo apt-get update && sudo apt-get install -y bc bison build-essential cpio file flex g++ gcc git libncurses-dev libssl-dev make patch perl python3 rsync unzip wget xz-utils
+      - name: Cache downloads
+        uses: actions/cache@v4
+        with:
+          path: dl
+          key: nexus-buildroot-2026.11-${{ runner.os }}-${{ hashFiles('external/package/**/*.hash', 'external/board/**/*.hash') }}
+          restore-keys: |
+            nexus-buildroot-2026.11-${{ runner.os }}-
+      - name: Fetch Buildroot
+        run: git clone --depth 1 --branch 2026.11 https://gitlab.com/buildroot.org/buildroot.git buildroot
+      - name: Configure
+        run: |
+          mkdir -p dl
+          make -C buildroot O="$GITHUB_WORKSPACE/output-buildroot" BR2_EXTERNAL="$GITHUB_WORKSPACE/external" BR2_DL_DIR="$GITHUB_WORKSPACE/dl" nexus_rg40xx_h_defconfig
+      - name: Build package
+        run: |
+          set -Eeuo pipefail
+          make -C buildroot O="$GITHUB_WORKSPACE/output-buildroot" BR2_EXTERNAL="$GITHUB_WORKSPACE/external" BR2_DL_DIR="$GITHUB_WORKSPACE/dl" -j2 nexus-system-controls
+          test -x output-buildroot/target/usr/bin/rg40xxh-hotkeyd
+          test -x output-buildroot/target/usr/bin/rg40xxh-volume
+          echo "BUILD PASS: nexus-system-controls"

@@ -1,0 +1,9 @@
+#!/bin/sh
+STEP=5
+CARD=$(cat /run/rg40xxh/audio-card 2>/dev/null); [ -n "$CARD" ] || CARD=0
+CTRL=""
+for c in Master PCM 'Line Out' Headphone DAC; do if amixer -c "$CARD" sget "$c" >/dev/null 2>&1; then CTRL="$c"; break; fi; done
+if [ -z "$CTRL" ]; then CTRL=$(amixer -c "$CARD" scontrols 2>/dev/null | sed -n "1s/^Simple mixer control '\\([^']*\\)'.*/\\1/p"); fi
+[ -n "$CTRL" ] || { echo "rg40xxh-volume: no mixer control" >&2; exit 1; }
+case "$1" in up) amixer -q -c "$CARD" sset "$CTRL" "5%+" unmute;; down) amixer -q -c "$CARD" sset "$CTRL" "5%-";; mute) amixer -q -c "$CARD" sset "$CTRL" toggle;; set) case "$2" in *[!0-9]*|'') exit 2;; esac; [ "$2" -le 100 ] || exit 2; amixer -q -c "$CARD" sset "$CTRL" "$2%" unmute;; get) amixer -c "$CARD" sget "$CTRL";; *) echo "Usage: $0 up|down|mute|set 0-100|get" >&2; exit 1;; esac
+[ -d /userdata/system ] && alsactl -f /userdata/system/.asound.state store 2>/dev/null

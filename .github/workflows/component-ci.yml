@@ -1,0 +1,22 @@
+name: Component CI — system-controls
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate component
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test -s external/package/nexus-system-controls/Config.in
+          test -s external/package/nexus-system-controls/nexus-system-controls.mk
+          test -s external/package/nexus-system-controls/src/rg40xxh-hotkeyd.c
+          for f in external/package/nexus-system-controls/files/*; do sh -n "$f"; done
+          grep -q 'nexus-system-controls/Config.in' external/Config.in
+          ! grep -Rqs 'rg40xxh-update\|rg40xxh-firstboot' external/package/nexus-system-controls

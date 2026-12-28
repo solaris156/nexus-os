@@ -1,0 +1,7 @@
+#!/bin/sh
+RUN=/run/rg40xxh
+mkdir -p "$RUN"
+hdmi_status(){ for s in /sys/class/drm/card*-HDMI-A-*/status; do [ -r "$s" ] || continue; [ "$(cat "$s")" = connected ] && { echo connected; return 0; }; done; echo disconnected; return 1; }
+find_card(){ awk -v pat="$1" '/^ *[0-9]+ \\[/ { if (tolower($0) ~ pat) { print $1; exit } }' /proc/asound/cards; }
+apply(){ if [ "$(hdmi_status)" = connected ]; then CARD=$(find_card hdmi); for b in /sys/class/backlight/*; do echo 1 > "$b/bl_power" 2>/dev/null; done; echo hdmi > "$RUN/output"; else CARD=$(find_card 'codec|audiocodec|h616|sun'); for b in /sys/class/backlight/*; do echo 0 > "$b/bl_power" 2>/dev/null; done; echo lcd > "$RUN/output"; fi; [ -n "$CARD" ] || CARD=0; echo "$CARD" > "$RUN/audio-card"; }
+case "$1" in status) hdmi_status;; boot) apply;; hotplug) OLD=$(cat "$RUN/output" 2>/dev/null); apply; NEW=$(cat "$RUN/output"); if [ "$OLD" != "$NEW" ] && ! pidof retroarch >/dev/null 2>&1; then touch "$RUN/restart-frontend"; killall -q es-de; fi;; *) echo "Usage: $0 boot|hotplug|status" >&2; exit 1;; esac

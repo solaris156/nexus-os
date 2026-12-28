@@ -1,0 +1,10 @@
+config BR2_PACKAGE_NEXUS_SYSTEM_CONTROLS
+	bool "nexus-system-controls"
+	depends on BR2_USE_MMU
+	select BR2_PACKAGE_ALSA_UTILS
+	select BR2_PACKAGE_ALSA_UTILS_AMIXER
+	select BR2_PACKAGE_ALSA_UTILS_ALSACTL
+	select BR2_PACKAGE_UTIL_LINUX_MOUNTPOINT
+	help
+	  RG40XX H input hotkeys, volume, HDMI and power helper scripts.
+	  Tools are installed, but no service is enabled automatically.

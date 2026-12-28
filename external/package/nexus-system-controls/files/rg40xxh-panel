@@ -1,0 +1,16 @@
+#!/bin/sh
+CONF=/boot/extlinux/extlinux.conf
+V1=/sun50i-h700-anbernic-rg40xx-h.dtb
+V2=/sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb
+[ -f "$CONF" ] || { echo "Missing $CONF" >&2; exit 1; }
+case "$1" in v1) DTB=$V1;; v2) DTB=$V2;; status) grep -q 'v2-panel' "$CONF" && echo v2 || echo v1; exit 0;; *) echo "Usage: $0 v1|v2|status" >&2; exit 1;; esac
+cp -p "$CONF" "$CONF.nexus-backup" || exit 1
+TMP="$CONF.nexus-tmp"
+sed "s|^\\([[:space:]]*FDT[[:space:]]\\).*|\\1$DTB|" "$CONF" > "$TMP" || exit 1
+grep -q "$DTB" "$TMP" || { rm -f "$TMP"; exit 1; }
+mount -o remount,rw /boot || { rm -f "$TMP"; exit 1; }
+cat "$TMP" > "$CONF" && sync
+RC=$?
+mount -o remount,ro /boot
+rm -f "$TMP"
+exit "$RC"

@@ -1,0 +1,7 @@
+#!/bin/sh
+ACTION=poweroff
+for a in "$@"; do case "$a" in -r|--reboot) ACTION=reboot;; -h|-P|--poweroff|--halt) ACTION=poweroff;; esac; done
+mkdir -p /run/rg40xxh
+touch /run/rg40xxh/stop-frontend
+sync
+case "$ACTION" in reboot) exec /sbin/reboot;; *) exec /sbin/poweroff;; esac
