@@ -248,6 +248,8 @@ def cmd_repo(args):
             raise AppError("ID repozytorium musi zawierać małe litery, cyfry, kropki, myślniki lub podkreślenia.")
         if any(repo["id"] == args.id for repo in repos):
             raise AppError("Repozytorium o takim ID już istnieje.")
+        if len(repos) >= MAX_REPOSITORIES:
+            raise AppError(f"Można dodać maksymalnie {MAX_REPOSITORIES} repozytoriów.")
         repos.append({"id": args.id, "name": args.name, "index": args.url, "enabled": True, "trust": "user-added"})
         save_repos(repos)
         print(f"Dodano repozytorium {args.name}. Źródło pozostaje niezaufane do czasu sprawdzenia.")
