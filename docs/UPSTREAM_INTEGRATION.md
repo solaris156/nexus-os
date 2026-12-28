@@ -258,3 +258,17 @@ NEXUS już buduje oddzielne stuby suspend dla LPDDR3 i LPDDR4 w TF-A.
 Warto przenieść z PaperPlane bootstage marks, bo pozwolą mierzyć czas
 poszczególnych etapów i wskazać, czy opóźnienie powstaje w SPL, U-Boot,
 kernelu czy usługach userspace.
+
+
+### Bateria i ładowanie H700
+
+W vendored patchset Batocera znajdują się również poprawki AXP717:
+- poprawne zgłaszanie stanu pełnego na zakończenie ładowania;
+- ustawienie prądu końcowego 128 mA zgodnie z firmware producenta;
+- załadowanie modelu fuel-gauge producenta;
+- maksymalny prąd ładowania 1,5 A zgodnie z wartością opisaną jako vendor current.
+
+Ponieważ RG40XX H dziedziczy bazowy Device Tree RG35XX 2024, te zmiany
+obejmują także nasz wariant sprzętowy. Nie zwiększamy tych wartości
+samodzielnie. Po pierwszym obrazie trzeba sprawdzić temperaturę PMIC,
+temperaturę baterii, prąd ładowania i wskazanie 100% na fizycznym urządzeniu.
