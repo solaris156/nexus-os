@@ -231,20 +231,24 @@ def main():
         fail("package does not install firmware at the kernel-requested path")
 
     image_script = (ROOT / "scripts/make-sd-images.sh").read_text()
-    if "panel in original v2" not in image_script or "panel_pe6_or_high" not in image_script or "memory_type" not in image_script:
-        fail("SD image builder does not create the automatic PE6/DRAM selection matrix")
-    if "NEXUS_PANEL" in image_script:
-        fail("manual panel selection must be replaced by PE6 detection")
+    if "nexus-os-rg40xx-h-universal-ab.img" not in image_script or 'cp "$ROOTFS" "$input/rootfs.ext4"' not in image_script:
+        fail("SD image builder does not package the full A/B root filesystem image")
+
+    ab_boot_mk = (ROOT / "external/package/nexus-ab-boot-files/nexus-ab-boot-files.mk").read_text()
+    if "LINUX /boot/Image" not in ab_boot_mk or "panel_pe6_or_high" not in ab_boot_mk or "memory_type" not in ab_boot_mk:
+        fail("A/B rootfs package does not stage the kernel and automatic panel/DRAM extlinux config")
     for dtb in (
-        "sun50i-h700-anbernic-rg40xx-h.dtb",
-        "sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb",
-        "pe6-high-lpddr3.dtb",
-        "pe6-high-lpddr4.dtb",
-        "pe6-low-lpddr3.dtb",
-        "pe6-low-lpddr4.dtb",
+        "sun50i-h700-anbernic-rg40xx-h-pe6-high-lpddr3.dtb",
+        "sun50i-h700-anbernic-rg40xx-h-pe6-high-lpddr4.dtb",
+        "sun50i-h700-anbernic-rg40xx-h-pe6-low-lpddr3.dtb",
+        "sun50i-h700-anbernic-rg40xx-h-pe6-low-lpddr4.dtb",
     ):
-        if dtb not in image_script:
-            fail(f"SD image builder does not include {dtb}")
+        if dtb not in ab_boot_mk:
+            fail(f"A/B rootfs package does not generate {dtb}")
+
+    uboot_fragment = (ROOT / "external/package/nexus-uboot-h700/nexus-h700.fragment").read_text()
+    if "sysboot mmc 0:${pp_slot}" not in uboot_fragment or "/boot/extlinux/extlinux.conf" not in uboot_fragment:
+        fail("U-Boot does not load the extlinux configuration from the selected A/B slot")
 
     uboot_mk = (ROOT / "external/package/nexus-uboot-h700/nexus-uboot-h700.mk").read_text()
     uboot_fragment = (ROOT / "external/package/nexus-uboot-h700/nexus-h700.fragment").read_text()
