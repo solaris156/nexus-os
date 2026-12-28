@@ -37,6 +37,27 @@ def main():
         "$(UNZIP) -d $(@D) $(NEXUS_PORTMASTER_DL_DIR)/$(NEXUS_PORTMASTER_SOURCE)",
         "cp -a $(@D)/PortMaster",
     ])
+    require("external/package/nexus-rclone/Config.in", [
+        "select BR2_PACKAGE_HOST_UNZIP",
+    ])
+    require("external/package/nexus-rclone/nexus-rclone.mk", [
+        "$(HOST_DIR)/bin/unzip",
+    ])
+    if "BR2_PACKAGE_NEXUS_RCLONE=y" in read("external/configs/nexus_rg40xx_h_defconfig"):
+        raise SystemExit("rclone is optional; if enabled its Config.in must select host-unzip")
+    app_ui = read("external/package/nexus-app-manager/src/main.cpp")
+    require("external/package/nexus-app-manager/src/main.cpp", [
+        "SDLK_t", "SDL_CONTROLLER_BUTTON_LEFTSHOULDER",
+        "startTask([](std::string &result)",
+        "runPortMasterGui(window, renderer)",
+    ])
+    launcher = read("external/package/nexus-launcher/src/main.cpp")
+    require("external/package/nexus-launcher/src/main.cpp", [
+        "releaseDisplay(window, renderer)",
+        "restoreDisplay(window, renderer, message)",
+        "SDL_QuitSubSystem(SDL_INIT_VIDEO)",
+        "SDL_InitSubSystem(SDL_INIT_VIDEO)",
+    ])
     print("Buildroot package install/extract checks passed.")
 
 if __name__ == "__main__":
