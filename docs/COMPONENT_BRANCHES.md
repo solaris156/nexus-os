@@ -76,6 +76,10 @@ Issues found and corrected; the corresponding retests are running:
 
 A green result is recorded only after the current workflow run completes successfully. The active Linux 7.3.5 Buildroot configuration also exposed a real patch mismatch: the configured Batocera `0002-rg35xx-enable-HDMI-LCD.patch` fails two hunks in `drivers/gpu/drm/sun4i/sun8i_mixer.c`. The kernel component workflow therefore separates a baseline Linux 7.3.5 compile (without that incompatible patch stack) from the strict Linux 7.3.10 reference patch test. The vendor patch stack must be reconciled before a full patched-kernel build can be called successful.
 
-The upstream source and license audit is recorded in `docs/UPSTREAM_SYSTEM_AUDIT.md`. It identifies which projects are suitable implementation sources, which are reference-only because of non-commercial licensing, and which legacy binaries must not be copied across kernel ABIs.
+The upstream source and license audit is recorded in `docs/UPSTREAM_SYSTEM_AUDIT.md`. It identifies which projects are suitable implementation sources, which are reference-only because of non-commercial licensing, and which legacy binaries must not be copied across kernel ABIs. The full Linux 7.3.5 config comparison is recorded in `docs/KERNEL_CONFIG_COMPARISON.md`; 100 of 110 selected H700 symbols match, and no config migration has been activated.
 
-The remaining package/kernel/U-Boot retests must finish before those components can be considered build-validated.
+The first device-tree smoke test exposed missing `joypad`, `leds` and `panel` labels because the test compiled the NEXUS overlay against an unpatched kernel source tree. The isolated retest now applies the pinned Batocera H700 prerequisites 0140, 0150 and 0153 with zero fuzz before compiling the DTS files (run `52407991105`, in progress). The patch list is not enabled in the production defconfig.
+
+The gamepad branch imports the ROCKNIX H700 single-ADC module and its adc-keys export patch. Static validation passes, while the patched Linux 7.3.5 plus module Buildroot job is still running; the exact-patch rerun is queued. The module remains disabled until the DTS prerequisite test and physical controller tests pass.
+
+The remaining kernel/U-Boot retests must finish before those components can be considered build-validated.
