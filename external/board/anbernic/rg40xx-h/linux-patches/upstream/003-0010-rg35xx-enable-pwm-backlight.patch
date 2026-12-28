@@ -47,7 +47,7 @@ index 5d2b13aa7..3397cad0c 100644
  };
  
  &r_i2c {
-@@ -465,3 +471,7 @@ &tcon_lcd0_out_lcd {
+@@ -466,2 +472,6 @@ &tcon_lcd0_out_lcd {
  	remote-endpoint = <&panel_in_rgb>;
  };
 +

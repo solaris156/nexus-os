@@ -85,6 +85,8 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 - Adaptacje NEXUS: receptura Buildroot, skrypt startowy, fragment konfiguracji, integracja TF-A i obsługa uniwersalnego SPL. Nie są kopiami 1:1.
 - Ważna rozbieżność: receptura NEXUS obecnie wskazuje U-Boot `2026.01`, podczas gdy przypięta receptura Batocera używa `2026.04`. Patch `0004-suspend-stub-build-against-u-boot-2026.04.patch` pochodzi z zestawu 2026.04. Weryfikujemy, czy aktualny wariant NEXUS buduje się poprawnie; w razie błędu należy wyrównać wersję U-Boot do 2026.04 zamiast omijać patch.
 - Licencje: U-Boot GPL-2.0+, TF-A BSD-3-Clause; licencje i notices patchy zachować zgodnie z oryginalnymi repozytoriami.
+
+- Dodatkowa korekta po CI runie `52286980613`: patch parser wykazał `malformed patch at line 58: 2.47.1`, ponieważ nagłówek trzeciego hunku liczył wiersz function-context jako część hunku. Poprawiono liczniki na `@@ -466,2 +472,6 @@`; nie zmieniono treści dodawanego bloku PWM.
 - Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
 
 
@@ -135,7 +137,7 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 - Git blob SHA oryginału: `f235dfe764345c32c6e9e3101d20382c4babb7de`.
 - Oryginał 1:1 zachowano w `external/board/anbernic/rg40xx-h/linux-patches/upstream-batocera-1to1/0010-rg35xx-enable-pwm-backlight.patch`.
 - Aktywny plik adaptowany: `external/board/anbernic/rg40xx-h/linux-patches/upstream/003-0010-rg35xx-enable-pwm-backlight.patch`.
-- Nowy Git blob SHA adaptacji: `8f36a4d931a448b0b98fe10661153cfad8516389`.
+- Nowy Git blob SHA adaptacji: `476cd03b7393d7b7f69ddba1e6b1d4e6991ff55c` (po korekcie nagłówka hunku).
 - Przyczyna: wcześniejszy patch HDMI/LCD dodaje do DTS bloki `&tcon_lcd0` i `&tcon_lcd0_out_lcd` po `&usbphy`. Oryginalny patch PWM zakładał, że `&usbphy` jest końcem pliku, więc jego trzeci hunk nie pasował.
 - Zmiana: dwa pierwsze hunki PWM pozostają bez zmian. Trzeci hunk został zakotwiczony w bloku `&tcon_lcd0_out_lcd`, po którym dodawany jest `&pwm { status = "okay"; };`. Nie zmieniono logiki sterowania podświetleniem.
 - Poprzedni test: run `52285153145`, job `161695497745`; patch HDMI przeszedł, patch PWM zakończył się na hunku 3. Zlib 1.4 pobrany z głównego serwera zwrócił HTML zamiast archiwum, ale Buildroot poprawnie pobrał właściwy plik z `sources.buildroot.net`; nie był to błąd blokujący.
