@@ -43,9 +43,13 @@ def environment():
 def run_tool(tool, *args):
     if not tool.is_file():
         raise PortError(f"Nie znaleziono pliku: {tool}. Sprawdź instalację PortMaster.")
-    result = subprocess.run([str(tool), *args], cwd=str(PM_DIR), env=environment(),
-                            text=True, stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, check=False)
+    try:
+        result = subprocess.run([str(tool), *args], cwd=str(PM_DIR), env=environment(),
+                                text=True, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, check=False, timeout=120)
+    except subprocess.TimeoutExpired as exc:
+        partial = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        raise PortError(f"PortMaster nie odpowiedział w ciągu 120 sekund. {partial}") from exc
     if result.returncode:
         raise PortError(result.stdout.strip() or f"Polecenie zakończyło się kodem {result.returncode}.")
     return result.stdout.strip()
