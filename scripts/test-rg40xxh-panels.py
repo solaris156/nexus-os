@@ -182,9 +182,12 @@ def main():
         if token not in base_dts:
             fail(f"RG40XX H Device Tree is missing {token}")
 
-    sd2_dtsi = (BOARD / "dts/allwinner/sun50i-h700-pp-sd2.dtsi").read_text()
-    if "&mmc2 {" not in sd2_dtsi or "regulator-always-on;" not in sd2_dtsi:
-        fail("second SD slot power and MMC configuration are incomplete")
+    sd2_patch = (ROOT / "external/board/anbernic/rg40xx-h/linux-patches/upstream/008-0126-20241018_macroalpha82_rg35xx_add_additional_hardware_support.patch").read_text()
+    sd2_power_patch = (ROOT / "external/board/anbernic/rg40xx-h/linux-patches/upstream/023-0159-arm64-dts-rg35xx-2024-keep-the-second-sd-card-powered.patch").read_text()
+    if "reg_vcc3v3_mmc2" not in sd2_patch or "+&mmc2 {" not in sd2_patch or "regulator-always-on;" not in sd2_power_patch:
+        fail("upstream second SD slot patches are incomplete")
+    if '#include "sun50i-h700-pp-sd2.dtsi"' in (BOARD / "dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts").read_text():
+        fail("duplicate second-SD nodes would be defined in the final Device Tree")
 
     gpu_patch = (ROOT / "external/board/anbernic/rg40xx-h/linux-patches/upstream/001-0007-rg35xx-add-GPU-opp.patch").read_text()
     if "opp-648000000" not in gpu_patch or "opp-696000000" in gpu_patch:
