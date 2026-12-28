@@ -25,7 +25,7 @@ done
 
 echo
 if [ "$missing" -ne 0 ]; then
-  echo "Brakuje narzędzi hosta. Na Debianie 13 uruchom: scripts/provision-debian.sh"
+  echo "Brakuje narzędzi hosta. Na Debianie 13 uruchom: bash scripts/provision-debian.sh"
   exit 1
 fi
 
