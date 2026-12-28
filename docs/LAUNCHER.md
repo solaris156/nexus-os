@@ -82,3 +82,20 @@ Wyłączenie: `nexus-syncthing scan-on-exit off`. Sam Syncthing nie startuje
 automatycznie i nie jest włączony domyślnie. Skanowanie jest wywoływane
 wyłącznie po opt-in; nie uruchamia synchronizacji na karcie SD2 montowanej
 przez NEXUS tylko do odczytu.
+
+
+## Wznawianie i przełączanie gier
+
+Launcher zapisuje ostatnią grę w `/userdata/system/last-game`. Kafelek
+**Wznów ostatnią grę** uruchamia ten sam tytuł. RetroArch ma włączone
+automatyczne zapisywanie i ładowanie stanu.
+
+Podczas gry kombinacja **L3 + R3** otwiera menu RetroArch. Historia pozwala
+wybrać inną grę bez zamykania procesu emulatora. Z poziomu SSH można użyć
+`nexus-game-switcher status`, `nexus-game-switcher menu` lub
+`nexus-game-switcher load <core.so> <rom>`.
+
+## Uśpienie
+
+W menu głównym **GUIDE** na kontrolerze lub **S** na klawiaturze wyświetla
+potwierdzenie. Polecenie `nexus-suspend` wymaga trybu `deep` w kernelu.
