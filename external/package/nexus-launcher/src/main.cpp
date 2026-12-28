@@ -259,7 +259,7 @@ static void launchGame(const SystemEntry &system, const fs::path &rom, std::stri
     fs::create_directories("/userdata/system");
     {
         std::ofstream last("/userdata/system/last-game");
-        if (last) last << system.id << "\n" << rom.string() << "\n";
+        if (last) last << system.id << "\n" << system.core << "\n" << rom.string() << "\n";
     }
     std::system("/usr/bin/nexus-performance game-start >/dev/null 2>&1");
     pid_t pid = fork();
