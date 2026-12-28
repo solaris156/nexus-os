@@ -10,6 +10,7 @@ NEXUS OS is developed as independently reviewable components. Component branches
 | `component/uboot-h700` | U-Boot, ATF, DRAM/LPDDR boot support and NEXUS U-Boot package |
 | `component/device-tree-h700` | RG40XX H DTS and panel V1/V2 definitions |
 | `component/boot-layout` | SD image layout, partitions, genimage and extlinux |
+| `component/gamepad-h700` | ROCKNIX single-ADC H700 joypad kernel module and its required adc-keys export patch |
 
 ## System and applications
 
@@ -21,7 +22,7 @@ NEXUS OS is developed as independently reviewable components. Component branches
 | `component/network-services` | Syncthing, aria2, rclone, File Browser and yt-dlp package recipes |
 | `component/system-controls` | RG40XX H hotkeys, volume, HDMI, suspend, panel and frontend helpers imported from project-owned RG40XXH-OS |
 | `component/retroarch` | RetroArch package and configuration |
-| `component/libretro-cores` | Libretro core recipes and the 40-entry pinned candidate catalog |
+| `component/libretro-cores` | Libretro core recipes and the 40-entry pinned catalog; six cores now have NEXUS recipes |
 | `component/ppsspp` | PPSSPP package |
 | `component/portmaster` | PortMaster integration |
 | `component/emulator-catalog` | Emulator inventory, compatibility matrix and catalog tests |
@@ -62,7 +63,8 @@ The initial component build workflows are being used to find and fix real recipe
 - `component/boot-layout`: host image tools compiled; the production image assembly script created synthetic LPDDR3 and LPDDR4 image candidates (run `52402455204`). These are test fixtures, not flashable firmware.
 - `component/emulator-catalog`: JSON schema-shape, unique IDs, category references and status values validated (run `52402461305`).
 - `component/system-controls`: package `nexus-system-controls` compiled and installed successfully (run `52405521068`); shell syntax and component checks passed (run `52405660968`). A repeat Buildroot run for the final component commit also completed successfully (run `52405660877`).
-- `component/libretro-cores`: imported the project-owned 40-entry pinned libretro core catalog and added a NEXUS-specific validator/exporter. The existing NEXUS recipes cover FCEUmm, Gambatte and mGBA; the other 37 entries remain candidates until each recipe, license, dependencies and H700 performance are audited. CI for the catalog update is pending.
+- `component/libretro-cores`: imported the project-owned 40-entry pinned libretro core catalog and added a NEXUS-specific validator/exporter. Six cores now have NEXUS recipes: FCEUmm, Gambatte, mGBA, Nestopia, QuickNES and Fuse. The other 34 remain candidates until each recipe, license, dependencies and H700 performance are audited. Static CI passed on the six-core update (run `52407197590`); Buildroot is testing all six packages (run `52407197581`).
+- `component/gamepad-h700`: added the pinned ROCKNIX single-ADC H700 driver and the kernel patch exporting `joypad_input_g`. Static checks passed on the initial commit (run `52406755418`). Buildroot is compiling Linux 7.3.5 with only the required patch, then building the module; the final patch-exact rerun is queued (run `52406755467`). The module remains disabled in the default image pending DTS and physical-control tests.
 
 Issues found and corrected; the corresponding retests are running:
 
