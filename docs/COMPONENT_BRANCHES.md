@@ -19,6 +19,7 @@ NEXUS OS is developed as independently reviewable components. Component branches
 | `component/nexus-launcher` | NEXUS Launcher and startup integration |
 | `component/app-manager` | NEXUS App Manager, app/port installation and repository metadata |
 | `component/network-services` | Syncthing, aria2, rclone, File Browser and yt-dlp package recipes |
+| `component/system-controls` | RG40XX H hotkeys, volume, HDMI, suspend, panel and frontend helpers imported from project-owned RG40XXH-OS |
 | `component/retroarch` | RetroArch package and configuration |
 | `component/libretro-cores` | Libretro core recipes |
 | `component/ppsspp` | PPSSPP package |
@@ -60,6 +61,7 @@ The initial component build workflows are being used to find and fix real recipe
 - `component/nexus-base`: Buildroot package `nexus-base` compiled and installed successfully (Actions run `52402406352`).
 - `component/boot-layout`: host image tools compiled; the production image assembly script created synthetic LPDDR3 and LPDDR4 image candidates (run `52402455204`). These are test fixtures, not flashable firmware.
 - `component/emulator-catalog`: JSON schema-shape, unique IDs, category references and status values validated (run `52402461305`).
+- `component/system-controls`: package `nexus-system-controls` compiled and installed successfully (run `52405521068`); shell syntax and component checks passed after correcting the CI exclusion check (run `52405660968`). The latest repeat Buildroot run is tracked separately and must finish before calling the latest commit green.
 
 Issues found and corrected; the corresponding retests are running:
 
@@ -70,5 +72,7 @@ Issues found and corrected; the corresponding retests are running:
 - The mGBA core compiled, but its CMake install rule expanded a relative `LIBRETRO_LIBDIR` to an absolute build-directory path. The recipe now installs only `mgba_libretro.so` directly into `/usr/lib/libretro`.
 
 A green result is recorded only after the current workflow run completes successfully. The active Linux 7.3.5 Buildroot configuration also exposed a real patch mismatch: the configured Batocera `0002-rg35xx-enable-HDMI-LCD.patch` fails two hunks in `drivers/gpu/drm/sun4i/sun8i_mixer.c`. The kernel component workflow therefore separates a baseline Linux 7.3.5 compile (without that incompatible patch stack) from the strict Linux 7.3.10 reference patch test. The vendor patch stack must be reconciled before a full patched-kernel build can be called successful.
+
+The upstream source and license audit is recorded in `docs/UPSTREAM_SYSTEM_AUDIT.md`. It identifies which projects are suitable implementation sources, which are reference-only because of non-commercial licensing, and which legacy binaries must not be copied across kernel ABIs.
 
 The remaining package/kernel/U-Boot retests must finish before those components can be considered build-validated.
