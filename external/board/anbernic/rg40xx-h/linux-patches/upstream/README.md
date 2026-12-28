@@ -70,3 +70,4 @@ The Rocknix `rocknix-dt-id` property is defined directly in the NEXUS RG40XX H b
 | 055-paperplane-2023-mmc-pwrseq-scan.patch | `PaperPlaneOS/paperplane` | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2023-mmc-sunxi-mmc-leave-a-power-sequence-to-the-card-scan.patch` |
 
 Total: 50 active pinned upstream and trial patches (45 Batocera-derived + 5 PaperPlane-derived).
+The suspend/display-clock patch (`025-0161`) is aligned with the pinned Linux 7.3.x TCON-top structure: its PM state fields follow the existing `tcon_map` member. Keep this context when rebasing the patch onto a different kernel version.
