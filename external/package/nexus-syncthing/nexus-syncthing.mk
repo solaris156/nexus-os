@@ -10,7 +10,7 @@ NEXUS_SYNCTHING_INSTALL_TARGET = YES
 
 define NEXUS_SYNCTHING_EXTRACT_CMDS
 	mkdir -p $(@D)
-	$(TAR) -xzf $(DL_DIR)/$(NEXUS_SYNCTHING_SOURCE) --strip-components=1 -C $(@D)
+	$(TAR) -xzf $(NEXUS_SYNCTHING_DL_DIR)/$(NEXUS_SYNCTHING_SOURCE) --strip-components=1 -C $(@D)
 endef
 
 define NEXUS_SYNCTHING_INSTALL_TARGET_CMDS
