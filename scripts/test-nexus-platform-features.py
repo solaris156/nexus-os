@@ -30,6 +30,9 @@ def main():
         'network_cmd_enable = "true"', 'input_menu_toggle_gamepad_combo = "2"',
         'savestate_auto_save = "true"', 'savestate_auto_load = "true"',
     ])
+    retroarch_cfg = read("external/package/nexus-retroarch/retroarch.cfg")
+    if 'video_driver = "gl"' not in retroarch_cfg or 'video_context_driver = "kms"' not in retroarch_cfg:
+        raise SystemExit("RetroArch must use the GL video driver with the KMS context")
     require("external/package/nexus-retroarch/nexus-retroarch.mk", [
         "--enable-networking",
     ])
