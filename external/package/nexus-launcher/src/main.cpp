@@ -313,6 +313,8 @@ static void launchGame(const SystemEntry &system, const fs::path &rom, std::stri
     std::system("/usr/bin/nexus-syncthing scan >/dev/null 2>&1");
     if (waited < 0 || (WIFEXITED(status) && WEXITSTATUS(status) == 127)) {
         message = "Nie udało się uruchomić emulatora.";
+    } else if (WIFEXITED(status) && WEXITSTATUS(status) != 0) {
+        message = "Emulator zakończył działanie z kodem " + std::to_string(WEXITSTATUS(status)) + ".";
     } else if (WIFSIGNALED(status)) {
         message = "Emulator zakończył działanie po sygnale.";
     } else {
