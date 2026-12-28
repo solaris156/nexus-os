@@ -14,7 +14,6 @@ define NEXUS_SYSTEM_CONTROLS_INSTALL_TARGET_CMDS
 	for s in $(NEXUS_SYSTEM_CONTROLS_SCRIPTS); do \
 		$(INSTALL) -D -m 0755 $(@D)/files/$$s $(TARGET_DIR)/usr/bin/$$s || exit 1; \
 	done
-	$(INSTALL) -D -m 0755 $(@D)/files/shutdown $(TARGET_DIR)/usr/sbin/shutdown
 endef
 
 $(eval $(generic-package))

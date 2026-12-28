@@ -2,7 +2,7 @@
 
 Imported from the user's own repository `solaris156/rg40xxh-os`, source HEAD `275d4f47055dbaf9b6eb7db4987818f11a76f1e7`.
 
-Imported utilities: `rg40xxh-hotkeyd`, `rg40xxh-volume`, `rg40xxh-hdmi`, `rg40xxh-suspend`, `rg40xxh-killemu`, `rg40xxh-panel`, `rg40xxh-frontend` and `shutdown`.
+Imported utilities: `rg40xxh-hotkeyd`, `rg40xxh-volume`, `rg40xxh-hdmi`, `rg40xxh-suspend`, `rg40xxh-killemu`, `rg40xxh-panel` and `rg40xxh-frontend`. The source `shutdown` wrapper is retained for reference but is not installed, to avoid replacing the base system's shutdown command.
 
 ## Safety gates
 

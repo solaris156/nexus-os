@@ -9,6 +9,7 @@ Safety decisions:
 - `rg40xxh-update` excluded: no cryptographic authentication of metadata.
 - Suspend helper is build-test only; its Wi-Fi service path needs NEXUS adaptation.
 - Hotkey daemon is installed but not enabled as a service.
+- The source shutdown wrapper is retained for reference but not installed; it must not shadow the base system's shutdown command.
 - Panel helper makes a backup before writing, but still needs hardware validation.
 
 The package does not repartition disks, update firmware, modify U-Boot, or start a daemon automatically.
