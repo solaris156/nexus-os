@@ -8,7 +8,10 @@ PM_VERSION=/usr/share/nexus-portmaster/version
 
 case "$1" in
   start)
-    [ -d /userdata ] || exit 0
+    if ! grep -q ' /userdata ' /proc/mounts; then
+      echo "NEXUS PortMaster: partycja /userdata nie jest zamontowana; pomijam instalację." >&2
+      exit 1
+    fi
     mkdir -p /userdata/system /userdata/roms/ports
     if [ -x "$PM_TARGET/pugwash" ] && [ -x "$PM_TARGET/harbourmaster" ]; then
       exit 0
