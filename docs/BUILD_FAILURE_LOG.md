@@ -91,3 +91,35 @@ Błąd nie dotyczył pobierania firmware ani patcha LCD. Zatrzymanie nastąpiło
 - [ ] Test Wi-Fi/SDIO oraz MMC1 na fizycznym RG40XX H — nie wykonano.
 
 Nowy commit z poprawką: `f1c1e418d7e337048517599dad7107d997e53078`. Build nie jest jeszcze uznany za udany. 
+
+
+## 2026-12-28 — uproszczenie MMC1 przez użycie gotowej konfiguracji upstream
+
+Po analizie źródłowego DTS Linux 7.3.5 potwierdzono, że `sun50i-h700-anbernic-rg35xx-plus.dts` już zawiera kompletną konfigurację MMC1 dla Wi-Fi RTL8821CS:
+- `vmmc-supply = <&reg_cldo4>`
+- `vqmmc-supply = <&reg_aldo4>`
+- `mmc-pwrseq = <&wifi_pwrseq>`
+- `bus-width = <4>`
+- `non-removable`
+- `status = "okay"`
+- węzeł `sdio_wifi` z przerwaniem PG15.
+
+NEXUS RG40XX H dziedziczy ten plik przez `#include "sun50i-h700-anbernic-rg35xx-plus.dts"`. Oznacza to, że patch Batocera 0127 nie jest potrzebny do uruchomienia MMC1/Wi-Fi na RG40XX H. Jego próba przeniesienia właściwości do wspólnego DTS RG35XX 2024 tworzyła konflikt podczas nakładania patcha.
+
+### Decyzja
+
+- Usunięto adaptację 009-0127 z aktywnego katalogu patchy.
+- Oryginalny patch 0127 1:1 pozostaje zachowany w `upstream-original/` do celów porównawczych.
+- Nie zmieniono oryginalnego DTS RG35XX Plus ani kompletnej konfiguracji Wi-Fi.
+- NEXUS korzysta bezpośrednio z gotowego, upstreamowego rozwiązania obecnego w Linux 7.3.5, tak samo jak systemy bazujące na tym DTS.
+
+### Weryfikacja
+
+- [x] Potwierdzono zawartość bazowego DTS RG35XX Plus w Linux stable v7.3.5.
+- [x] Potwierdzono, że RG40XX H dziedziczy ten DTS.
+- [x] Wyłączono zbędny, konfliktujący patch z aktywnej serii.
+- [x] Zachowano oryginał 1:1.
+- [ ] Pełny build CI i obraz SD — oczekuje.
+- [ ] Test Wi-Fi/SDIO na fizycznym RG40XX H — nie wykonano.
+
+Źródło: `gregkh/linux`, tag `v7.3.5`, plik `arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-plus.dts`.
