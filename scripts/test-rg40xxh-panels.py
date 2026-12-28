@@ -242,7 +242,7 @@ def main():
     panel_swap = (ROOT / "external/package/nexus-base/nexus-panel-swap").read_text()
     if "pp_panel=" not in panel_swap or "extlinux/panel-swap" not in panel_swap or "/dev/mmcblk0p1" not in panel_swap:
         fail("Linux does not persist the Volume Down panel swap on BOOT")
-    if "LINUX /boot/Image" not in ab_boot_mk or "panel_pe6_or_high" not in ab_boot_mk or "memory_type" not in ab_boot_mk:
+    if "LINUX /boot/Image" not in ab_boot_mk or "panel_pe6_or_low" not in ab_boot_mk or "memory_type" not in ab_boot_mk:
         fail("A/B rootfs package does not stage the kernel and automatic panel/DRAM extlinux config")
     for dtb in (
         "sun50i-h700-anbernic-rg40xx-h-pe6-high-lpddr3.dtb",
