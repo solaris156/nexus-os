@@ -404,7 +404,7 @@ static bool launchAppManager(std::string &message, SDL_Window *&window, SDL_Rend
     }
     if (pid < 0) {
         message = "Nie można uruchomić menedżera aplikacji.";
-        return true;
+        return restoreDisplay(window, renderer, message);
     }
     int status = 0;
     pid_t waited;
@@ -432,7 +432,7 @@ static bool launchPortMaster(std::string &message, SDL_Window *&window, SDL_Rend
     }
     if (pid < 0) {
         message = "Nie można uruchomić PortMaster.";
-        return true;
+        return restoreDisplay(window, renderer, message);
     }
     int status = 0;
     pid_t waited;
