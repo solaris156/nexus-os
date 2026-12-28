@@ -34,6 +34,7 @@ cfg="$work/genimage.cfg"
 mkdir -p "$input/extlinux" "$output" "$tmp" "$rootpath"
 
 cp "$BINARIES_DIR/Image" "$input/Image"
+cp "$BINARIES_DIR/rootfs.ext4" "$input/rootfs.ext4"
 cp "$UBOOT" "$input/u-boot-sunxi-with-spl.bin"
 
 # PE6 selects the original (high) or V2 (low) panel. SPL strap detection
@@ -64,8 +65,6 @@ LABEL nexus
 EOF
 
 # Recovery extlinux uses the same boot partition and the same slot variables.
-cp "$input/extlinux/extlinux.conf" "$input/recovery-extlinux.conf"
-
 while IFS= read -r line; do
   if [[ "$line" == *"@files"* ]]; then
     for f in Image u-boot-sunxi-with-spl.bin       sun50i-h700-anbernic-rg40xx-h-pe6-high-lpddr3.dtb       sun50i-h700-anbernic-rg40xx-h-pe6-high-lpddr4.dtb       sun50i-h700-anbernic-rg40xx-h-pe6-low-lpddr3.dtb       sun50i-h700-anbernic-rg40xx-h-pe6-low-lpddr4.dtb; do
