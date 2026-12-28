@@ -79,6 +79,10 @@ static std::vector<SystemEntry> loadSystems() {
         item.extensions = split(fields[3], ',');
         systems.push_back(std::move(item));
     }
+    SystemEntry resume;
+    resume.id = "resume";
+    resume.name = "Wznów ostatnią grę";
+    systems.push_back(std::move(resume));
     SystemEntry appManager;
     appManager.id = "apps";
     appManager.name = "Aplikacje";
@@ -252,6 +256,11 @@ static void launchGame(const SystemEntry &system, const fs::path &rom, std::stri
         message = "Brak rdzenia emulatora: " + system.core;
         return;
     }
+    fs::create_directories("/userdata/system");
+    {
+        std::ofstream last("/userdata/system/last-game");
+        if (last) last << system.id << "\n" << rom.string() << "\n";
+    }
     std::system("/usr/bin/nexus-performance game-start >/dev/null 2>&1");
     pid_t pid = fork();
     if (pid == 0) {
@@ -274,6 +283,22 @@ static void launchGame(const SystemEntry &system, const fs::path &rom, std::stri
     std::system("/usr/bin/nexus-performance game-stop >/dev/null 2>&1");
     std::system("/usr/bin/nexus-syncthing scan >/dev/null 2>&1");
     message = "Powrót do NEXUS OS.";
+}
+
+static void resumeLastGame(const std::vector<SystemEntry> &systems, std::string &message) {
+    std::ifstream last("/userdata/system/last-game");
+    std::string id, path;
+    if (!std::getline(last, id) || !std::getline(last, path) || id.empty() || path.empty()) {
+        message = "Nie zapisano jeszcze ostatniej gry.";
+        return;
+    }
+    const auto system = std::find_if(systems.begin(), systems.end(),
+        [&](const SystemEntry &item) { return item.id == id; });
+    if (system == systems.end() || !fs::is_regular_file(path)) {
+        message = "Ostatnia gra nie jest już dostępna.";
+        return;
+    }
+    launchGame(*system, fs::path(path), message);
 }
 
 static void launchAppManager(std::string &message) {
@@ -372,6 +397,7 @@ int main() {
     const int columns = 3;
     std::string battery = batteryStatus();
     Uint32 lastBatteryCheck = SDL_GetTicks();
+    bool bootMarked = false;
 
     while (running) {
         const Uint32 now = SDL_GetTicks();
@@ -410,7 +436,9 @@ int main() {
                     else if (key == SDLK_UP && selectedSystem >= columns) selectedSystem -= columns;
                     else if (key == SDLK_DOWN && selectedSystem + columns < static_cast<int>(systems.size())) selectedSystem += columns;
                     else if (key == SDLK_RETURN && !systems.empty()) {
-                        if (systems[selectedSystem].id == "apps") {
+                        if (systems[selectedSystem].id == "resume") {
+                            resumeLastGame(systems, message);
+                        } else if (systems[selectedSystem].id == "apps") {
                             launchAppManager(message);
                         } else if (systems[selectedSystem].id == "portmaster") {
                             launchPortMaster(message);
@@ -449,7 +477,9 @@ int main() {
                     else if (button == SDL_CONTROLLER_BUTTON_DPAD_UP && selectedSystem >= columns) selectedSystem -= columns;
                     else if (button == SDL_CONTROLLER_BUTTON_DPAD_DOWN && selectedSystem + columns < static_cast<int>(systems.size())) selectedSystem += columns;
                     else if (button == SDL_CONTROLLER_BUTTON_A) {
-                        if (systems[selectedSystem].id == "apps") {
+                        if (systems[selectedSystem].id == "resume") {
+                            resumeLastGame(systems, message);
+                        } else if (systems[selectedSystem].id == "apps") {
                             launchAppManager(message);
                         } else if (systems[selectedSystem].id == "portmaster") {
                             launchPortMaster(message);
@@ -505,9 +535,10 @@ int main() {
                 const int y = 145 + row * 92;
                 rect(renderer, x, y, 184, 76, i == selectedSystem ? C_SELECTED : C_CARD);
                 text(renderer, font, systems[i].name, x + 12, y + 12, C_TEXT);
-                const std::string subtitle = systems[i].id == "apps"
-                    ? "instaluj programy"
-                    : (systems[i].id == "portmaster" ? "porty i gry systemu Linux" : std::to_string(systems[i].roms.size()) + " gier");
+                const std::string subtitle = systems[i].id == "resume"
+                    ? "wróć do ostatniej gry"
+                    : (systems[i].id == "apps" ? "instaluj programy"
+                    : (systems[i].id == "portmaster" ? "porty i gry systemu Linux" : std::to_string(systems[i].roms.size()) + " gier"));
                 text(renderer, small, subtitle, x + 12, y + 43, C_MUTED);
             }
             text(renderer, small, "A: wybierz   START: zasilanie   P: wyłącz", 24, 448, C_MUTED);
@@ -518,6 +549,10 @@ int main() {
             text(renderer, small, message, 18, 421, C_WARN);
         }
         SDL_RenderPresent(renderer);
+        if (!bootMarked) {
+            std::system("/usr/sbin/ppbootctl boot >/dev/null 2>&1");
+            bootMarked = true;
+        }
         SDL_Delay(16);
     }
 
