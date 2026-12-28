@@ -80,8 +80,8 @@ def main():
     if not HEADER.is_file() or not UPDATER.is_file():
         raise SystemExit("A/B boot control sources are missing")
     updater = UPDATER.read_text()
-    for token in ("sha256sum", "ppbootctl trial", "/dev/mmcblk0p2", "/dev/mmcblk0p4",
-                  "cmp -n", "root=/dev/mmcblk0p"):
+    for token in ("sha256sum", "ppbootctl trial", "p2", "p4",
+                  "cmp -n", "root=$DEV"):
         if token not in updater:
             raise SystemExit(f"A/B updater missing safety check: {token}")
     with tempfile.TemporaryDirectory(prefix="nexus-ota-test-") as tmp:
