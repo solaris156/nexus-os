@@ -45,7 +45,12 @@ Druga rozbieżność wynikała z nieaktualnego fragmentu USB host w patchu z 202
 - [x] Konfiguracja USB host przeniesiona do właściwego DTS RG40XX H.
 - [x] Konflikt GPIO PI7 (LED/VBUS) usunięty.
 - [x] Manifest źródeł zaktualizowany.
-- [ ] Ponowny build CI po poprawkach — uruchomiony jako run `52296552685` dla HEAD `8d1d706260bc2fdbdeed705637b4032773621cd8`; status ostatniego odczytu: `pending`, brak jeszcze wyniku joba.
+- [x] Nowy build CI z poprawionym patchem i oryginalnym źródłem Batocera 1:1 — run `52297359804`, HEAD `747964c8f0e76959f73e3554e6ef81ec9360d8b6`; testy wstępne zakończone sukcesem, krok `Extract Linux and stage built-in LCD firmware` nadal trwa w ostatnim odczycie. Wynik kompilacji kernela/rootfs/obrazu nie jest jeszcze znany.
 - [ ] Test USB host, SD2, paneli i zasilania na fizycznej konsoli — nie wykonano.
 
 Nie uznajemy tej poprawki za potwierdzoną kompilacją, dopóki nowy przebieg CI nie przejdzie etapu nakładania wszystkich patchy i dalszej kompilacji. Nie wykonano flashowania urządzenia.
+
+
+## Dodatkowa kontrola 2026-12-28 — oryginał Batocera 1:1
+
+Pełny patch Batocera 0126 (serie 1/4–4/4) został zachowany bez adaptacji w `external/board/anbernic/rg40xx-h/linux-patches/upstream-batocera-1to1/0126-20241018_macroalpha82_rg35xx_add_additional_hardware_support.patch`. Git blob SHA oryginału: `4afb09aa5ba79093e8b2229cabea3cb54a11242c`. Aktywny patch 008 jest osobną adaptacją NEXUS i nie należy nakładać oryginału archiwalnego równolegle.
