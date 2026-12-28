@@ -10,7 +10,7 @@ Katalog aktywny: `external/board/anbernic/rg40xx-h/linux-patches/upstream/`. Jes
 |---|---|---|---|---|
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0007-rg35xx-add-GPU-opp.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/001-0007-rg35xx-add-GPU-opp.patch` | `70866a8dc7e2a795d8d79de8b7eeb3ceffe81474`  |
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0008-v8_20260804_james_hilliard1_introduce_allwinner_h616_pwm_controller.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/002-0008-v8_20260804_james_hilliard1_introduce_allwinner_h616_pwm_controller.patch` | `52114d36954ab95d9a6c753de32139d347077fc9`  |
-| Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0010-rg35xx-enable-pwm-backlight.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/003-0010-rg35xx-enable-pwm-backlight.patch` | `f235dfe764345c32c6e9e3101d20382c4babb7de`  |
+| Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0010-rg35xx-enable-pwm-backlight.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/003-0010-rg35xx-enable-pwm-backlight.patch` | `8f36a4d931a448b0b98fe10661153cfad8516389` **ADAPTACJA NEXUS** |
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0040-Revert-usb-musb-Fix-hardware-lockup-on-first-Rx-endp.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/004-0040-Revert-usb-musb-Fix-hardware-lockup-on-first-Rx-endp.patch` | `ea55d3cc930ca5557cee39a37ad9ae3c11584b27`  |
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/005-0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch` | `a76533697f1d3d70b8e21e5e2d34b02a0c23cacf`  |
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0111-rg35xx-2024-use-panel-mipi-dpi-spi-driver.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/006-0111-rg35xx-2024-use-panel-mipi-dpi-spi-driver.patch` | `142a77a6df87db78c815de0114498c304d5e6a69`  |
@@ -93,7 +93,7 @@ Kopie zachowane do późniejszej oceny. Nie są dołączone do aktywnej serii ke
 
 ## Kontrola zgodności
 
-- Aktywne pliki: 55; zgodne Git blob SHA: 55; niezgodności: 0.
+- Aktywne pliki: 55; dokładne kopie upstream: 54; adaptacje NEXUS: 1 (PWM backlight); niezgodności niezamierzone: 0.
 - Archiwalne pliki PaperPlane: 13; zgodne Git blob SHA: 13; niezgodności: 0.
 - Status kompilacji i testów sprzętowych jest prowadzony osobno w `UPSTREAM_COMPONENTS_LOG.md`.
 
@@ -162,3 +162,11 @@ Aktywny plik NEXUS jest adaptacją, nie kopią 1:1: hunk 14 został dopasowany d
 | `package/batocera/emulators/retroarch/retroarch/029-ffmpeg-9-supported-config.patch` | `external/package/nexus-retroarch/upstream/029-029-ffmpeg-9-supported-config.patch` | `eabc0f2b51423017198420441c80210d7f7fe60f` |
 
 Źródło: `batocera-linux/batocera.linux`, commit `9d095092efac5fcda7478e77b3becdba81a01006`. Receptura RetroArch NEXUS wskazuje upstream RetroArch commit `4b74434a30c534c763b60ba4cc16f6a94a611c5f` (GPL-3.0+). NEXUS dodaje osobną lokalną poprawkę ograniczającą sieciowy interfejs poleceń do 127.0.0.1.
+
+## Zachowane oryginały 1:1 w archiwum Batocera
+
+| Projekt | Commit źródłowy | Oryginalny plik | Plik NEXUS | Git blob SHA |
+|---|---|---|---|---|
+| Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0010-rg35xx-enable-pwm-backlight.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream-batocera-1to1/0010-rg35xx-enable-pwm-backlight.patch` | `f235dfe764345c32c6e9e3101d20382c4babb7de` |
+
+Oryginał 1:1 jest zachowany oddzielnie. Aktywna wersja w `upstream/` zawiera wyłącznie adaptację kontekstu kolejności DTS opisaną we wpisie 009.

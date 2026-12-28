@@ -45,8 +45,8 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 - Commit źródłowy: `9d095092efac5fcda7478e77b3becdba81a01006`
 - Oryginalna ścieżka: `board/batocera/allwinner/h700/linux_patches/`
 - Kopia w NEXUS: `external/board/anbernic/rg40xx-h/linux-patches/upstream/`
-- Zakres: 50 patchy Batocera z zachowanymi nagłówkami i kolejnością NEXUS; dotyczą m.in. GPU OPP, PWM/backlight, MIPI LCD, MMC, joypada, HDMI audio, USB OTG, zegarów, baterii i suspend.
-- Integralność: pliki aktywnej serii porównano po Git blob SHA z przypiętym drzewem źródłowym; pełna lista ścieżek i SHA znajduje się w `docs/UPSTREAM_COMPONENTS_MANIFEST.md`.
+- Zakres: 49 patchy Batocera 1:1 oraz jedna adaptacja NEXUS oparta na patchu Batocera; 5 patchy PaperPlane jest aktywnych osobno. Zestaw dotyczy m.in. GPU OPP, PWM/backlight, MIPI LCD, MMC, joypada, HDMI audio, USB OTG, zegarów, baterii i suspend.
+- Integralność: 54 z 55 aktywnych patchy są dokładnymi kopiami po Git blob SHA; jeden patch PWM jest adaptacją NEXUS, a oryginał 1:1 zachowano w `upstream-batocera-1to1/`. Pełna lista ścieżek i SHA znajduje się w `docs/UPSTREAM_COMPONENTS_MANIFEST.md`.
 - Licencja: zachowano oryginalne nagłówki; przed dystrybucją należy zweryfikować warunki poszczególnych patchy i zachować wymagane notices.
 - Build: patchset jest w ścieżce kompilacji Linux 7.3.5; na moment wpisu ekstrakcja/re-konfiguracja kernela trwa. Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
 
@@ -124,6 +124,21 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 - PPSSPP: `hrydgard/ppsspp`, commit `facf1f401c5fe1cf56c66463352c80ec1f2f7419`, GPL-2.0+.
 - PortMaster: oficjalny pakiet `PortsMaster/PortMaster-GUI`, release `2026.12.16-1557`, MIT; SHA-256 `08020f6bbe77421d87f32093d5672993c5f5e4f7a24fa9d9ce80b3b883d8c4cf`.
 - BIOS-y, ROM-y i komercyjne zasoby gier nie są dołączane do obrazu.
+- Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
+
+
+## Wpis 009 — PWM backlight: adaptacja kolejności patchy DTS
+
+- Status: `INTEGRATED` — adaptacja jest w aktywnej serii; kolejny CI musi potwierdzić jej aplikację.
+- Projekt: Batocera Linux, commit `9d095092efac5fcda7478e77b3becdba81a01006`.
+- Oryginalna ścieżka: `board/batocera/allwinner/h700/linux_patches/0010-rg35xx-enable-pwm-backlight.patch`.
+- Git blob SHA oryginału: `f235dfe764345c32c6e9e3101d20382c4babb7de`.
+- Oryginał 1:1 zachowano w `external/board/anbernic/rg40xx-h/linux-patches/upstream-batocera-1to1/0010-rg35xx-enable-pwm-backlight.patch`.
+- Aktywny plik adaptowany: `external/board/anbernic/rg40xx-h/linux-patches/upstream/003-0010-rg35xx-enable-pwm-backlight.patch`.
+- Nowy Git blob SHA adaptacji: `8f36a4d931a448b0b98fe10661153cfad8516389`.
+- Przyczyna: wcześniejszy patch HDMI/LCD dodaje do DTS bloki `&tcon_lcd0` i `&tcon_lcd0_out_lcd` po `&usbphy`. Oryginalny patch PWM zakładał, że `&usbphy` jest końcem pliku, więc jego trzeci hunk nie pasował.
+- Zmiana: dwa pierwsze hunki PWM pozostają bez zmian. Trzeci hunk został zakotwiczony w bloku `&tcon_lcd0_out_lcd`, po którym dodawany jest `&pwm { status = "okay"; };`. Nie zmieniono logiki sterowania podświetleniem.
+- Poprzedni test: run `52285153145`, job `161695497745`; patch HDMI przeszedł, patch PWM zakończył się na hunku 3. Zlib 1.4 pobrany z głównego serwera zwrócił HTML zamiast archiwum, ale Buildroot poprawnie pobrał właściwy plik z `sources.buildroot.net`; nie był to błąd blokujący.
 - Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
 
 ## Dalsze wpisy
