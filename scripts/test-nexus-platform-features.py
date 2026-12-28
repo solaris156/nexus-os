@@ -76,6 +76,9 @@ def main():
     require("external/package/nexus-base/nexus-led", [
         "/sys/class/leds", "heartbeat",
     ])
+    require("external/package/nexus-base/nexus-panel-swap", [
+        "pp_panel=", "extlinux/panel-swap", "/dev/mmcblk0p1",
+    ])
     # The current upstream RG40XX H DTS exposes discrete GPIO LEDs, not an RGB LED controller.
     dts = read("external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts")
     if "ledc" in dts.lower() or "aw200" in dts.lower():
