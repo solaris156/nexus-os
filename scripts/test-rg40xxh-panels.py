@@ -234,7 +234,7 @@ def main():
     if local_de33 not in defconfig:
         fail("corrected DE33 patch is not referenced as a local external-tree patch")
     de33_patch = (ROOT / "external/board/anbernic/rg40xx-h/linux-patches/0002-rg35xx-enable-HDMI-LCD.patch").read_text()
-    if "@@ -531,5 +531,4 @@ static int sun8i_mixer_bind" not in de33_patch:
+    if "@@ -532,7 +528,6 @@ static int sun8i_mixer_bind" not in de33_patch or "plane_cnt + 1, sizeof(*planes)" not in de33_patch:
         fail("DE33 mixer hunk header is not corrected")
 
     package_mk = (PKG / "nexus-panel-firmware.mk").read_text()
