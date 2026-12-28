@@ -17,11 +17,11 @@ NEXUS OS używa polskiego jako domyślnego języka. Ustawienia `pl_PL.UTF-8` są
 - NEXUS App Manager 0.1.1: CLI do repozytoriów HTTPS, wyszukiwania, weryfikacji SHA-256 i instalacji paczek `.nexus` na `/userdata/apps`.
 - Mainline kernel 7.3.5, H700 patch series i dwa warianty DTB panelu.
 - Panfrost/Mesa oraz SDL2 KMSDRM/OpenGL ES.
-- RTL8821CS Wi-Fi/Bluetooth: sterowniki, firmware, wpa_supplicant i BlueZ.
-- ALSA i narzędzia diagnostyczne dźwięku.
-- U-Boot v2026.04 + TF-A, osobne obrazy LPDDR3 i LPDDR4.
+- RTL8821CS Wi-Fi i Bluetooth H5 przez UART5: firmware, BlueZ, PipeWire i WirePlumber.
+- ALSA/PipeWire oraz narzędzia diagnostyczne dźwięku.
+- U-Boot v2026.01 + TF-A: jeden SPL rozpoznaje LPDDR3/LPDDR4 i rewizję panelu PE6.
 - Systemowy rootfs, partycja danych NEXUSDATA i diagnostyka.
-- Launcher SDL2 z obsługą kontrolera, drugiej karty microSD i aliasów ROM.
+- Launcher SDL2 z obsługą kontrolera, drugiej karty microSD, aliasów ROM, wznowienia ostatniej gry i menu przełączania RetroArch.
 - Bezpieczny montaż drugiej karty SD tylko do odczytu oraz odwracalne profile CPU/GPU podczas gry.
 - RetroArch dla KMS/DRM, OpenGL ES i ALSA.
 - Rdzenie libretro Gambatte (Game Boy), mGBA (Game Boy Advance) i FCEUmm (NES).
@@ -49,9 +49,10 @@ Uwzględnione grupy:
     make host-check
     make build-rootfs
 
-Skrypt pobiera Buildroot 2026.11, kompiluje kernel, rootfs, U-Boot i składa:
-- nexus-os-rg40xx-h-lpddr3.img
-- nexus-os-rg40xx-h-lpddr4.img
+Skrypt pobiera Buildroot 2026.11, kompiluje kernel, rootfs, uniwersalny U-Boot i składa jeden obraz:
+- nexus-os-rg40xx-h-universal-ab.img (p1 BOOT, p2 SYSTEM-A, p3 USERDATA, p4 SYSTEM-B)
+
+Aktualizację nieaktywnego rootfs przygotowuje polecenie `nexus-update install <plik-lub-https-url> <sha256>`. Nie aktualizuje ono U-Boot ani partycji BOOT.
 
 Domyślnie używa dwóch zadań równoległych i katalogu `~/nexus-work`.
 Można zmienić katalog przez `NEXUS_WORKDIR` i liczbę zadań przez `JOBS`.
@@ -84,7 +85,7 @@ NEXUS App Manager ma działający backend CLI do indeksów NEXUS, instalacji, li
 
 ## Ważne przed testem
 
-Trzeba ustalić, czy konkretna konsola ma LPDDR3 czy LPDDR4 oraz który panel LCD jest zamontowany. Nie wybieraj obrazu DRAM na chybił trafił. W pliku `nexus-boot.conf` wybierany jest wariant panelu: `rg40xx-h` albo `rg40xx-h-v2-panel`. Kandydackie obrazy nie są jeszcze wydaniem stabilnym.
+U-Boot próbuje automatycznie rozpoznać typ DRAM i panel przez PE6. Nadal trzeba potwierdzić poprawność wykrywania na fizycznych rewizjach RG40XX H. Układ A/B i rollback nie zostały jeszcze sprawdzone przez rzeczywistą awarię startu. Obraz pozostaje eksperymentalny i nie jest stabilnym wydaniem.
 
 ## Dokumentacja
 - [Język i lokalizacja](docs/LOCALIZATION.md)
