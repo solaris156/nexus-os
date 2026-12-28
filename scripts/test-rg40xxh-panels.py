@@ -191,12 +191,22 @@ def main():
         fail("PaperPlane H700 GPU OPP table is incomplete")
 
     defconfig = (ROOT / "external/configs/nexus_rg40xx_h_defconfig").read_text()
+    patch_dir = ROOT / "external/board/anbernic/rg40xx-h/linux-patches/upstream"
+    upstream_patches = sorted(patch_dir.glob("*.patch"))
+    if len(upstream_patches) != 52:
+        fail(f"expected 52 vendored upstream patches, found {len(upstream_patches)}")
     for patch in (
-        "2018-input-joystick-add-the-rocknix-singleadc-joypad-driver.patch",
-        "2021-input-rocknix-singleadc-joypad-learnt-stick-centre-and-range.patch",
+        "011-2018-input-joystick-add-the-rocknix-singleadc-joypad-driver.patch",
+        "012-2021-input-rocknix-singleadc-joypad-learnt-stick-centre-and-range.patch",
+        "033-0204-dts-Enable-hdmi-sound.patch",
     ):
-        if patch not in defconfig:
-            fail(f"kernel patch series is missing {patch}")
+        if not (patch_dir / patch).is_file():
+            fail(f"vendored kernel patch series is missing {patch}")
+    local_series = "$(BR2_EXTERNAL_NEXUS_PATH)/board/anbernic/rg40xx-h/linux-patches/upstream"
+    if local_series not in defconfig or "https://raw.githubusercontent.com" in defconfig:
+        fail("kernel patch series must use the vendored local patch directory")
+    if defconfig.index(local_de33) > defconfig.index(local_series):
+        fail("NEXUS DE33 patch must be applied before the vendored upstream series")
     folder_map = (ROOT / "external/package/nexus-launcher/src/sd2-folders.conf").read_text()
     if "gba|gameboyadvance" not in folder_map or "nes|famicom" not in folder_map:
         fail("second-card folder aliases are incomplete")
