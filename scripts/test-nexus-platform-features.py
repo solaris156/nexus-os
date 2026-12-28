@@ -36,6 +36,9 @@ def main():
     require("external/package/nexus-retroarch/local-patches/030-nci-bind-loopback.patch", [
         'socket_init((void**)&res, port, "127.0.0.1"',
     ])
+    retroarch_patches = list((ROOT / "external/package/nexus-retroarch/upstream").glob("*.patch"))
+    if len(retroarch_patches) != 29:
+        raise SystemExit(f"Expected 29 vendored RetroArch patches, found {len(retroarch_patches)}")
     require("external/package/nexus-launcher/src/main.cpp", [
         "/userdata/system/last-game", "Wznów ostatnią grę",
         "/usr/sbin/ppbootctl boot", "SDL_CONTROLLER_BUTTON_GUIDE",
