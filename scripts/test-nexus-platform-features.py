@@ -58,6 +58,10 @@ def main():
     require("external/board/anbernic/rg40xx-h/genimage.cfg", [
         "partition rootfs_a", "partition userdata", "partition rootfs_b",
     ])
+    require("scripts/make-sd-images.sh", [
+        'cp "$BINARIES_DIR/rootfs.ext4" "$input/rootfs.ext4"',
+        "nexus-os-rg40xx-h-universal-ab.img",
+    ])
     require("external/package/nexus-base/nexus-led", [
         "/sys/class/leds", "heartbeat",
     ])
