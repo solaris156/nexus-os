@@ -576,6 +576,7 @@ int main() {
         SDL_RenderPresent(renderer);
         if (!bootMarked) {
             std::system("/usr/sbin/ppbootctl boot >/dev/null 2>&1");
+            std::system("/usr/bin/nexus-panel-swap >/dev/null 2>&1");
             bootMarked = true;
         }
         SDL_Delay(16);
