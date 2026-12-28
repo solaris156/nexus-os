@@ -1,0 +1,32 @@
+name: Validate RG40XX H kernel patch series
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [integration/rg40xxh-hardware-layer]
+    paths:
+      - "external/board/anbernic/rg40xx-h/rg40xxh-os-reference/**"
+      - "scripts/validate-rg40xxh-patchset.sh"
+      - ".github/workflows/validate-rg40xxh-patchset.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-h700-patch-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  patch-validation:
+    name: Linux 7.3.10 patch application (zero fuzz)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout NEXUS OS
+        uses: actions/checkout@v4
+      - name: Install validation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl patch xz-utils
+      - name: Verify kernel checksum and apply patch series
+        run: bash scripts/validate-rg40xxh-patchset.sh
