@@ -10,6 +10,10 @@ LOGFILE=/var/log/nexus-launcher.log
 case "$1" in
   start)
     [ -x /usr/bin/nexus-launcher ] || exit 0
+    if ! grep -q ' /userdata ' /proc/mounts; then
+      echo "NEXUS: partycja /userdata nie jest zamontowana; nie uruchamiam launchera." >&2
+      exit 1
+    fi
     [ -e /dev/dri/card0 ] || {
       echo "NEXUS: ekran graficzny nie jest jeszcze gotowy; pomijam automatyczne uruchomienie menu"
       exit 0
