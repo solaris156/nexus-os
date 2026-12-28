@@ -13,6 +13,8 @@ download dozens of individual patch files from raw.githubusercontent.com.
 The Linux kernel source archive remains fetched through Buildroot's normal
 source mirror and its configured hash policy.
 
+The Rocknix `rocknix-dt-id` property is defined directly in the NEXUS RG40XX H board Device Tree. The generic Rocknix patch that adds IDs to RG35XX 2024, RG35XX Plus and RG35XX SP is intentionally excluded from this RG40XX H patch series: those upstream DTS files are not the board definition built here, and their contexts differ in the pinned kernel source.
+
 | Local file | Upstream repository | Pinned commit | Original path |
 |---|---|---|---|
 | 001-0007-rg35xx-add-GPU-opp.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0007-rg35xx-add-GPU-opp.patch` |
@@ -23,16 +25,11 @@ source mirror and its configured hash policy.
 | 006-0111-rg35xx-2024-use-panel-mipi-dpi-spi-driver.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0111-rg35xx-2024-use-panel-mipi-dpi-spi-driver.patch` |
 | 007-0124-battery-name.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0124-battery-name.patch` |
 | 008-0126-20241018_macroalpha82_rg35xx_add_additional_hardware_support.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0126-20241018_macroalpha82_rg35xx_add_additional_hardware_support.patch` |
-| 009-0127-enable-mmc1-for-RG35XX-2024.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0127-enable-mmc1-for-RG35XX-2024.patch` |
-| 010-0140-rg35xx-2024-use-rocknix-joypad-driver.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0140-rg35xx-2024-use-rocknix-joypad-driver.patch` |
 | 011-2018-input-joystick-add-the-rocknix-singleadc-joypad-driver.patch | `PaperPlaneOS/paperplane` | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2018-input-joystick-add-the-rocknix-singleadc-joypad-driver.patch` |
 | 012-2021-input-rocknix-singleadc-joypad-learnt-stick-centre-and-range.patch | `PaperPlaneOS/paperplane` | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2021-input-rocknix-singleadc-joypad-learnt-stick-centre-and-range.patch` |
 | 013-0144-Update-sun50i-h700-anbernic-rg35xx-h.dts.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0144-Update-sun50i-h700-anbernic-rg35xx-h.dts.patch` |
-| 014-0150-add-forcefeedback.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0150-add-forcefeedback.patch` |
 | 015-0151-phy-fix-OTG-host-mode.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0151-phy-fix-OTG-host-mode.patch` |
 | 016-0152-rg35xx-2024-enable-usb-otg.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0152-rg35xx-2024-enable-usb-otg.patch` |
-| 017-0153-enable-rgb-leds.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0153-enable-rgb-leds.patch` |
-| 018-0154-rocknix-dt-id.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0154-rocknix-dt-id.patch` |
 | 019-0155-sun4i-set-rgb-connector-as-DSI.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0155-sun4i-set-rgb-connector-as-DSI.patch` |
 | 020-0156-rg35xx-plus-add-pcf8563-rtc.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0156-rg35xx-plus-add-pcf8563-rtc.patch` |
 | 021-0157-input-axp20x-pek-do-not-report-the-key-press-that-woke-the-system.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0157-input-axp20x-pek-do-not-report-the-key-press-that-woke-the-system.patch` |
@@ -72,4 +69,4 @@ source mirror and its configured hash policy.
 | 054-paperplane-2017-rgb-panel-orientation.patch | `PaperPlaneOS/paperplane` | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2017-drm-sun4i-rgb-set-the-panel-orientation-before-registration.patch` |
 | 055-paperplane-2023-mmc-pwrseq-scan.patch | `PaperPlaneOS/paperplane` | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2023-mmc-sunxi-mmc-leave-a-power-sequence-to-the-card-scan.patch` |
 
-Total: 55 pinned upstream and trial patches (52 existing + 3 PaperPlane-derived).
+Total: 50 active pinned upstream and trial patches (45 Batocera-derived + 5 PaperPlane-derived).

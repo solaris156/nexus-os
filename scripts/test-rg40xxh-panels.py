@@ -176,6 +176,7 @@ def main():
         "&ahub1_mach_hdmi {",
         "regulator-min-microvolt = <900000>;",
         "regulator-max-microvolt = <960000>;",
+        'rocknix-dt-id = "sun50i-h700-anbernic-rg40xx-h";',
     ):
         if token not in base_dts:
             fail(f"RG40XX H Device Tree is missing {token}")
@@ -202,8 +203,10 @@ def main():
     local_de33 = "$(BR2_EXTERNAL_NEXUS_PATH)/board/anbernic/rg40xx-h/linux-patches/0002-rg35xx-enable-HDMI-LCD.patch"
     patch_dir = ROOT / "external/board/anbernic/rg40xx-h/linux-patches/upstream"
     upstream_patches = sorted(patch_dir.glob("*.patch"))
-    if len(upstream_patches) != 51:
-        fail(f"expected 53 vendored upstream and trial patches, found {len(upstream_patches)}")
+    if (patch_dir / "018-0154-rocknix-dt-id.patch").exists():
+        fail("Rocknix DT ID patch is not part of the RG40XX H build; its ID is defined by the board DTS")
+    if len(upstream_patches) != 50:
+        fail(f"expected 50 vendored upstream and trial patches, found {len(upstream_patches)}")
     for patch in (
         "053-paperplane-2009-mipi-panel-timing-logs.patch",
         "054-paperplane-2017-rgb-panel-orientation.patch",
