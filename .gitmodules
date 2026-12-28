@@ -1,0 +1,4 @@
+[submodule "upstream/BaseOS"]
+	path = upstream/BaseOS
+	url = https://github.com/pvaibhav/BaseOS.git
+	branch = stable
