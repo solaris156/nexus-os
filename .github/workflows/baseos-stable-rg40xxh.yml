@@ -36,11 +36,6 @@ jobs:
         with:
           platforms: arm64
 
-      - name: Enable ARM64 emulation for Docker regression tests
-        uses: docker/setup-qemu-action@v3
-        with:
-          platforms: arm64
-
       - name: Check host and disk
         run: |
           docker info
