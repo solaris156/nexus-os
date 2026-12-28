@@ -62,6 +62,7 @@ external/package/nexus-libretro-mgba/Config.in
 external/package/nexus-libretro-mgba/nexus-libretro-mgba.mk
 external/board/anbernic/rg40xx-h/linux-sun50i-h700.config
 external/board/anbernic/rg40xx-h/linux-defconfig-fragment.config
+external/board/anbernic/rg40xx-h/linux-patches/upstream/README.md
 external/package/nexus-panel-firmware/Config.in
 external/package/nexus-panel-firmware/nexus-panel-firmware.mk
 external/package/nexus-panel-firmware/src/LICENSE
