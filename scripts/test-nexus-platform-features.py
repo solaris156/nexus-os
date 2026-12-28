@@ -58,6 +58,9 @@ def main():
     require("external/board/anbernic/rg40xx-h/genimage.cfg", [
         "partition rootfs_a", "partition userdata", "partition rootfs_b",
     ])
+    require("external/configs/nexus_rg40xx_h_defconfig", [
+        "BR2_PACKAGE_NEXUS_AB_BOOT_FILES=y",
+    ])
     require("external/package/nexus-ab-boot-files/nexus-ab-boot-files.mk", [
         "LINUX /boot/Image", "panel_pe6_or_high", "memory_type",
         "sun50i-h700-anbernic-rg40xx-h-pe6-high-lpddr3.dtb",
