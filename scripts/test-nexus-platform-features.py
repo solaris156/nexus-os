@@ -65,6 +65,9 @@ def main():
         "odmawiam zapisu do partycji systemowej",
         "nie tworzę katalogów na rootfs",
     ])
+    require("external/package/nexus-launcher/S99nexus-launcher", [
+        "STOPFILE=/run/nexus-launcher.stop", "ponawiam za 2 sekundy", "trap stop_child HUP INT TERM",
+    ])
     require("external/package/nexus-base/nexus-wifi", [
         "trap 'restore_terminal' EXIT",
         "while [ \"$n\" -lt 20 ]",
