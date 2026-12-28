@@ -123,3 +123,35 @@ NEXUS RG40XX H dziedziczy ten plik przez `#include "sun50i-h700-anbernic-rg35xx-
 - [ ] Test Wi-Fi/SDIO na fizycznym RG40XX H — nie wykonano.
 
 Źródło: `gregkh/linux`, tag `v7.3.5`, plik `arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-plus.dts`.
+
+
+## 2026-12-28 — GitHub Actions run 52299032434 / job 161741124173
+
+Przebieg: https://github.com/solaris156/nexus-os/actions/runs/52299032434  
+Commit: `d135f7dc7d7370c6e4c100ffbf26d809bc6593fa`  
+Etap: `Run RG40XX H panel integration checks`  
+Wynik: exit code 1.
+
+### Przyczyna
+
+Po prawidłowym wyłączeniu patcha MMC1 z aktywnej serii liczba plików patchy spadła z 55 do 54, ale test nadal wymagał dokładnie 55. Test zatrzymał pipeline przed ekstrakcją kernela. Nie był to błąd patchowania kernela.
+
+### Poprawki i kontrola kompletnego komponentu
+
+1. Test liczby aktywnych patchy poprawiono do 54.
+2. Oryginalny, kompletny patch Batocera 0127 zachowano bez zmian w `linux-patches/upstream-original/`; nie jest stosowany na Linux 7.3.5.
+3. Powód: Linux stable 7.3.5 ma już pełny węzeł `&mmc1` w `sun50i-h700-anbernic-rg35xx-plus.dts`, wraz z regulatorami CLDO4/ALDO4, `mmc-pwrseq`, magistralą 4-bitową, `non-removable`, statusem `okay` i urządzeniem RTL8821CS z przerwaniem PG15. DTS RG40XX H dziedziczy ten plik.
+4. Dodano `scripts/test-upstream-mmc1.py`, który po ekstrakcji źródeł Linux sprawdza cały odziedziczony węzeł MMC1/Wi-Fi, dziedziczenie bazowego DTS oraz to, że oryginalny patch pozostaje zachowany poza aktywną serią.
+5. Workflow uruchamia ten test przed instalacją firmware LCD i przed konfiguracją/kompilacją kernela.
+6. Manifest pochodzenia poprawiono, aby wskazywał rzeczywistą lokalizację oryginału i jego status.
+
+### Status
+
+- [x] Test wstępny paneli i integracji przeszedł na kolejnym przebiegu.
+- [x] Testy SD2, CPU/GPU, Syncthing, A/B, platformy i pakietów Buildroot przeszły.
+- [x] Konfiguracja Buildroot przeszła.
+- [ ] Nowy test odziedziczonego MMC1 i etap ekstrakcji kernela — oczekuje na wynik CI dla najnowszego commita.
+- [ ] Pełna kompilacja rootfs i obrazu SD — niepotwierdzona.
+- [ ] Test fizycznego urządzenia — nie wykonano.
+
+Nie uznajemy problemu za zakończony, dopóki najnowszy CI nie przejdzie etapu 13, zbuduje rootfs, utworzy obraz SD i przejdzie weryfikację artefaktów.
