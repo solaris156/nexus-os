@@ -287,18 +287,21 @@ static void launchGame(const SystemEntry &system, const fs::path &rom, std::stri
 
 static void resumeLastGame(const std::vector<SystemEntry> &systems, std::string &message) {
     std::ifstream last("/userdata/system/last-game");
-    std::string id, path;
-    if (!std::getline(last, id) || !std::getline(last, path) || id.empty() || path.empty()) {
+    std::string id, core, path;
+    if (!std::getline(last, id) || !std::getline(last, core) ||
+        !std::getline(last, path) || id.empty() || core.empty() || path.empty()) {
         message = "Nie zapisano jeszcze ostatniej gry.";
         return;
     }
     const auto system = std::find_if(systems.begin(), systems.end(),
         [&](const SystemEntry &item) { return item.id == id; });
-    if (system == systems.end() || !fs::is_regular_file(path)) {
-        message = "Ostatnia gra nie jest już dostępna.";
+    if (system == systems.end() || !fs::is_regular_file(path) || !fs::is_regular_file(core)) {
+        message = "Ostatnia gra lub jej rdzeń nie jest już dostępny.";
         return;
     }
-    launchGame(*system, fs::path(path), message);
+    SystemEntry resume = *system;
+    resume.core = core;
+    launchGame(resume, fs::path(path), message);
 }
 
 static void launchAppManager(std::string &message) {
