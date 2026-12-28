@@ -11,7 +11,9 @@ endef
 
 define NEXUS_SYSTEM_CONTROLS_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/rg40xxh-hotkeyd $(TARGET_DIR)/usr/bin/rg40xxh-hotkeyd
-	$(foreach s,$(NEXUS_SYSTEM_CONTROLS_SCRIPTS),$(INSTALL) -D -m 0755 $(@D)/files/$(s) $(TARGET_DIR)/usr/bin/$(s))
+	for s in $(NEXUS_SYSTEM_CONTROLS_SCRIPTS); do \
+		$(INSTALL) -D -m 0755 $(@D)/files/$$s $(TARGET_DIR)/usr/bin/$$s || exit 1; \
+	done
 	$(INSTALL) -D -m 0755 $(@D)/files/shutdown $(TARGET_DIR)/usr/sbin/shutdown
 endef
 
