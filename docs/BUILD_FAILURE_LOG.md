@@ -1,0 +1,51 @@
+# NEXUS OS — dziennik awarii kompilacji
+
+## 2026-12-28 — GitHub Actions run 52291054792 / job 161724414264
+
+Przebieg: https://github.com/solaris156/nexus-os/actions/runs/52291054792/job/161724414264  
+Gałąź: `test/paperplane-rg40xxh-integration`  
+Commit testowany przez CI: `4cb3fc4ec05bc405b10703250fcadd4bfc100ae1`  
+Etap: `Extract Linux and stage built-in LCD firmware`  
+Wynik: exit code 2.
+
+### Objawy i dokładna przyczyna
+
+Buildroot poprawnie pobrał i rozpakował źródła. Wcześniejsze testy integracyjne zakończyły się powodzeniem. Błąd wystąpił podczas nakładania patcha:
+
+`008-0126-20241018_macroalpha82_rg35xx_add_additional_hardware_support.patch`
+
+Log wykazał:
+- hunk 2 nie pasował w `sun50i-h700-anbernic-rg35xx-2024.dts`;
+- hunki 1 i 2 nie pasowały w `sun50i-h700-anbernic-rg35xx-h.dts`;
+- hunk MMC2 w pliku bazowym został zastosowany.
+
+Pierwsza rozbieżność wynikała z kolejności zmian. Patch NEXUS `0002-rg35xx-enable-HDMI-LCD.patch` dodaje do głównego DTS regulator LCD i węzeł SPI panelu. Oryginalny patch Batocera zakładał starszy układ pliku, w którym po regulatorze USB-C następował od razu koniec sekcji root. Hunk dodający regulator MMC2 został przeniesiony na stabilny punkt końcowy sekcji root, przed `&codec`. Zmiana MMC0/MMC2 została zachowana.
+
+Druga rozbieżność wynikała z nieaktualnego fragmentu USB host w patchu z 2024 r. Źródła Linux 7.3.5 mają już nowszą definicję sprzętu USB host w pliku `sun50i-h700-anbernic-rg35xx-h.dts`, z regulatorami `reg_vcc3v8_usb` i `reg_vcc5v0_usb`. NEXUS RG40XX H buduje własny DTS oparty bezpośrednio na `rg35xx-plus.dts`, więc nie dziedziczy konfiguracji z pliku RG35XX-H. Zamiast nakładać przestarzały fragment patcha, konfigurację USB host przeniesiono bezpośrednio do DTS RG40XX H.
+
+### Wprowadzone poprawki
+
+1. Zachowano obsługę drugiego slotu microSD przez MMC2 i regulator 3,3 V na PE4.
+2. Dostosowano punkt wstawienia regulatora MMC2 do aktualnego DTS po integracji panelu LCD.
+3. Usunięto z patcha 008 stary, konfliktujący fragment dla `rg35xx-h.dts`.
+4. Dodano do DTS RG40XX H konfigurację USB host: EHCI1, OHCI1, regulator 3,8 V sterowany PE5, regulator VBUS 5 V sterowany PI7 i powiązanie z USB PHY.
+5. Usunięto wpis RGB LED przypisany do PI7, ponieważ ten sam pin steruje zasilaniem VBUS portu USB host. Nie wolno deklarować obu funkcji na jednym GPIO.
+6. Zaktualizowano manifest pochodzenia komponentów i ten dziennik.
+
+### Źródła
+
+- Batocera, oryginalny patch MMC2/USB host: commit `9d095092efac5fcda7478e77b3becdba81a01006`.
+- Linux stable 7.3.5, referencyjny DTS RG35XX-H: https://github.com/gregkh/linux/blob/v7.3.5/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-h.dts
+- Linux stable 7.3.5, bazowy DTS RG35XX 2024: https://github.com/gregkh/linux/blob/v7.3.5/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts
+
+### Status po zmianach
+
+- [x] Przyczyna awarii odczytana z pełnego logu joba.
+- [x] Konflikt kontekstu patcha MMC2 poprawiony.
+- [x] Konfiguracja USB host przeniesiona do właściwego DTS RG40XX H.
+- [x] Konflikt GPIO PI7 (LED/VBUS) usunięty.
+- [x] Manifest źródeł zaktualizowany.
+- [ ] Ponowny build CI po poprawkach — oczekuje na wynik.
+- [ ] Test USB host, SD2, paneli i zasilania na fizycznej konsoli — nie wykonano.
+
+Nie uznajemy tej poprawki za potwierdzoną kompilacją, dopóki nowy przebieg CI nie przejdzie etapu nakładania wszystkich patchy i dalszej kompilacji. Nie wykonano flashowania urządzenia.
