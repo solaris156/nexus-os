@@ -49,6 +49,7 @@ external/package/nexus-bootctl/src/ppbootctl.c
 external/package/nexus-bootctl/src/ppbc.h
 external/package/nexus-bootctl/src/LICENSE
 external/package/nexus-uboot-h700/nexus-h700.fragment
+external/package/nexus-uboot-h700/tf-a/0002-allwinner-h616-psci-system-suspend.patch
 external/package/nexus-uboot-h700/0001-Update-dram_sun50i_h616.c.patch
 external/package/nexus-uboot-h700/0002-sunxi-axp717-charge-only-boot.patch
 external/package/nexus-uboot-h700/2013-h616-memory-type-from-strap.patch
