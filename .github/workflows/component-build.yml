@@ -1,0 +1,38 @@
+name: Component validation — emulator-catalog
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate emulator catalog metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON structure, IDs and status values
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("configs/software-matrix.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          assert data.get("schema_version") == 1
+          categories = data.get("categories")
+          software = data.get("software")
+          assert isinstance(categories, list) and categories
+          assert isinstance(software, list) and software
+          category_ids = {x["id"] for x in categories}
+          ids = [x["id"] for x in software]
+          assert len(ids) == len(set(ids)), "duplicate software IDs"
+          allowed = {"included", "experimental", "candidate", "planned", "host_only", "reference_only", "blocked"}
+          for item in software:
+              assert item.get("category") in category_ids, item
+              assert item.get("device_status") in allowed, item
+              assert item.get("name") and item.get("source_id"), item
+          print(f"PASS: {len(software)} software entries, {len(categories)} categories")
+          PY
