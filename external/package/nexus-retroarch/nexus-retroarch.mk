@@ -7,37 +7,8 @@ NEXUS_RETROARCH_SITE = $(call github,libretro,RetroArch,$(NEXUS_RETROARCH_VERSIO
 NEXUS_RETROARCH_LICENSE = GPL-3.0+
 NEXUS_RETROARCH_LICENSE_FILES = COPYING
 NEXUS_RETROARCH_DEPENDENCIES = host-pkgconf dejavu flac sdl2 alsa-lib freetype zlib libdrm mesa3d udev
-NEXUS_RETROARCH_PATCH = \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/001-000-input_sort_devices.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/002-001-avoid_x11.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/003-002-fix_configure.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/004-003-coreinfos.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/005-004-cheevos-sounds.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/006-005-extend-udev-buttons.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/007-006-drm-conn.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/008-007-drm-libgo-resolution.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/009-008-drm-resolution.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/010-009-disable-drm-resolution-adaptation.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/011-010-pad-lots-buttons.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/012-011-include_rga.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/013-012-cheevos-screenshot-filename.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/014-013-remapcommon.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/015-014-input_sort_devices.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/016-015-mousebuttons.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/017-016-mouse-can-have-key.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/018-018-disable-draw-splash-screen.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/019-019-disable-wayland-events-by-wayland.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/020-020-disable-gamemode.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/021-021-switchres-kmsdrm-relax.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/022-022-achievementcall.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/023-023-change-dot-config-path-to-configs.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/024-024-homogen-entry-savestatepath.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/025-025-fix-glslang-linking.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/026-026-fix-gl-common-include.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/027-027-udev-pedals-full-travel.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/028-028-udev-trigger-axis-index.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/upstream/029-029-ffmpeg-9-supported-config.patch \
-	$(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-retroarch/local-patches/030-nci-bind-loopback.patch
+# Buildroot applies the numbered top-level *.patch files in this package directory.
+
 
 NEXUS_RETROARCH_CONF_OPTS = --prefix=/usr --disable-oss --disable-qt --disable-pulse --disable-ffmpeg --enable-threads \
 	--disable-ozone --enable-xmb --disable-discord --enable-flac --enable-lua \
