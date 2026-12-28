@@ -60,9 +60,9 @@ Katalog aktywny: `external/board/anbernic/rg40xx-h/linux-patches/upstream/`. Jes
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0318-bato-arm64-dts-rg35xx-2024-charge-at-the-vendor-current.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/050-0318-bato-arm64-dts-rg35xx-2024-charge-at-the-vendor-current.patch` | `26c2793cdc5611302338e0e60a2c2054ba2bdc53`  |
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0901-dts-rg35xx-2024-fix-led-1-color.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/051-0901-dts-rg35xx-2024-fix-led-1-color.patch` | `db0a3d0186db12525b88e4356e4b37bcf6f982af`  |
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/x86/linux_patches/3000-bato-hid-playstation-add-rapture-cypher.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/052-3000-bato-hid-playstation-add-rapture-cypher.patch` | `be61367cc9fe3eb07b6c936c1365067b810f63ce`  |
-| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `BRAK` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/053-paperplane-2009-mipi-panel-timing-logs.patch` | `BRAK` **NIEZGODNOŚĆ** |
-| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `BRAK` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/054-paperplane-2017-rgb-panel-orientation.patch` | `BRAK` **NIEZGODNOŚĆ** |
-| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `BRAK` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/055-paperplane-2023-mmc-pwrseq-scan.patch` | `BRAK` **NIEZGODNOŚĆ** |
+| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2009-drm-panel-mipi-log-the-prepare-and-enable-times.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/053-paperplane-2009-mipi-panel-timing-logs.patch` | `b62763ca691e0bf7252b8a6911f260bb56f2c0df`  |
+| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2017-drm-sun4i-rgb-set-the-panel-orientation-before-registration.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/054-paperplane-2017-rgb-panel-orientation.patch` | `082910a5c98a972a15aa78e17af86b42860ff088`  |
+| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2023-mmc-sunxi-mmc-leave-a-power-sequence-to-the-card-scan.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/055-paperplane-2023-mmc-pwrseq-scan.patch` | `c5a380d6c1df8ceb951db59aa5363a9632dfe99f`  |
 
 ## Archiwum kandydatów PaperPlane
 
@@ -93,6 +93,6 @@ Kopie zachowane do późniejszej oceny. Nie są dołączone do aktywnej serii ke
 
 ## Kontrola zgodności
 
-- Aktywne pliki: 55; zgodne Git blob SHA: 52; niezgodności: 3.
+- Aktywne pliki: 55; zgodne Git blob SHA: 55; niezgodności: 0.
 - Archiwalne pliki PaperPlane: 13; zgodne Git blob SHA: 13; niezgodności: 0.
 - Status kompilacji i testów sprzętowych jest prowadzony osobno w `UPSTREAM_COMPONENTS_LOG.md`.
