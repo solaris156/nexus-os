@@ -45,9 +45,26 @@ def main():
     retroarch_local_patches = list((ROOT / "external/package/nexus-retroarch").glob("*.patch"))
     if len(retroarch_local_patches) != 30:
         raise SystemExit(f"Expected 30 top-level RetroArch patches, found {len(retroarch_local_patches)}")
+    launcher = read("external/package/nexus-launcher/src/main.cpp")
     require("external/package/nexus-launcher/src/main.cpp", [
         "/userdata/system/last-game", "Wznów ostatnią grę",
         "/usr/sbin/ppbootctl boot", "SDL_CONTROLLER_BUTTON_GUIDE",
+        "Nie udało się uruchomić emulatora.",
+    ])
+    if "else if (button == SDL_CONTROLLER_BUTTON_B) powerConfirm = true;" in launcher:
+        raise SystemExit("B must navigate back, not request poweroff")
+    if "else if (button == SDL_CONTROLLER_BUTTON_START)" not in launcher:
+        raise SystemExit("START must remain the explicit poweroff shortcut")
+    require("external/package/nexus-base/S02nexus-data", [
+        "odmawiam zapisu do partycji systemowej",
+        "nie tworzę katalogów na rootfs",
+    ])
+    require("external/package/nexus-base/nexus-wifi", [
+        "trap 'restore_terminal' EXIT",
+        "while [ \"$n\" -lt 20 ]",
+    ])
+    require("external/package/nexus-base/S40nexus-wifi", [
+        "while [ \"$n\" -lt 15 ]",
     ])
     require("external/package/nexus-base/nexus-game-switcher", [
         "SAVE_STATE", "LOAD_CONTENT", "<system-id>", "/etc/nexus/retroarch.cfg",
