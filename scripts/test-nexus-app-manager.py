@@ -128,6 +128,16 @@ class AppManagerTests(unittest.TestCase):
         with self.assertRaises(APP.AppError):
             APP.validate_package_record(record)
 
+    def test_refuses_unmounted_default_userdata(self):
+        old_root = os.environ.pop("NEXUS_DATA_ROOT", None)
+        try:
+            with patch.object(APP.os.path, "ismount", return_value=False):
+                with self.assertRaises(APP.AppError):
+                    APP.ensure_state()
+        finally:
+            if old_root is not None:
+                os.environ["NEXUS_DATA_ROOT"] = old_root
+
     def test_rejects_symlink_data_root(self):
         with tempfile.TemporaryDirectory() as temp:
             target = Path(temp) / "target"
