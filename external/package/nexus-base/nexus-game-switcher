@@ -1,0 +1,20 @@
+#!/bin/sh
+# Control a running RetroArch instance through its local UDP command interface.
+set -eu
+case "${1:-}" in
+  menu)
+    exec retroarch --command "MENU_TOGGLE"
+    ;;
+  load)
+    [ $# -eq 3 ] || { echo "Użycie: nexus-game-switcher load <core.so> <rom>" >&2; exit 2; }
+    case "$2$3" in *'|'*) echo "Ścieżki nie mogą zawierać znaku |." >&2; exit 2 ;; esac
+    exec retroarch --command "LOAD_CONTENT $2|$3"
+    ;;
+  status)
+    exec retroarch --command "GET_STATUS"
+    ;;
+  *)
+    echo "Użycie: nexus-game-switcher {menu|status|load <core.so> <rom>}" >&2
+    exit 2
+    ;;
+esac
