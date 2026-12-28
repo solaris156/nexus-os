@@ -53,6 +53,12 @@ def main():
     ])
     if "else if (button == SDL_CONTROLLER_BUTTON_B) powerConfirm = true;" in launcher:
         raise SystemExit("B must navigate back, not request poweroff")
+    if 'system.id == "resume" || system.id == "apps" || system.id == "portmaster"' not in launcher:
+        raise SystemExit("special launcher tiles must not create ROM directories")
+    app_manager = read("external/package/nexus-app-manager/src/main.cpp")
+    for token in ("startTask(", "collectTask(", "std::thread", "SDLK_t", "SDL_CONTROLLER_BUTTON_LEFTSHOULDER"):
+        if token not in app_manager:
+            raise SystemExit(f"App Manager missing async/PortMaster control: {token}")
     if "else if (button == SDL_CONTROLLER_BUTTON_START)" not in launcher:
         raise SystemExit("START must remain the explicit poweroff shortcut")
     require("external/package/nexus-base/S02nexus-data", [
