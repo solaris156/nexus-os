@@ -1,0 +1,98 @@
+name: Component CI — device-tree-h700
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: component-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate device-tree-h700
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMPONENT: device-tree-h700
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate component sources
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          case "$COMPONENT" in
+            uboot-h700)
+              find external -type f | grep -Eiq '(^|/)(u-?boot|uboot)(/|[-_.])|u-?boot.*\\.(patch|hash|config)$'
+              ;;
+            device-tree-h700)
+              mapfile -t dts_files < <(find external/board/anbernic/rg40xx-h -type f -name '*.dts' 2>/dev/null)
+              (( ${#dts_files[@]} > 0 ))
+              grep -Rqs 'Anbernic RG40XX H' "${dts_files[@]}"
+              ;;
+            boot-layout)
+              find . -type f \( -name 'genimage.cfg' -o -name 'extlinux.conf' \) | grep -q .
+              ;;
+            nexus-base)
+              test -s external/package/nexus-base/Config.in
+              find external/package/nexus-base -type f | grep -q .
+              ;;
+            nexus-launcher)
+              test -s external/package/nexus-launcher/nexus-launcher.mk
+              test -s external/package/nexus-launcher/Config.in
+              ;;
+            app-manager)
+              test -s external/package/nexus-app-manager/nexus-app-manager.mk
+              test -s external/package/nexus-app-manager/Config.in
+              ;;
+            network-services)
+              find external/package -maxdepth 2 -type f -name '*.mk' | grep -Eiq 'syncthing|aria2|rclone|filebrowser|ytdlp'
+              ;;
+            retroarch)
+              find external/package -type f -name '*.mk' | grep -Eiq 'retroarch'
+              ;;
+            libretro-cores)
+              find external/package -type f -name '*.mk' | grep -Eiq 'fceumm|gambatte|mgba|libretro'
+              ;;
+            ppsspp)
+              find external/package -type f -name '*.mk' | grep -Eiq 'ppsspp'
+              ;;
+            portmaster)
+              find external/package -type f -name '*.mk' | grep -Eiq 'portmaster'
+              ;;
+            emulator-catalog)
+              test -s docs/SOFTWARE_MATRIX.md
+              python3 -m json.tool configs/software-matrix.json >/dev/null
+              ;;
+            *)
+              echo "Unknown component: $COMPONENT" >&2
+              exit 2
+              ;;
+          esac
+
+      - name: Check shell script syntax
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          while IFS= read -r -d '' file; do
+            bash -n "$file"
+          done < <(find scripts external/package -type f -name '*.sh' -print0 2>/dev/null || true)
+
+      - name: Check Buildroot hash file formatting
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          while IFS= read -r -d '' file; do
+            awk '
+              /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+              $1 == "sha256" && $2 ~ /^[[:xdigit:]]{64}$/ && NF >= 3 { next }
+              { print "Invalid hash entry in " FILENAME ":" FNR ": " $0 > "/dev/stderr"; bad=1 }
+              END { exit bad }
+            ' "$file"
+          done < <(find external/package external/board -type f -name '*.hash' -print0 2>/dev/null || true)
