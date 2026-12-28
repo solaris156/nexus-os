@@ -100,11 +100,11 @@ static std::string runCommand(const std::string &command) {
     }
     int status = pclose(pipe);
     if (status == -1) {
-        output += "\\nNie można odczytać statusu zakończenia polecenia.";
+        output += "\nNie można odczytać statusu zakończenia polecenia.";
     } else if (WIFEXITED(status) && WEXITSTATUS(status) != 0) {
-        output += "\\nPolecenie zakończyło się kodem " + std::to_string(WEXITSTATUS(status)) + ".";
+        output += "\nPolecenie zakończyło się kodem " + std::to_string(WEXITSTATUS(status)) + ".";
     } else if (WIFSIGNALED(status)) {
-        output += "\\nPolecenie przerwane sygnałem " + std::to_string(WTERMSIG(status)) + ".";
+        output += "\nPolecenie przerwane sygnałem " + std::to_string(WTERMSIG(status)) + ".";
     }
     return output;
 }
