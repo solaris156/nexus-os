@@ -50,7 +50,7 @@ def main():
         "/usr/sbin/ppbootctl boot", "SDL_CONTROLLER_BUTTON_GUIDE",
     ])
     require("external/package/nexus-base/nexus-game-switcher", [
-        "SAVE_STATE", "LOAD_CONTENT", "<system-id>",
+        "SAVE_STATE", "LOAD_CONTENT", "<system-id>", "/etc/nexus/retroarch.cfg",
     ])
     require("external/package/nexus-base/nexus-suspend", [
         "/sys/power/mem_sleep", "deep", "echo mem",
