@@ -58,8 +58,16 @@ def main():
     require("external/board/anbernic/rg40xx-h/genimage.cfg", [
         "partition rootfs_a", "partition userdata", "partition rootfs_b",
     ])
+    require("external/package/nexus-ab-boot-files/nexus-ab-boot-files.mk", [
+        "LINUX /boot/Image", "panel_pe6_or_high", "memory_type",
+        "sun50i-h700-anbernic-rg40xx-h-pe6-high-lpddr3.dtb",
+        "sun50i-h700-anbernic-rg40xx-h-pe6-low-lpddr4.dtb",
+    ])
+    require("external/package/nexus-uboot-h700/nexus-h700.fragment", [
+        "sysboot mmc 0:${pp_slot}", "/boot/extlinux/extlinux.conf",
+    ])
     require("scripts/make-sd-images.sh", [
-        'cp "$BINARIES_DIR/rootfs.ext4" "$input/rootfs.ext4"',
+        'cp "$ROOTFS" "$input/rootfs.ext4"',
         "nexus-os-rg40xx-h-universal-ab.img",
     ])
     require("external/package/nexus-base/nexus-led", [
