@@ -85,7 +85,7 @@ NEXUS App Manager ma działający backend CLI do indeksów NEXUS, instalacji, li
 
 ## Ważne przed testem
 
-U-Boot próbuje automatycznie rozpoznać typ DRAM i panel przez PE6. Nadal trzeba potwierdzić poprawność wykrywania na fizycznych rewizjach RG40XX H. Układ A/B i rollback nie zostały jeszcze sprawdzone przez rzeczywistą awarię startu. Obraz pozostaje eksperymentalny i nie jest stabilnym wydaniem.
+U-Boot próbuje automatycznie rozpoznać typ DRAM i panel przez PE6. Przy niejednoznacznym odczycie wybierany jest wariant panelu V2. Nadal trzeba potwierdzić poprawność wykrywania na fizycznych rewizjach RG40XX H. Układ A/B i rollback nie zostały jeszcze sprawdzone przez rzeczywistą awarię startu. Obraz pozostaje eksperymentalny i nie jest stabilnym wydaniem.
 
 ## Dokumentacja
 - [Język i lokalizacja](docs/LOCALIZATION.md)
