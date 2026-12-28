@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline tests for the NEXUS App Manager package format and safety checks."""
+"""Offline regression tests for package safety, same-filesystem staging and partial repo failures."""
 
 import hashlib
 import importlib.util
