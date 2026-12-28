@@ -53,7 +53,7 @@ def load():
             "build_method": row["typ"],
             "systems": row["system"],
             "recommended_default": row["domyslnie"] == "y",
-            "integration_status": "existing-nexus-recipe" if name in {"fceumm", "gambatte", "mgba"} else "catalogued-not-yet-integrated"
+            "integration_status": "existing-nexus-recipe" if name in {"fceumm", "gambatte", "mgba", "nestopia", "quicknes", "fuse"} else "catalogued-not-yet-integrated"
         })
     return {"schema_version": 1, "source_repository": "solaris156/rg40xxh-os", "source_commit": "275d4f47055dbaf9b6eb7db4987818f11a76f1e7", "core_count": len(result), "cores": result}
 

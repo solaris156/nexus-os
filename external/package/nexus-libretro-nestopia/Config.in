@@ -1,0 +1,5 @@
+config BR2_PACKAGE_NEXUS_LIBRETRO_NESTOPIA
+	bool "nexus-libretro-nestopia"
+	select BR2_PACKAGE_NEXUS_RETROARCH
+	help
+	  Nestopia NES/FDS libretro core.

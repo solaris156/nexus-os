@@ -1,0 +1,16 @@
+NEXUS_LIBRETRO_FUSE_VERSION = 17dc5532aa29448a764a922a1b99f57d5e308dde
+NEXUS_LIBRETRO_FUSE_SITE = https://github.com/libretro/fuse-libretro.git
+NEXUS_LIBRETRO_FUSE_SITE_METHOD = git
+NEXUS_LIBRETRO_FUSE_LICENSE = GPL-3.0
+NEXUS_LIBRETRO_FUSE_LICENSE_FILES = LICENSE
+
+define NEXUS_LIBRETRO_FUSE_BUILD_CMDS
+	CFLAGS="$(TARGET_CFLAGS)" CXXFLAGS="$(TARGET_CXXFLAGS)" LDFLAGS="$(TARGET_LDFLAGS)" \
+	$(TARGET_MAKE_ENV) $(TARGET_CONFIGURE_OPTS) $(MAKE) -C $(@D) -f Makefile.libretro platform=unix
+endef
+
+define NEXUS_LIBRETRO_FUSE_INSTALL_TARGET_CMDS
+	$(INSTALL) -D -m 0755 $(@D)/fuse_libretro.so $(TARGET_DIR)/usr/lib/libretro/fuse_libretro.so
+endef
+
+$(eval $(generic-package))

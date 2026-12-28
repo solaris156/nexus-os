@@ -30,7 +30,7 @@
       "build_method": "make",
       "systems": "Nintendo NES / FDS",
       "recommended_default": true,
-      "integration_status": "catalogued-not-yet-integrated"
+      "integration_status": "recipe-added-build-pending"
     },
     {
       "id": "quicknes",
@@ -44,7 +44,7 @@
       "build_method": "make",
       "systems": "Nintendo NES (szybki)",
       "recommended_default": false,
-      "integration_status": "catalogued-not-yet-integrated"
+      "integration_status": "recipe-added-build-pending"
     },
     {
       "id": "gambatte",
@@ -422,7 +422,7 @@
       "build_method": "make",
       "systems": "ZX Spectrum",
       "recommended_default": false,
-      "integration_status": "catalogued-not-yet-integrated"
+      "integration_status": "recipe-added-build-pending"
     },
     {
       "id": "cap32",

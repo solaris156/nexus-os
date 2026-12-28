@@ -64,3 +64,12 @@ jobs:
           echo "BUILD PASS: nexus-libretro-gambatte"
           "${make_args[@]}" -j2 nexus-libretro-mgba
           echo "BUILD PASS: nexus-libretro-mgba"
+          "${make_args[@]}" -j2 nexus-libretro-nestopia
+          test -s "$OUTPUT_DIR/target/usr/lib/libretro/nestopia_libretro.so"
+          echo "BUILD PASS: nexus-libretro-nestopia"
+          "${make_args[@]}" -j2 nexus-libretro-quicknes
+          test -s "$OUTPUT_DIR/target/usr/lib/libretro/quicknes_libretro.so"
+          echo "BUILD PASS: nexus-libretro-quicknes"
+          "${make_args[@]}" -j2 nexus-libretro-fuse
+          test -s "$OUTPUT_DIR/target/usr/lib/libretro/fuse_libretro.so"
+          echo "BUILD PASS: nexus-libretro-fuse"
