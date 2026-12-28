@@ -32,7 +32,7 @@ The upstream H700 board configuration selects Linux kernel **7.4.0**, the Batoce
 
 ## Build record
 
-The GitHub Actions workflow is `.github/workflows/build-batocera-h700-baseline.yml`. After the run finishes, append its URL, result, artifact name, image SHA256, and any build failure details here.
+The GitHub Actions workflow is `.github/workflows/build-batocera-h700-baseline.yml`. First baseline run: https://github.com/solaris156/nexus-os/actions/runs/52282658910 (run ID 52282658910; started 2026-12-28). Status at log update: in progress. Artifact name on success: `batocera-h700-upstream-1to1-baseline`. Image SHA256 and final result will be added after completion.
 
 ## Separation of upstream and NEXUS work
 
