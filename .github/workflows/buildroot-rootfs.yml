@@ -48,6 +48,10 @@ jobs:
         run: python3 scripts/test-nexus-performance.py
       - name: Test opt-in Syncthing scan-on-exit
         run: python3 scripts/test-nexus-syncthing.py
+      - name: Test A/B boot control and updater safeguards
+        run: python3 scripts/test-nexus-ota.py
+      - name: Test power, Bluetooth, resume and A/B integration
+        run: python3 scripts/test-nexus-platform-features.py
 
       - name: Fetch pinned Buildroot
         run: |
@@ -83,8 +87,7 @@ jobs:
 
       - name: Verify kernel, bootloader and SD image outputs
         run: |
-          test -s out/images/nexus-os-rg40xx-h-lpddr3.img
-          test -s out/images/nexus-os-rg40xx-h-lpddr4.img
+          test -s out/images/nexus-os-rg40xx-h-universal-ab.img
           test -s out/images/NEXUS-SD-IMAGES-SHA256SUMS
           test -s out/images/Image
           test -s out/images/rootfs.tar
@@ -94,18 +97,16 @@ jobs:
           test -s out/images/sun50i-h700-anbernic-rg40xx-h.dtb
           test -s out/images/sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb
           test -s out/images/anbernic_rg35xx_h700/u-boot-sunxi-with-spl.bin
-          test -s out/images/anbernic_rg35xx_h700_lpddr3/u-boot-sunxi-with-spl.bin
-          test -s out/images/boot.scr
+                    test -s out/images/boot.scr
           test -s out/images/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo
-          sha256sum out/images/Image out/images/*.dtb out/images/*/u-boot-sunxi-with-spl.bin out/images/boot.scr out/images/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo out/images/rootfs.tar out/images/rootfs.ext4 | tee out/images/SHA256SUMS
+          sha256sum out/images/Image out/images/*.dtb out/images/anbernic_rg35xx_h700/u-boot-sunxi-with-spl.bin out/images/boot.scr out/images/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo out/images/rootfs.tar out/images/rootfs.ext4 | tee out/images/SHA256SUMS
 
       - name: Upload experimental SD image candidates
         uses: actions/upload-artifact@v4
         with:
           name: nexus-os-experimental-sd-images-not-hardware-validated
           path: |
-            out/images/nexus-os-rg40xx-h-lpddr3.img
-            out/images/nexus-os-rg40xx-h-lpddr4.img
+            out/images/nexus-os-rg40xx-h-universal-ab.img
             out/images/NEXUS-SD-IMAGES-SHA256SUMS
             out/images/Image
             out/images/*.dtb
