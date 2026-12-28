@@ -50,11 +50,11 @@ def format_port_list(raw):
             port.get("arch", attr.get("arch", "")),
             attr.get("runtime", ""),
         )
-        lines.append("\\t".join(
-            str(value if value is not None else "").replace("\\t", " ").replace("\\r", " ").replace("\\n", " ")
+        lines.append("\t".join(
+            str(value if value is not None else "").replace("\t", " ").replace("\r", " ").replace("\n", " ")
             for value in fields
         ))
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def environment():
