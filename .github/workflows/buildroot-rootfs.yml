@@ -96,6 +96,11 @@ jobs:
           test -s out/target/lib/firmware/panels/anbernic,rg40xx-v2-panel.panel
           test -s out/images/sun50i-h700-anbernic-rg40xx-h.dtb
           test -s out/images/sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb
+          test -s out/images/sun50i-h700-anbernic-rg40xx-h-pe6-high-lpddr3.dtb
+          test -s out/images/sun50i-h700-anbernic-rg40xx-h-pe6-high-lpddr4.dtb
+          test -s out/images/sun50i-h700-anbernic-rg40xx-h-pe6-low-lpddr3.dtb
+          test -s out/images/sun50i-h700-anbernic-rg40xx-h-pe6-low-lpddr4.dtb
+          test -s out/images/nexus-extlinux.conf
           test -s out/images/anbernic_rg35xx_h700/u-boot-sunxi-with-spl.bin
           test -s out/images/boot.scr
           test -s out/images/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo
@@ -110,6 +115,7 @@ jobs:
             out/images/NEXUS-SD-IMAGES-SHA256SUMS
             out/images/Image
             out/images/*.dtb
+            out/images/nexus-extlinux.conf
             out/images/*/u-boot-sunxi-with-spl.bin
             out/images/boot.scr
             out/images/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo
