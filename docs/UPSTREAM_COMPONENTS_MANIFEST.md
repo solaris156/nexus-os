@@ -115,3 +115,12 @@ NEXUS przechowuje poniższe pliki jako dokładne kopie upstream (Git blob SHA ź
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `package/batocera/boot/uboot-anbernic-h700/sun50i-h700-anbernic-rg35xx-2024-ddr3.dts` | `external/package/nexus-uboot-h700/sun50i-h700-anbernic-rg35xx-2024-ddr3.dts` | `b6a9e5c744c8115c54ca7262acc9ea5893019b47`  |
 
 Pozostałe pliki w `external/package/nexus-uboot-h700/` (m.in. `nexus-uboot-h700.mk`, `boot.cmd`, `nexus-h700.fragment`, `tf-a/0002-allwinner-h616-psci-system-suspend.patch`) są adaptacjami NEXUS, a nie kopią 1:1. Receptura NEXUS buduje obecnie U-Boot v2026.01; upstreamowa receptura Batocera w przypiętym commicie używa v2026.04. Ta różnica jest otwartym punktem weryfikacji CI i nie może zostać pominięta.
+
+## Adaptacja HDMI/LCD dla dokładnego źródła Linux 7.3.5
+
+| Projekt | Commit źródłowy | Oryginalny plik | Plik NEXUS | Git blob SHA źródła |
+|---|---|---|---|---|
+| ROCKNIX | `74962532e9c9a92e47e7fa1d27a01b6d2ec5bd3e` | `projects/ROCKNIX/devices/H700/patches/linux/0002-rg35xx-enable-HDMI-LCD.patch` | `external/board/anbernic/rg40xx-h/linux-patches/0002-rg35xx-enable-HDMI-LCD.patch` | `a90cf21ed6d4878f348d61b73e78da49b8ab6637` |
+| Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0002-rg35xx-enable-HDMI-LCD.patch` | to samo źródło upstream | `a90cf21ed6d4878f348d61b73e78da49b8ab6637` |
+
+Aktywny plik NEXUS jest adaptacją, nie kopią 1:1: hunk 14 został dopasowany do kontekstu `sun8i_mixer.c` z Linux 7.3.5. Oryginalny plik źródłowy pozostaje zachowany bez zmian w `upstream-batocera-1to1/` (import z wcześniejszego commita Batocera). Nowy Git blob SHA adaptacji: `556a87b7281c6639b5f4ef559f8d7123b6a600e5`.
