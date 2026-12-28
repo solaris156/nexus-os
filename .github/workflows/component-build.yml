@@ -1,0 +1,83 @@
+name: Component Build — network-services
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-component-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Buildroot component test
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Buildroot host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential cpio file flex g++ gcc git \
+            libncurses-dev libssl-dev make patch perl python3 python3-pip rsync unzip wget xz-utils
+
+      - name: Cache Buildroot downloads
+        uses: actions/cache@v4
+        with:
+          path: dl
+          key: nexus-buildroot-2026.11-${{ runner.os }}-${{ hashFiles('external/package/**/*.hash', 'external/board/**/*.hash') }}
+          restore-keys: |
+            nexus-buildroot-2026.11-${{ runner.os }}-
+
+      - name: Fetch pinned Buildroot
+        run: |
+          git clone --depth 1 --branch 2026.11 \
+            https://gitlab.com/buildroot.org/buildroot.git buildroot
+
+      - name: Configure NEXUS for the RG40XX H
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p dl
+          make -C buildroot O="$GITHUB_WORKSPACE/output-buildroot" \
+            BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
+            BR2_DL_DIR="$GITHUB_WORKSPACE/dl" nexus_rg40xx_h_defconfig
+
+      - name: Build and test component
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          BUILDROOT_DIR="$GITHUB_WORKSPACE/buildroot"
+          OUTPUT_DIR="$GITHUB_WORKSPACE/output-buildroot"
+          make_args=(make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR"
+            BR2_EXTERNAL="$GITHUB_WORKSPACE/external"
+            BR2_DL_DIR="$GITHUB_WORKSPACE/dl")
+          cat >> "$OUTPUT_DIR/.config" <<'EOF'
+BR2_PACKAGE_NEXUS_SYNCTHING=y
+BR2_PACKAGE_NEXUS_FILEBROWSER=y
+BR2_PACKAGE_NEXUS_YTDLP=y
+BR2_PACKAGE_NEXUS_RCLONE=y
+BR2_PACKAGE_NEXUS_ARIA2=y
+EOF
+          "${make_args[@]}" olddefconfig
+          grep -qx 'BR2_PACKAGE_NEXUS_SYNCTHING=y' "$OUTPUT_DIR/.config"
+          grep -qx 'BR2_PACKAGE_NEXUS_FILEBROWSER=y' "$OUTPUT_DIR/.config"
+          grep -qx 'BR2_PACKAGE_NEXUS_YTDLP=y' "$OUTPUT_DIR/.config"
+          grep -qx 'BR2_PACKAGE_NEXUS_RCLONE=y' "$OUTPUT_DIR/.config"
+          grep -qx 'BR2_PACKAGE_NEXUS_ARIA2=y' "$OUTPUT_DIR/.config"
+          "${make_args[@]}" -j2 nexus-syncthing
+          echo "BUILD PASS: nexus-syncthing"
+          "${make_args[@]}" -j2 nexus-filebrowser
+          echo "BUILD PASS: nexus-filebrowser"
+          "${make_args[@]}" -j2 nexus-ytdlp
+          echo "BUILD PASS: nexus-ytdlp"
+          "${make_args[@]}" -j2 nexus-rclone
+          echo "BUILD PASS: nexus-rclone"
+          "${make_args[@]}" -j2 nexus-aria2
+          echo "BUILD PASS: nexus-aria2"
