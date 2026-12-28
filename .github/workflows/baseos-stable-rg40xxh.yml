@@ -1,0 +1,61 @@
+name: BaseOS stable baseline - RG40XX H
+
+on:
+  push:
+    branches:
+      - rebase/baseos-h700-foundation
+    paths:
+      - ".gitmodules"
+      - "upstream/BaseOS"
+      - "scripts/build-baseos-rg40xxh.sh"
+      - ".github/workflows/baseos-stable-rg40xxh.yml"
+      - "docs/UPSTREAM_BASES.md"
+      - "docs/BASEOS_BUILD.md"
+  pull_request:
+    paths:
+      - ".gitmodules"
+      - "upstream/BaseOS"
+      - "scripts/build-baseos-rg40xxh.sh"
+      - ".github/workflows/baseos-stable-rg40xxh.yml"
+      - "docs/UPSTREAM_BASES.md"
+      - "docs/BASEOS_BUILD.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: baseos-stable-rg40xxh-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout NEXUS and pinned BaseOS submodule
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Check host and disk
+        run: |
+          docker info
+          df -h
+          git -C upstream/BaseOS rev-parse HEAD
+          cat upstream/BaseOS/VERSION
+
+      - name: Build and test stable RG40XX H baseline
+        run: sh ./scripts/build-baseos-rg40xxh.sh
+
+      - name: Upload tested BaseOS baseline artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseos-stable-rg40xxh-1.7.2
+          path: |
+            upstream/BaseOS/work/rg40xxh/baseos-rg40xxh-1.7.2.img.zip
+            upstream/BaseOS/work/rg40xxh/baseos-rg40xxh-1.7.2.bosupd
+            upstream/BaseOS/work/rg40xxh/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
