@@ -13,6 +13,7 @@ if command -v nexus-syncthing >/dev/null 2>&1 && nexus-syncthing status 2>/dev/n
   was_sync=1
   nexus-syncthing stop >/dev/null 2>&1 || true
 fi
+nexus-bluetooth stop >/dev/null 2>&1 || true
 sync
 echo mem >"$STATE"
 # This point is reached only after a successful resume.
