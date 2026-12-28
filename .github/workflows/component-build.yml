@@ -61,6 +61,15 @@ jobs:
           "${make_args[@]}" -j2 host-dtc linux-extract
           KERNEL_SRC="$(find "$OUTPUT_DIR/build" -maxdepth 1 -type d -name 'linux-*' -print -quit)"
           test -n "$KERNEL_SRC"
+          PATCH_DIR="$GITHUB_WORKSPACE/external/board/anbernic/rg40xx-h/dts-prerequisites"
+          # The NEXUS DTS overlays labels introduced by these three pinned H700 patches.
+          for patchfile in \
+            0140-rg35xx-2024-use-rocknix-joypad-driver.patch \
+            0150-add-forcefeedback.patch \
+            0153-enable-rgb-leds.patch; do
+            patch --batch --fuzz=0 -d "$KERNEL_SRC" -p1 --dry-run < "$PATCH_DIR/$patchfile"
+            patch --batch --fuzz=0 -d "$KERNEL_SRC" -p1 < "$PATCH_DIR/$patchfile"
+          done
           mkdir -p "$OUTPUT_DIR/dts"
           DTC="$OUTPUT_DIR/host/bin/dtc"
           DTS_DIR="$GITHUB_WORKSPACE/external/board/anbernic/rg40xx-h/dts/allwinner"

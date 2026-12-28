@@ -96,3 +96,12 @@ jobs:
               END { exit bad }
             ' "$file"
           done < <(find external/package external/board -type f -name '*.hash' -print0 2>/dev/null || true)
+
+
+      - name: Validate H700 DTS prerequisite patch files
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test -s external/board/anbernic/rg40xx-h/dts-prerequisites/0140-rg35xx-2024-use-rocknix-joypad-driver.patch
+          test -s external/board/anbernic/rg40xx-h/dts-prerequisites/0150-add-forcefeedback.patch
+          test -s external/board/anbernic/rg40xx-h/dts-prerequisites/0153-enable-rgb-leds.patch
