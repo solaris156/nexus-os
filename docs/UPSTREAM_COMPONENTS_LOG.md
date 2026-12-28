@@ -144,19 +144,18 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 - Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
 
 
-## Wpis 011 — Uniwersalny sterownik panelu MIPI: adaptacja Kconfig
+## Wpis 011 — Uniwersalny sterownik panelu MIPI: import poprawionej wersji Batocera
 
-- Status: `INTEGRATED` — adaptacja znajduje się w aktywnej serii; kolejny CI musi potwierdzić jej aplikację.
-- Projekt: Batocera Linux, commit `9d095092efac5fcda7478e77b3becdba81a01006`.
+- Status: `INTEGRATED` — aktywny patch został zastąpiony nowszą, niezmodyfikowaną wersją Batocera; zastosowanie w Linux 7.3.5 i kompilacja wymagają potwierdzenia przez CI.
+- Projekt: https://github.com/batocera-linux/batocera.linux
+- Commit źródłowy nowej wersji: `0692a5b1d1e8db1fb5f1f759e9a295c75ada0732`.
 - Oryginalna ścieżka: `board/batocera/allwinner/h700/linux_patches/0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch`.
-- Git blob SHA oryginału: `a76533697f1d3d70b8e21e5e2d34b02a0c23cacf`.
-- Oryginał 1:1 zachowano w `external/board/anbernic/rg40xx-h/linux-patches/upstream-batocera-1to1/0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch`.
-- Aktywny plik adaptowany: `external/board/anbernic/rg40xx-h/linux-patches/upstream/005-0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch`.
-- Nowy Git blob SHA adaptacji: `c4cd83852d298eaf6d3d0efac53e0eee4347649c`.
-- Przyczyna: upstreamowy hunk zakładał, że wpis Mantix bezpośrednio poprzedza NEC. W Linux 7.3.5 pomiędzy nimi znajduje się `DRM_PANEL_MOTOROLA_MOT`, więc stary kontekst nie pasował.
-- Zmiana: wpis `DRM_PANEL_MIPI` jest wstawiany bezpośrednio przed istniejącym `DRM_PANEL_NEC_NL8048HL11`, z zachowaniem zależności i treści opisu. Nie zmieniono kodu sterownika `panel-mipi.c`, schematu DT ani logiki obsługi panelu.
-- Poprzedni test: run `52288650060`, job `161706410361`; zatrzymany na pierwszym hunku Kconfig. Cały patch pozostaje niezweryfikowany do czasu ponownego zastosowania.
-- Korekta formatu po przeglądzie hunku: licznik zmieniono na `@@ -588,3 +588,13 @@`; 3 linie kontekstu i 10 nowych linii są zgodne z zawartością hunku.
+- Git blob SHA nowej wersji: `f659e5ab2cb2b68251b18f11b39bffa03c46d9cd`.
+- Aktywny plik NEXUS: `external/board/anbernic/rg40xx-h/linux-patches/upstream/005-0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch`.
+- Poprzedni import Batocera 1:1 z commita `9d095092efac5fcda7478e77b3becdba81a01006` pozostaje nietknięty w `upstream-batocera-1to1/0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch`, blob SHA `a76533697f1d3d70b8e21e5e2d34b02a0c23cacf`.
+- Przyczyna wymiany: poprzednia aktywna wersja odrzucała hunk Kconfig w CI runie `52288650060`, job `161706410361`. W Linux 7.3.5 między wpisami Mantix i NEC znajduje się wpis Motorola. Nowsza wersja Batocera kotwiczy zmianę przy istniejącym wpisie `DRM_PANEL_MOTOROLA_MOT` i następującym po nim `DRM_PANEL_NEC_NL8048HL11`, zgodnie z kolejnością w źródle Linux 7.3.5.
+- Zakres importu: zastąpiono aktywny plik kompletną wersją patcha z Batocera 1:1. Nie zmieniano ręcznie kodu sterownika, schematu DT ani logiki obsługi panelu.
+- Weryfikacja: porównano Kconfig hunk z dokładnym plikiem `drivers/gpu/drm/panel/Kconfig` z Linux v7.3.5; kotwice Motorola i NEC występują w tej kolejności. Pełne zastosowanie wszystkich pozostałych hunków musi potwierdzić CI.
 - Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
 
 ## Dalsze wpisy
