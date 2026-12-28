@@ -32,7 +32,7 @@ index 80ccab7b5ba7..e2039fd76b3d 100644
  		serial0 = &uart0;
  	};
  
-@@ -230,3 +230,11 @@
+@@ -230,3 +233,11 @@
 +	reg_vcc3v3_mmc2: regulator-vcc3v3-mmc2 {
 +		compatible = "regulator-fixed";
 +		enable-active-high;
