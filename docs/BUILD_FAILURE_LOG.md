@@ -54,3 +54,40 @@ Nie uznajemy tej poprawki za potwierdzoną kompilacją, dopóki nowy przebieg CI
 ## Dodatkowa kontrola 2026-12-28 — oryginał Batocera 1:1
 
 Pełny patch Batocera 0126 (serie 1/4–4/4) został zachowany bez adaptacji w `external/board/anbernic/rg40xx-h/linux-patches/upstream-batocera-1to1/0126-20241018_macroalpha82_rg35xx_add_additional_hardware_support.patch`. Git blob SHA oryginału: `4afb09aa5ba79093e8b2229cabea3cb54a11242c`. Aktywny patch 008 jest osobną adaptacją NEXUS i nie należy nakładać oryginału archiwalnego równolegle.
+
+
+## 2026-12-28 — GitHub Actions run 52297180089 / job 161734930850
+
+Przebieg: https://github.com/solaris156/nexus-os/actions/runs/52297180089/job/161734930850  
+Commit testowany przez CI: `6a94f9ba057e1e1bc6de3fa056cc20c6e39d0ff3`  
+Etap: `Extract Linux and stage built-in LCD firmware`  
+Wynik: exit code 2.
+
+### Dokładna przyczyna
+
+Patch `009-0127-enable-mmc1-for-RG35XX-2024.patch` zastosował pierwszą część do wspólnego DTS RG35XX 2024, ale nie dopasował drugiej części usuwającej właściwości MMC1 z `sun50i-h700-anbernic-rg35xx-plus.dts`:
+
+```
+Hunk #1 FAILED at 23.
+1 out of 1 hunk FAILED
+```
+
+Błąd nie dotyczył pobierania firmware ani patcha LCD. Zatrzymanie nastąpiło podczas nakładania patchy kernela.
+
+### Poprawka NEXUS
+
+- Zachowano oryginalny patch 0127 bez zmian w `linux-patches/upstream-original/009-0127-enable-mmc1-for-RG35XX-2024.patch`.
+- Aktywną adaptację ograniczono do włączenia MMC1 we wspólnym DTS RG35XX 2024.
+- Nie usuwamy węzła `mmc-pwrseq` z DTS RG35XX Plus. Plik Plus dziedziczy konfigurację kontrolera z DTS wspólnego i dodaje własną sekwencję zasilania Wi-Fi RTL8821CS.
+- Dzięki temu zachowana jest obsługa wspólnego kontrolera MMC1 oraz sekwencja zasilania Wi-Fi w wariancie Plus.
+
+### Weryfikacja
+
+- [x] Pełny log błędnego joba przeanalizowany.
+- [x] Przyczyna wskazana w konkretnym patchu i pliku DTS.
+- [x] Oryginalny patch 1:1 zachowany oddzielnie.
+- [x] Aktywna adaptacja patcha zapisana na gałęzi `test/paperplane-rg40xxh-integration`.
+- [ ] Ponowny build kernela i obrazu SD — nowy przebieg CI uruchomiony; wynik oczekuje.
+- [ ] Test Wi-Fi/SDIO oraz MMC1 na fizycznym RG40XX H — nie wykonano.
+
+Nowy commit z poprawką: `f1c1e418d7e337048517599dad7107d997e53078`. Build nie jest jeszcze uznany za udany. 
