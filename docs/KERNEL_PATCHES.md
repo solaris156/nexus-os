@@ -42,3 +42,18 @@ the existing RG40XX H Device Tree node. The same board DTS imports the
 PaperPlane second-SD-slot and GPU OPP include files. These patches are pinned
 but are not considered validated until they apply and compile against Linux
 7.3.5 and the input, SD, HDMI and GPU paths are tested on the handheld.
+
+
+## Vendored H700 upstream patch series
+
+The RG40XX H defconfig now references the NEXUS-local DE33 patch followed
+by the local directory
+`external/board/anbernic/rg40xx-h/linux-patches/upstream/`. The directory
+contains 52 patches copied from immutable Batocera and PaperPlane commits.
+Their original repository, commit and source path are recorded in the
+directory README. Numeric prefixes preserve the order from the original
+defconfig.
+
+This removes per-patch downloads from raw.githubusercontent.com and makes
+the kernel patch set available in the repository checkout. Buildroot still
+downloads the Linux source archive through its normal source mirror.
