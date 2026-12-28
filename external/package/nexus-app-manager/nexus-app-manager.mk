@@ -7,7 +7,7 @@ NEXUS_APP_MANAGER_SITE_METHOD = local
 NEXUS_APP_MANAGER_LICENSE = MIT
 NEXUS_APP_MANAGER_LICENSE_FILES = LICENSE
 NEXUS_APP_MANAGER_DEPENDENCIES = python3 sdl2 sdl2_ttf
-define NEXUS_APP_MANAGER_INSTALL_TARGET_CMDS
-	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D)/build DESTDIR=$(TARGET_DIR) install
-endef
+
+# The CMake project installs both the SDL2 UI and the CLI scripts.
+# Do not replace cmake-package's generated install commands.
 $(eval $(cmake-package))
