@@ -14,6 +14,7 @@ define NEXUS_BASE_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(NEXUS_BASE_PKGDIR)/nexus-update $(TARGET_DIR)/usr/bin/nexus-update
 	$(INSTALL) -D -m 0755 $(NEXUS_BASE_PKGDIR)/nexus-game-switcher $(TARGET_DIR)/usr/bin/nexus-game-switcher
 	$(INSTALL) -D -m 0755 $(NEXUS_BASE_PKGDIR)/nexus-led $(TARGET_DIR)/usr/bin/nexus-led
+	$(INSTALL) -D -m 0755 $(NEXUS_BASE_PKGDIR)/nexus-panel-swap $(TARGET_DIR)/usr/bin/nexus-panel-swap
 	$(INSTALL) -D -m 0755 $(NEXUS_BASE_PKGDIR)/nexus-bluetooth $(TARGET_DIR)/usr/bin/nexus-bluetooth
 	$(INSTALL) -D -m 0755 $(NEXUS_BASE_PKGDIR)/S50nexus-bluetooth $(TARGET_DIR)/etc/init.d/S50nexus-bluetooth
 	$(INSTALL) -D -m 0644 $(@D)/nexus-release $(TARGET_DIR)/etc/nexus-release
