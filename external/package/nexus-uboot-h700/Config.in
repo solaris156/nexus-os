@@ -3,4 +3,4 @@ config BR2_PACKAGE_NEXUS_UBOOT_H700
 	depends on BR2_aarch64
 	help
 	  Mainline U-Boot and TF-A for Anbernic Allwinner H700 handhelds.
-	  Builds separate LPDDR3 and LPDDR4 bootloader variants.
+	  Builds one universal SPL that detects LPDDR3/LPDDR4 and the panel revision, with dual suspend stubs and A/B slot selection.
