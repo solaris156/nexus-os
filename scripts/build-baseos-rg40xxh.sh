@@ -8,7 +8,7 @@ EXPECTED_COMMIT="7034be106eb32eee4979056f6bfa5fe63c10f75d"
 EXPECTED_VERSION="1.7.2"
 TARGET="rg40xxh"
 
-[ -d "$UPSTREAM/.git" ] || {
+[ -e "$UPSTREAM/.git" ] || {
   echo "BaseOS submodule is missing. Run: git submodule update --init --recursive" >&2
   exit 1
 }
