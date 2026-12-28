@@ -96,3 +96,22 @@ Kopie zachowane do późniejszej oceny. Nie są dołączone do aktywnej serii ke
 - Aktywne pliki: 55; zgodne Git blob SHA: 55; niezgodności: 0.
 - Archiwalne pliki PaperPlane: 13; zgodne Git blob SHA: 13; niezgodności: 0.
 - Status kompilacji i testów sprzętowych jest prowadzony osobno w `UPSTREAM_COMPONENTS_LOG.md`.
+
+## U-Boot H700 / DRAM / panel / A-B boot
+
+NEXUS przechowuje poniższe pliki jako dokładne kopie upstream (Git blob SHA źródła i kopii są identyczne).
+
+| Projekt | Commit źródłowy | Oryginalny plik | Plik NEXUS | Git blob SHA |
+|---|---|---|---|---|
+| Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `package/batocera/boot/uboot-anbernic-h700/0001-Update-dram_sun50i_h616.c.patch` | `external/package/nexus-uboot-h700/0001-Update-dram_sun50i_h616.c.patch` | `4647d9f7ceeef776ce94583facb3614947e3cd69`  |
+| Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `package/batocera/boot/uboot-anbernic-h700/0002-sunxi-axp717-charge-only-boot.patch` | `external/package/nexus-uboot-h700/0002-sunxi-axp717-charge-only-boot.patch` | `1c5c1871910c10afb0abcc6e2abcd851100d5e63`  |
+| Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `package/batocera/boot/uboot-anbernic-h700/0003-tf-a-allwinner-h616-psci-system-suspend.patch` | `external/package/nexus-uboot-h700/0003-tf-a-allwinner-h616-psci-system-suspend.patch` | `3781e4ad468b21901db89d441cc0f57bc872f708`  |
+| Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `package/batocera/boot/uboot-anbernic-h700/0004-suspend-stub-build-against-u-boot-2026.04.patch` | `external/package/nexus-uboot-h700/0004-suspend-stub-build-against-u-boot-2026.04.patch` | `da63de4cadbcc594180946ae6da5a8c20c445448`  |
+| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/loader/patches/2013-h616-memory-type-from-strap.patch` | `external/package/nexus-uboot-h700/2013-h616-memory-type-from-strap.patch` | `552eb7ac6f977ae82920995296665bd61e52c803`  |
+| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/loader/patches/2014-h700-panel-revision-from-pe6-volume-down-swaps.patch` | `external/package/nexus-uboot-h700/2014-h700-panel-revision-from-pe6-volume-down-swaps.patch` | `6b57b7a489ec53f7bb008cc070c2637ce59c55c2`  |
+| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/loader/patches/2015-ppslot-boot-control-command.patch` | `external/package/nexus-uboot-h700/2015-ppslot-boot-control-command.patch` | `4c6da9e0e33a718392c22ca082cb9ca6c79e034b`  |
+| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `packages/u-boot-sunxi/configs/anbernic_rg35xx_h700_lpddr3_defconfig` | `external/package/nexus-uboot-h700/anbernic_rg35xx_h700_lpddr3_defconfig` | `fc2cecaf5b4385e2580e859c4aa43932d0d732e6`  |
+| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `packages/u-boot-sunxi/configs/anbernic_rg35xx_h700_lpddr4_defconfig` | `external/package/nexus-uboot-h700/anbernic_rg35xx_h700_lpddr4_defconfig` | `4165029846f73f41fb89a8c39e4a104b3c17d625`  |
+| Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `package/batocera/boot/uboot-anbernic-h700/sun50i-h700-anbernic-rg35xx-2024-ddr3.dts` | `external/package/nexus-uboot-h700/sun50i-h700-anbernic-rg35xx-2024-ddr3.dts` | `b6a9e5c744c8115c54ca7262acc9ea5893019b47`  |
+
+Pozostałe pliki w `external/package/nexus-uboot-h700/` (m.in. `nexus-uboot-h700.mk`, `boot.cmd`, `nexus-h700.fragment`, `tf-a/0002-allwinner-h616-psci-system-suspend.patch`) są adaptacjami NEXUS, a nie kopią 1:1. Receptura NEXUS buduje obecnie U-Boot v2026.01; upstreamowa receptura Batocera w przypiętym commicie używa v2026.04. Ta różnica jest otwartym punktem weryfikacji CI i nie może zostać pominięta.
