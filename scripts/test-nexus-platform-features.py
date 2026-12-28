@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Static integration checks for H700 power, Bluetooth, resume, A/B and LEDs."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def read(path):
+    return (ROOT / path).read_text()
+
+def require(path, tokens):
+    content = read(path)
+    for token in tokens:
+        if token not in content:
+            raise SystemExit(f"{path}: missing {token}")
+
+def main():
+    require("external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts", [
+        "serial1 = &uart5;",
+        'compatible = "realtek,rtl8821cs-bt", "realtek,rtl8723bs-bt";',
+    ])
+    require("external/board/anbernic/rg40xx-h/linux-sun50i-h700.config", [
+        "CONFIG_BT_HCIUART=y", "CONFIG_BT_HCIUART_3WIRE=y",
+        "CONFIG_BT_HCIUART_RTL=y", "CONFIG_BT_HCIUART_SERDEV=y",
+    ])
+    require("external/configs/nexus_rg40xx_h_defconfig", [
+        "BR2_PACKAGE_BLUEZ5_UTILS=y", "BR2_PACKAGE_PIPEWIRE=y",
+        "BR2_PACKAGE_WIREPLUMBER=y", "BR2_PACKAGE_LINUX_FIRMWARE_RTL_88XX_BT=y",
+    ])
+    require("external/package/nexus-retroarch/retroarch.cfg", [
+        'network_cmd_enable = "true"', 'input_menu_toggle_gamepad_combo = "2"',
+        'savestate_auto_save = "true"', 'savestate_auto_load = "true"',
+    ])
+    require("external/package/nexus-launcher/src/main.cpp", [
+        "/userdata/system/last-game", "Wznów ostatnią grę",
+        "/usr/sbin/ppbootctl boot", "SDL_CONTROLLER_BUTTON_GUIDE",
+    ])
+    require("external/package/nexus-base/nexus-suspend", [
+        "/sys/power/mem_sleep", "deep", "echo mem",
+    ])
+    require("external/package/nexus-uboot-h700/nexus-h700.fragment", [
+        "CONFIG_SUNXI_DRAM_H616_STRAP=y", "CONFIG_SUNXI_H700_PANEL_ID=y",
+        "CONFIG_CMD_PPSLOT=y", "CONFIG_CMD_SYSBOOT=y",
+    ])
+    require("external/package/nexus-uboot-h700/nexus-uboot-h700.mk", [
+        "NEXUS_UBOOT_H700_VERSION = 2026.01",
+        "SUNXI_SUSPEND_STUB=", "SUNXI_SUSPEND_STUB2=",
+    ])
+    require("external/package/nexus-base/nexus-update", [
+        "sha256sum", "ppbootctl trial", "p2", "p4", "cmp -n",
+    ])
+    require("external/board/anbernic/rg40xx-h/genimage.cfg", [
+        "partition rootfs_a", "partition userdata", "partition rootfs_b",
+    ])
+    require("external/package/nexus-base/nexus-led", [
+        "/sys/class/leds", "heartbeat",
+    ])
+    # The current upstream RG40XX H DTS exposes discrete GPIO LEDs, not an RGB LED controller.
+    dts = read("external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts")
+    if "ledc" in dts.lower() or "aw200" in dts.lower():
+        raise SystemExit("Re-audit LED hardware: unexpected RGB controller node appeared")
+    print("NEXUS H700 feature integration checks passed.")
+
+if __name__ == "__main__":
+    main()
