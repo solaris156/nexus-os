@@ -713,7 +713,7 @@ index 5de68cbb6060..dc275d77546d 100644
 -	mixer->engine.ops = &sun8i_engine_ops;
  	mixer->engine.node = dev->of_node;
  
- 	if (of_property_present(dev->of_node, "iommus")) {
+ 	/*
 @@ -562,6 +557,11 @@ static int sun8i_mixer_bind(struct device *dev, struct device *master,
  	if (!mixer->cfg)
  		return -EINVAL;
