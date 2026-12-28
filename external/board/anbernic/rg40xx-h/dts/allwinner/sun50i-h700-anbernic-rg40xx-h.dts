@@ -48,7 +48,7 @@
 
 	/* RTL8821CS Bluetooth uses the H5 three-wire UART protocol. */
 	bluetooth {
-		compatible = "realtek,rtl8821cs-bt", "realtek,rtl8723bs-bt";
+		compatible = "realtek,rtl8723bs-bt";
 	};
 };
 
