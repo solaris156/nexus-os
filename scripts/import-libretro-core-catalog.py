@@ -17,7 +17,8 @@ COMMIT = re.compile(r"^(?:[0-9a-f]{40}|v[0-9][A-Za-z0-9._-]*)$")
 
 def load():
     with TSV.open(encoding="utf-8", newline="") as stream:
-        reader = csv.DictReader((line for line in stream if not line.startswith("#")), delimiter="\t")
+        header = stream.readline().lstrip("# ").rstrip("\n")
+        reader = csv.DictReader([header, *stream], delimiter="\t")
         if set(reader.fieldnames or []) != EXPECTED:
             raise ValueError("Unexpected TSV header")
         rows = list(reader)
