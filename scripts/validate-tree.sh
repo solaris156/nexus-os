@@ -75,6 +75,7 @@ external/package/nexus-launcher/src/sd2-folders.conf
 external/package/nexus-retroarch/Config.in
 external/package/nexus-retroarch/nexus-retroarch.mk
 external/package/nexus-retroarch/retroarch.cfg
+external/package/nexus-retroarch/030-nci-bind-loopback.patch
 external/package/nexus-retroarch/nexus-retroarch.hash
 external/package/nexus-libretro-gambatte/Config.in
 external/package/nexus-libretro-gambatte/nexus-libretro-gambatte.mk
