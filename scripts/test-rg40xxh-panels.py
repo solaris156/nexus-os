@@ -237,6 +237,11 @@ def main():
         fail("SD image builder does not package the full A/B root filesystem image")
 
     ab_boot_mk = (ROOT / "external/package/nexus-ab-boot-files/nexus-ab-boot-files.mk").read_text()
+    if "pp_panel=${panel_boot}" not in ab_boot_mk:
+        fail("extlinux APPEND does not pass the PE6 panel selection to Linux")
+    panel_swap = (ROOT / "external/package/nexus-base/nexus-panel-swap").read_text()
+    if "pp_panel=" not in panel_swap or "extlinux/panel-swap" not in panel_swap or "/dev/mmcblk0p1" not in panel_swap:
+        fail("Linux does not persist the Volume Down panel swap on BOOT")
     if "LINUX /boot/Image" not in ab_boot_mk or "panel_pe6_or_high" not in ab_boot_mk or "memory_type" not in ab_boot_mk:
         fail("A/B rootfs package does not stage the kernel and automatic panel/DRAM extlinux config")
     for dtb in (
