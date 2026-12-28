@@ -1,5 +1,8 @@
 name: Kernel patch diagnostics — H700
 on:
+  push:
+    branches:
+      - component/kernel-h700
   workflow_dispatch:
 permissions:
   contents: read
