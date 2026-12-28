@@ -14,4 +14,5 @@ source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-filebrowser/Config.in"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-ytdlp/Config.in"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-rclone/Config.in"
 source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-aria2/Config.in"
+source "$BR2_EXTERNAL_NEXUS_PATH/package/nexus-rocknix-joypad/Config.in"
 endmenu

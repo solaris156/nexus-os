@@ -1,0 +1,25 @@
+name: Component CI — gamepad-h700
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate source, patch and package metadata
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test -s external/package/nexus-rocknix-joypad/Config.in
+          test -s external/package/nexus-rocknix-joypad/nexus-rocknix-joypad.mk
+          test -s external/package/nexus-rocknix-joypad/nexus-rocknix-joypad.hash
+          test -s external/board/anbernic/rg40xx-h/patches/0001-adc-keys-rocknix-joypad.patch
+          grep -q 'DEVICE=H700' external/package/nexus-rocknix-joypad/nexus-rocknix-joypad.mk
+          grep -q 'EXPORT_SYMBOL(joypad_input_g)' external/board/anbernic/rg40xx-h/patches/0001-adc-keys-rocknix-joypad.patch
+          grep -q 'rocknix-joypad/Config.in' external/Config.in
+          awk '!/^[[:space:]]*#/ && NF { if ($1 != "sha256" || length($2) != 64 || NF < 3) exit 1 }' external/package/nexus-rocknix-joypad/nexus-rocknix-joypad.hash

@@ -1,0 +1,8 @@
+config BR2_PACKAGE_NEXUS_ROCKNIX_JOYPAD
+	bool "nexus-rocknix-joypad"
+	depends on BR2_LINUX_KERNEL
+	select BR2_PACKAGE_KMOD
+	help
+	  ROCKNIX single-ADC H700 internal gamepad driver for Anbernic RG40XX H.
+	  Requires the matching adc-keys kernel symbol patch. This package is
+	  not enabled in the default NEXUS image until DTS and hardware tests pass.

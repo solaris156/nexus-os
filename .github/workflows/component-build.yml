@@ -1,0 +1,53 @@
+name: Component Build — gamepad-h700
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nexus-component-build-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Buildroot host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential cpio file flex g++ gcc git libncurses-dev libssl-dev make patch perl python3 rsync unzip wget xz-utils
+      - name: Cache downloads
+        uses: actions/cache@v4
+        with:
+          path: dl
+          key: nexus-buildroot-2026.11-${{ runner.os }}-${{ hashFiles('external/package/**/*.hash', 'external/board/**/*.hash') }}
+          restore-keys: |
+            nexus-buildroot-2026.11-${{ runner.os }}-
+      - name: Fetch Buildroot 2026.11
+        run: git clone --depth 1 --branch 2026.11 https://gitlab.com/buildroot.org/buildroot.git buildroot
+      - name: Configure NEXUS and select only the joypad kernel patch
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p dl
+          make -C buildroot O="$GITHUB_WORKSPACE/output-buildroot" BR2_EXTERNAL="$GITHUB_WORKSPACE/external" BR2_DL_DIR="$GITHUB_WORKSPACE/dl" nexus_rg40xx_h_defconfig
+          sed -i "s|^BR2_LINUX_KERNEL_PATCH=.*|BR2_LINUX_KERNEL_PATCH=\"$GITHUB_WORKSPACE/external/board/anbernic/rg40xx-h/patches/0001-adc-keys-rocknix-joypad.patch\"|" output-buildroot/.config
+          make -C buildroot O="$GITHUB_WORKSPACE/output-buildroot" BR2_EXTERNAL="$GITHUB_WORKSPACE/external" BR2_DL_DIR="$GITHUB_WORKSPACE/dl" olddefconfig
+          grep -Fq '0001-adc-keys-rocknix-joypad.patch' output-buildroot/.config
+          grep -qx 'CONFIG_KEYBOARD_ADC=y' external/board/anbernic/rg40xx-h/linux-sun50i-h700.config
+      - name: Build patched kernel
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          make -C buildroot O="$GITHUB_WORKSPACE/output-buildroot" BR2_EXTERNAL="$GITHUB_WORKSPACE/external" BR2_DL_DIR="$GITHUB_WORKSPACE/dl" -j2 linux
+          test -s output-buildroot/images/Image
+          grep -q 'joypad_input_g' output-buildroot/build/linux-*/Module.symvers
+      - name: Build H700 joypad module
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          make -C buildroot O="$GITHUB_WORKSPACE/output-buildroot" BR2_EXTERNAL="$GITHUB_WORKSPACE/external" BR2_DL_DIR="$GITHUB_WORKSPACE/dl" -j2 nexus-rocknix-joypad
+          find output-buildroot/target/lib/modules -type f -name 'rocknix-singleadc-joypad.ko' | grep -q .
+          echo "BUILD PASS: patched Linux 7.3.5 + ROCKNIX H700 joypad module"
