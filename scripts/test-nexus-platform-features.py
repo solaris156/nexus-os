@@ -51,6 +51,9 @@ def main():
         "/usr/sbin/ppbootctl boot", "SDL_CONTROLLER_BUTTON_GUIDE",
         "Nie udało się uruchomić emulatora.",
     ])
+    require("external/package/nexus-launcher/src/systems.conf", [
+        "ports|Porty gier PortMaster||.sh",
+    ])
     if "else if (button == SDL_CONTROLLER_BUTTON_B) powerConfirm = true;" in launcher:
         raise SystemExit("B must navigate back, not request poweroff")
     if 'system.id == "resume" || system.id == "apps" || system.id == "portmaster"' not in launcher:
