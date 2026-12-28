@@ -590,10 +590,14 @@ Assisted-by: Claude:claude-opus-5
  };
 --- a/drivers/gpu/drm/sun4i/sun8i_tcon_top.h
 +++ b/drivers/gpu/drm/sun4i/sun8i_tcon_top.h
-@@ -36,1 +36,3 @@
- 	unsigned int			tcon_map;
+@@ -32,6 +32,8 @@ struct sun8i_tcon_top {
+ 	struct clk_hw_onecell_data	*clk_data;
+ 	void __iomem			*regs;
+ 	struct reset_control		*rst;
 +	bool				system_pm;
 +	bool				suspended;
+ 
+ 	unsigned int			tcon_map;
 --- a/drivers/gpu/drm/sun4i/sunxi_engine.h
 +++ b/drivers/gpu/drm/sun4i/sunxi_engine.h
 @@ -144,6 +144,18 @@
