@@ -34,3 +34,20 @@ ALSA library and command-line tools are included. For diagnostics:
 
 The actual codec, mixer controls, speaker output and headphone jack must be
 validated on the handheld before defining default volume and audio routing.
+
+
+## Bluetooth audio RTL8821CS
+
+NEXUS włącza kernelowy serdev/H5 dla RTL8821CS na UART5, firmware
+`rtl8821cs_fw.bin`, BlueZ, PipeWire oraz WirePlumber. Kontrola:
+
+```sh
+nexus-bluetooth status
+nexus-bluetooth pair
+nexus-bluetooth audio
+```
+
+W `bluetoothctl` użyj `agent on`, `default-agent`, `scan on`,
+`pair MAC`, `trust MAC`, `connect MAC`. Wynik audio sprawdź przez
+`wpctl status`. Działanie A2DP i ponowne łączenie po deep suspend wymagają
+testu na fizycznej konsoli.
