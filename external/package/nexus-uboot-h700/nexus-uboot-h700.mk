@@ -62,14 +62,14 @@ NEXUS_UBOOT_H700_BOARDS = anbernic_rg35xx_h700:anbernic_rg35xx_h700_lpddr4_defco
 define NEXUS_UBOOT_H700_BUILD_CMDS
 	# Build both suspend stubs so TF-A can restore the DRAM type detected by SPL.
 	for dram in lpddr4 lpddr3; do \
-		mkdir -p $(NEXUS_UBOOT_H700_STUB_DIR)/build-${dram} && \
-		$(TARGET_MAKE_ENV) $(MAKE) -C $(NEXUS_UBOOT_H700_STUB_DIR)/build-${dram} \
+		mkdir -p $(NEXUS_UBOOT_H700_STUB_DIR)/build-$${dram} && \
+		$(TARGET_MAKE_ENV) $(MAKE) -C $(NEXUS_UBOOT_H700_STUB_DIR)/build-$${dram} \
 			-f $(NEXUS_UBOOT_H700_STUB_DIR)/Makefile \
 			SRC_DIR=$(NEXUS_UBOOT_H700_STUB_DIR) \
 			UBOOT_DIR=$(@D) \
 			ATF_DIR=$(@D)/tf-a \
-			DEFCONFIG=$(@D)/configs/anbernic_rg35xx_h700_${dram}_defconfig \
-			OUT=suspend_stub_${dram}.bin \
+			DEFCONFIG=$(@D)/configs/anbernic_rg35xx_h700_$${dram}_defconfig \
+			OUT=suspend_stub_$${dram}.bin \
 			CROSS_COMPILE="$(TARGET_CROSS)" || exit 1; \
 	done
 
