@@ -6,15 +6,20 @@ case "${1:-}" in
     exec retroarch --command "MENU_TOGGLE"
     ;;
   load)
-    [ $# -eq 3 ] || { echo "Użycie: nexus-game-switcher load <core.so> <rom>" >&2; exit 2; }
-    case "$2$3" in *'|'*) echo "Ścieżki nie mogą zawierać znaku |." >&2; exit 2 ;; esac
-    exec retroarch --command "LOAD_CONTENT $2|$3"
+    [ $# -eq 4 ] || { echo "Użycie: nexus-game-switcher load <system-id> <core.so> <rom>" >&2; exit 2; }
+    case "$2$3$4" in *'|'*|*'
+'*) echo "Argumenty nie mogą zawierać | ani znaków nowej linii." >&2; exit 2 ;; esac
+    mkdir -p /userdata/system
+    printf '%s\n%s\n' "$2" "$4" >/userdata/system/last-game
+    retroarch --command "SAVE_STATE"
+    sleep 1
+    exec retroarch --command "LOAD_CONTENT $3|$4"
     ;;
   status)
     exec retroarch --command "GET_STATUS"
     ;;
   *)
-    echo "Użycie: nexus-game-switcher {menu|status|load <core.so> <rom>}" >&2
+    echo "Użycie: nexus-game-switcher {menu|status|load <system-id> <core.so> <rom>}" >&2
     exit 2
     ;;
 esac
