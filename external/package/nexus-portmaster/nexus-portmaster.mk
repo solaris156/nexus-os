@@ -10,6 +10,12 @@ NEXUS_PORTMASTER_LICENSE = MIT
 NEXUS_PORTMASTER_LICENSE_FILES = LICENSE
 NEXUS_PORTMASTER_DEPENDENCIES = python3 sdl2
 
+# Buildroot's generic-package extraction does not handle this ZIP payload
+# consistently. Extract it explicitly into the package build directory.
+define NEXUS_PORTMASTER_EXTRACT_CMDS
+	$(UNZIP) -q $(NEXUS_PORTMASTER_DL_DIR)/$(NEXUS_PORTMASTER_SOURCE) -d $(@D)
+endef
+
 define NEXUS_PORTMASTER_ADD_LICENSE
 	cp $(NEXUS_PORTMASTER_PKGDIR)/LICENSE $(@D)/LICENSE
 endef
