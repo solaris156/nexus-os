@@ -66,6 +66,9 @@ Issues found and corrected; the corresponding retests are running:
 - Libretro FCEUmm/Gambatte recipes passed `CFLAGS`, `CXXFLAGS` and `LDFLAGS` as make command-line variables, which prevented the upstream Makefile from appending required platform defines. The recipes now pass these flags through the environment.
 - Syncthing, File Browser, yt-dlp and rclone custom extract commands used the global download directory instead of Buildroot's per-package `<PACKAGE>_DL_DIR`. The paths were corrected. The network-services build then confirmed Syncthing, File Browser and yt-dlp pass; rclone exposed a missing `host-unzip` dependency, which was added.
 - The first DTS smoke test called `dtc` directly on a source using C-preprocessor `#include`. The workflow now preprocesses the DTS with the kernel include paths before invoking `dtc`.
-- PortMaster's ZIP extraction now explicitly declares `host-unzip` as a build dependency.
+- Buildroot 2026.11 does not provide a `host-unzip` package target in this configuration. rclone and PortMaster now use Buildroot's `$(UNZIP)` helper and their package-specific download directories instead of depending on `host-unzip`.
+- The mGBA core compiled, but its CMake install rule expanded a relative `LIBRETRO_LIBDIR` to an absolute build-directory path. The recipe now installs only `mgba_libretro.so` directly into `/usr/lib/libretro`.
 
-A green result is recorded only after the current workflow run completes successfully. The remaining package/kernel/U-Boot retests must finish before those components can be considered build-validated.
+A green result is recorded only after the current workflow run completes successfully. The active Linux 7.3.5 Buildroot configuration also exposed a real patch mismatch: the configured Batocera `0002-rg35xx-enable-HDMI-LCD.patch` fails two hunks in `drivers/gpu/drm/sun4i/sun8i_mixer.c`. The kernel component workflow therefore separates a baseline Linux 7.3.5 compile (without that incompatible patch stack) from the strict Linux 7.3.10 reference patch test. The vendor patch stack must be reconciled before a full patched-kernel build can be called successful.
+
+The remaining package/kernel/U-Boot retests must finish before those components can be considered build-validated.
