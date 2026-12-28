@@ -8,6 +8,7 @@
 #include <fstream>
 #include <iostream>
 #include <cstdint>
+#include <cerrno>
 #include <string>
 #include <set>
 #include <sys/types.h>
@@ -141,6 +142,7 @@ static std::vector<std::string> folderAliases(const std::string &systemId) {
 
 static void scanRoms(SystemEntry &system) {
     system.roms.clear();
+    if (system.id == "resume" || system.id == "apps" || system.id == "portmaster") return;
     std::error_code ec;
     const fs::path userDir = fs::path("/userdata/roms") / system.id;
     fs::create_directories(userDir, ec);
@@ -279,10 +281,19 @@ static void launchGame(const SystemEntry &system, const fs::path &rom, std::stri
         return;
     }
     int status = 0;
-    waitpid(pid, &status, 0);
+    pid_t waited;
+    do {
+        waited = waitpid(pid, &status, 0);
+    } while (waited < 0 && errno == EINTR);
     std::system("/usr/bin/nexus-performance game-stop >/dev/null 2>&1");
     std::system("/usr/bin/nexus-syncthing scan >/dev/null 2>&1");
-    message = "Powrót do NEXUS OS.";
+    if (waited < 0 || (WIFEXITED(status) && WEXITSTATUS(status) == 127)) {
+        message = "Nie udało się uruchomić emulatora.";
+    } else if (WIFSIGNALED(status)) {
+        message = "Emulator zakończył działanie po sygnale.";
+    } else {
+        message = "Powrót do NEXUS OS.";
+    }
 }
 
 static void resumeLastGame(const std::vector<SystemEntry> &systems, std::string &message) {
@@ -465,7 +476,10 @@ int main() {
             if (event.type == SDL_CONTROLLERBUTTONDOWN) {
                 const auto button = event.cbutton.button;
                 if (powerConfirm) {
-                    if (button == SDL_CONTROLLER_BUTTON_A) std::system("poweroff");
+                    if (button == SDL_CONTROLLER_BUTTON_A) {
+                        std::system("sync");
+                        if (std::system("poweroff") != 0) message = "Nie udało się wyłączyć konsoli.";
+                    }
                     if (button == SDL_CONTROLLER_BUTTON_B) powerConfirm = false;
                 } else if (sleepConfirm) {
                     if (button == SDL_CONTROLLER_BUTTON_A) {
@@ -509,7 +523,6 @@ int main() {
                             inGames = true;
                         }
                     }
-                    else if (button == SDL_CONTROLLER_BUTTON_B) powerConfirm = true;
                 }
             }
         }
