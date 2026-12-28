@@ -150,6 +150,7 @@ static void scanRoms(SystemEntry &system) {
 
     const auto aliases = folderAliases(system.id);
     std::vector<fs::path> directories{userDir};
+    if (system.id != "ports") {
     for (const char *folder : {"Roms", "roms", "ROMS"}) {
         const fs::path root = fs::path("/mnt/nexus-sd2") / folder;
         if (!fs::is_directory(root, ec)) { ec.clear(); continue; }
@@ -161,11 +162,13 @@ static void scanRoms(SystemEntry &system) {
         }
         ec.clear();
     }
+    }
 
     std::set<std::string> seen;
     for (const auto &dir : directories) {
         if (!fs::is_directory(dir, ec)) { ec.clear(); continue; }
         for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
+            if (it->is_symlink(ec)) { ec.clear(); continue; }
             if (!it->is_regular_file(ec)) continue;
             const std::string ext = lower(it->path().extension().string());
             const std::string key = it->path().lexically_normal().string();
@@ -249,25 +252,45 @@ static std::string batteryStatus() {
 }
 
 static void launchGame(const SystemEntry &system, const fs::path &rom, std::string &message) {
+    const bool portScript = system.id == "ports";
     const bool standalonePsp = system.id == "psp";
     const char *executable = standalonePsp ? "/usr/bin/PPSSPPSDL" : "/usr/bin/retroarch";
-    if (!fs::exists(executable)) {
-        message = standalonePsp ? "Brak emulatora PPSSPP." : "RetroArch nie jest jeszcze zainstalowany.";
-        return;
-    }
-    if (!standalonePsp && !fs::exists(system.core)) {
-        message = "Brak rdzenia emulatora: " + system.core;
-        return;
+    if (portScript) {
+        std::error_code ec;
+        const fs::path portRoot = fs::canonical("/userdata/roms/ports", ec);
+        if (ec || fs::is_symlink(rom, ec)) {
+            message = "Nieprawidłowy katalog lub plik portu.";
+            return;
+        }
+        const fs::path script = fs::canonical(rom, ec);
+        if (ec || !fs::is_regular_file(script, ec) || script.parent_path() != portRoot ||
+            lower(script.extension().string()) != ".sh") {
+            message = "Port musi być zwykłym skryptem .sh w /userdata/roms/ports.";
+            return;
+        }
+    } else {
+        if (!fs::exists(executable)) {
+            message = standalonePsp ? "Brak emulatora PPSSPP." : "RetroArch nie jest jeszcze zainstalowany.";
+            return;
+        }
+        if (!standalonePsp && !fs::exists(system.core)) {
+            message = "Brak rdzenia emulatora: " + system.core;
+            return;
+        }
     }
     fs::create_directories("/userdata/system");
     {
         std::ofstream last("/userdata/system/last-game");
-        if (last) last << system.id << "\n" << system.core << "\n" << rom.string() << "\n";
+        if (last) last << system.id << "\n" << (portScript ? "portmaster" : system.core) << "\n" << rom.string() << "\n";
     }
     std::system("/usr/bin/nexus-performance game-start >/dev/null 2>&1");
     pid_t pid = fork();
     if (pid == 0) {
-        if (standalonePsp) {
+        if (portScript) {
+            const std::string scriptName = rom.filename().string();
+            if (chdir("/userdata/roms/ports") != 0) _exit(126);
+            execl("/bin/sh", "sh", scriptName.c_str(), static_cast<char *>(nullptr));
+        } else if (standalonePsp) {
             execl(executable, "PPSSPPSDL", rom.c_str(), static_cast<char *>(nullptr));
         } else {
             execl(executable, "retroarch", "--config",
@@ -307,7 +330,9 @@ static void resumeLastGame(const std::vector<SystemEntry> &systems, std::string 
     }
     const auto system = std::find_if(systems.begin(), systems.end(),
         [&](const SystemEntry &item) { return item.id == id; });
-    if (system == systems.end() || !fs::is_regular_file(path) || !fs::is_regular_file(core)) {
+    const bool portScript = id == "ports" && core == "portmaster";
+    if (system == systems.end() || !fs::is_regular_file(path) ||
+        (!portScript && !fs::is_regular_file(core))) {
         message = "Ostatnia gra lub jej rdzeń nie jest już dostępny.";
         return;
     }
