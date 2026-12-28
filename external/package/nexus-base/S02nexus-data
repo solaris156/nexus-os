@@ -11,12 +11,19 @@ case "$1" in
       sleep 1
       n=$((n + 1))
     done
-    if [ -b /dev/mmcblk0p3 ]; then
-      if ! grep -q ' /userdata ' /proc/mounts; then
-        mount -t ext4 -o noatime /dev/mmcblk0p3 /userdata || echo "NEXUS: nie można zamontować partycji danych użytkownika"
+    if [ ! -b /dev/mmcblk0p3 ]; then
+      echo "NEXUS: nie znaleziono partycji danych /dev/mmcblk0p3; zatrzymuję inicjalizację danych" >&2
+      exit 1
+    fi
+    if ! grep -q ' /userdata ' /proc/mounts; then
+      if ! mount -t ext4 -o noatime /dev/mmcblk0p3 /userdata; then
+        echo "NEXUS: nie można zamontować partycji danych; nie tworzę katalogów na rootfs" >&2
+        exit 1
       fi
-    else
-      echo "NEXUS: nie znaleziono partycji danych /dev/mmcblk0p3; używam systemu plików partycji głównej"
+    fi
+    if ! grep -q ' /userdata ' /proc/mounts; then
+      echo "NEXUS: /userdata nie jest zamontowane; odmawiam zapisu do partycji systemowej" >&2
+      exit 1
     fi
     mkdir -p /userdata/roms /userdata/bios /userdata/saves /userdata/states /userdata/system
     chmod 0755 /userdata /userdata/roms /userdata/bios /userdata/saves /userdata/states /userdata/system
