@@ -25,6 +25,16 @@ NEXUS OS is developed as independently reviewable components. Component branches
 | `component/portmaster` | PortMaster integration |
 | `component/emulator-catalog` | Emulator inventory, compatibility matrix and catalog tests |
 
+## CI model
+
+Each component branch has its own `.github/workflows/component-ci.yml`. It runs on pushes, pull requests and manual dispatch, and performs checks relevant to that component: required source/config files, DTS/boot-layout inputs, package recipe presence, shell syntax, hash-file formatting or emulator catalog JSON validity.
+
+The kernel branch also retains `validate-rg40xxh-patchset.yml`, which downloads the pinned Linux 7.3.10 source archive, verifies its SHA-256 and applies the imported patch series with zero fuzz. This is separate from the lighter kernel-input check.
+
+The repository-wide `validate.yml` continues to run structural validation and repository-catalog checks. The full Buildroot image workflow is separate and is not triggered by pushes to component branches; it remains an integration/build job.
+
+A passing component CI confirms only the checks actually run by that workflow. It does not prove a package compiles in the complete Buildroot image or that hardware works on a physical RG40XX H.
+
 ## Integration rules
 
 1. Keep work and commits inside the relevant component branch.
