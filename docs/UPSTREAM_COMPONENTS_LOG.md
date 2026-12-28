@@ -37,6 +37,43 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 - Ważna różnica: konfiguracja płyty Batocera wskazuje Linux 7.4.0, podczas gdy bieżąca gałąź NEXUS była przygotowywana dla Linux 7.3.5. Dlatego kopia została zachowana 1:1, ale nie została jeszcze podmieniona w aktywnej serii. Najpierw należy sprawdzić ją na dokładnym źródle kernela lub przełączyć cały zestaw kernela jako spójny upstream stack.
 - Nie oznaczono jako `INTEGRATED`, `BUILD-PASSED` ani `DEVICE-TESTED`.
 
+
+## Wpis 002 — Batocera H700: aktywna seria patchy kernela
+
+- Status: `INTEGRATED` — katalog jest wskazany przez `BR2_LINUX_KERNEL_PATCH` w konfiguracji RG40XX H; pełny build 7.3.5 jest w trakcie.
+- Projekt: https://github.com/batocera-linux/batocera.linux
+- Commit źródłowy: `9d095092efac5fcda7478e77b3becdba81a01006`
+- Oryginalna ścieżka: `board/batocera/allwinner/h700/linux_patches/`
+- Kopia w NEXUS: `external/board/anbernic/rg40xx-h/linux-patches/upstream/`
+- Zakres: 50 patchy Batocera z zachowanymi nagłówkami i kolejnością NEXUS; dotyczą m.in. GPU OPP, PWM/backlight, MIPI LCD, MMC, joypada, HDMI audio, USB OTG, zegarów, baterii i suspend.
+- Integralność: pliki aktywnej serii porównano po Git blob SHA z przypiętym drzewem źródłowym; pełna lista ścieżek i SHA znajduje się w `docs/UPSTREAM_COMPONENTS_MANIFEST.md`.
+- Licencja: zachowano oryginalne nagłówki; przed dystrybucją należy zweryfikować warunki poszczególnych patchy i zachować wymagane notices.
+- Build: patchset jest w ścieżce kompilacji Linux 7.3.5; na moment wpisu ekstrakcja/re-konfiguracja kernela trwa. Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
+
+## Wpis 003 — PaperPlaneOS: poprawki H700 i sterownik single-ADC
+
+- Status: `INTEGRATED` — pięć patchy znajduje się w aktywnym katalogu serii kernela; pełny build 7.3.5 jest w trakcie.
+- Projekt: https://github.com/PaperPlaneOS/paperplane
+- Commit źródłowy: `0ea4e485c7ed91df84a8af4f9077f150ef0f0199`
+- Oryginalna ścieżka: `chips/h700/kernel/patches/`
+- Kopia w NEXUS: `external/board/anbernic/rg40xx-h/linux-patches/upstream/`
+- Zakres: sterownik ROCKNIX single-ADC i kalibracja analogów oraz poprawki timingów panelu, orientacji RGB i MMC power-sequence.
+- Integralność: pięć aktywnych plików porównano po Git blob SHA; manifest zawiera źródłowe ścieżki i SHA.
+- Licencja: zachowano oryginalne nagłówki i autorstwo; przed dystrybucją wymagany przegląd licencji poszczególnych plików.
+- Build: nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
+
+## Wpis 004 — PaperPlaneOS: archiwum dodatkowych kandydatów H700
+
+- Status: `IMPORTED-1TO1` — kopie zachowane w archiwum, nieaktywne w konfiguracji kernela.
+- Projekt: https://github.com/PaperPlaneOS/paperplane
+- Commit źródłowy: `0ea4e485c7ed91df84a8af4f9077f150ef0f0199`
+- Oryginalna ścieżka: `chips/h700/kernel/patches/`
+- Kopia w NEXUS: `external/board/anbernic/rg40xx-h/linux-patches/paperplane-candidates/`
+- Zakres: 13 kandydatów dotyczących kontrolera TCON, kodeka audio, MMC, HDMI, I2C i GPIO keys.
+- Integralność: kopie porównano po Git blob SHA; pełny wykaz jest w manifeście.
+- Powód braku aktywacji: część zmian ma zależności sprzętowe lub może dublować aktywne poprawki. Włączanie nastąpi dopiero po wykazaniu potrzeby i testach na Linux 7.3.5.
+- Nie oznaczono jako `INTEGRATED`, `BUILD-PASSED` ani `DEVICE-TESTED`.
+
 ## Dalsze wpisy
 
 Każdy następny komponent z Batocera, ROCKNIX, KNULLI, PaperPlane lub innego projektu otrzymuje kolejny numer i pełne pochodzenie. Nie modyfikować kopii w katalogu `upstream-*-1to1`; zmiany NEXUS przechowywać oddzielnie.
