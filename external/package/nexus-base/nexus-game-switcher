@@ -11,7 +11,7 @@ case "${1:-}" in
     [ -f "$3" ] || { echo "Nie znaleziono rdzenia: $3" >&2; exit 1; }
     [ -f "$4" ] || { echo "Nie znaleziono gry: $4" >&2; exit 1; }
     mkdir -p /userdata/system
-    printf '%s\n%s\n' "$2" "$4" >/userdata/system/last-game
+    printf '%s\n%s\n%s\n' "$2" "$3" "$4" >/userdata/system/last-game
     retroarch --command "SAVE_STATE"
     sleep 1
     exec retroarch --command "LOAD_CONTENT $3|$4"
