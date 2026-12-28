@@ -39,3 +39,5 @@ each patch from raw.githubusercontent.com.
 
 After this series, NEXUS applies its local patch that binds the RetroArch
 network command interface to 127.0.0.1 only.
+
+Total: 29 pinned upstream patches.
