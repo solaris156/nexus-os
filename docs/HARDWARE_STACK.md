@@ -70,3 +70,14 @@ physical RG40XX H. Host-side integration now includes both panel firmware tables
 
 ## Upstream integration plan
 See [UPSTREAM_INTEGRATION.md](UPSTREAM_INTEGRATION.md) for the adoption matrix covering PaperPlane, ROCKNIX, Batocera, KNULLI and muOS, including features deliberately deferred until U-Boot, frontend or physical-device testing is available.
+
+
+## Nowe funkcje w gałęzi testowej
+
+- U-Boot 2026.01: automatyczne rozpoznawanie LPDDR3/LPDDR4 i rewizji panelu PE6.
+- Jeden obraz A/B: p1 BOOT, p2 SYSTEM-A, p3 USERDATA, p4 SYSTEM-B.
+- `ppbootctl` i `nexus-update`: aktualizacja rootfs z próbą i rollbackiem.
+- Deep suspend przez TF-A SRAM stub; funkcja wymaga testów wybudzania.
+- Bluetooth RTL8821CS przez serdev/H5, BlueZ i PipeWire.
+- Wznowienie ostatniej gry i menu przełączania RetroArch.
+- Sterowanie dostępnymi LED; pełne RGB nie jest opisane w aktualnym DTS.
