@@ -72,6 +72,7 @@ jobs:
           make -C buildroot O="$GITHUB_WORKSPACE/out" \
             BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
             BR2_DL_DIR="$GITHUB_WORKSPACE/dl" linux-extract
+          python3 scripts/test-upstream-mmc1.py "$GITHUB_WORKSPACE/out/build/linux-7.3.5"
           python3 scripts/install-kernel-panel-firmware.py "$GITHUB_WORKSPACE/out/build/linux-7.3.5"
           make -C buildroot O="$GITHUB_WORKSPACE/out" \
             BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
