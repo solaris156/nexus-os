@@ -12,6 +12,7 @@ NEXUS_PORTMASTER_DEPENDENCIES = python3 sdl2
 
 # Buildroot's generic-package extraction does not handle this ZIP payload
 # consistently. Extract it explicitly into the package build directory.
+# NEXUS_PORTMASTER_DL_DIR is provided by Buildroot's generic-package infrastructure.
 define NEXUS_PORTMASTER_EXTRACT_CMDS
 	$(UNZIP) -q $(NEXUS_PORTMASTER_DL_DIR)/$(NEXUS_PORTMASTER_SOURCE) -d $(@D)
 endef
