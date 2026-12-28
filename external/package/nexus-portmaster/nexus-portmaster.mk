@@ -8,7 +8,7 @@ NEXUS_PORTMASTER_SITE_METHOD = wget
 NEXUS_PORTMASTER_SOURCE = PortMaster.zip
 NEXUS_PORTMASTER_LICENSE = MIT
 NEXUS_PORTMASTER_LICENSE_FILES = LICENSE
-NEXUS_PORTMASTER_DEPENDENCIES = python3 sdl2 host-unzip
+NEXUS_PORTMASTER_DEPENDENCIES = python3 sdl2
 
 # Buildroot's generic-package extraction does not handle this ZIP payload
 # consistently. Extract it explicitly into the package build directory.
