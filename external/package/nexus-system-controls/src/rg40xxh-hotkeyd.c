@@ -12,7 +12,7 @@
 #define BL_DIR "/sys/class/backlight"
 static int menu_down, start_down;
 static struct timespec combo_start;
-static void run(const char *cmd){char buf[512];snprintf(buf,sizeof(buf),"%s >/dev/null 2>&1 &",cmd);(void)system(buf);}
+static void run(const char *cmd){char buf[512];int rc;snprintf(buf,sizeof(buf),"%s >/dev/null 2>&1 &",cmd);rc=system(buf);if(rc==-1)perror("hotkeyd: system");}
 static void brightness_step(int dir){DIR*d=opendir(BL_DIR);struct dirent*e;char path[320];FILE*f;int max=0,cur=0,step;if(!d)return;while((e=readdir(d))){if(e->d_name[0]=='.')continue;snprintf(path,sizeof(path),BL_DIR "/%s/max_brightness",e->d_name);if(!(f=fopen(path,"r")))continue;if(fscanf(f,"%d",&max)!=1)max=0;fclose(f);snprintf(path,sizeof(path),BL_DIR "/%s/brightness",e->d_name);if(!(f=fopen(path,"r")))continue;if(fscanf(f,"%d",&cur)!=1)cur=0;fclose(f);step=max/10>0?max/10:1;cur+=dir*step;if(cur<step)cur=step;if(cur>max)cur=max;if((f=fopen(path,"w"))){fprintf(f,"%d\n",cur);fclose(f);}if((f=fopen("/userdata/system/.brightness","w"))){fprintf(f,"%d\n",cur);fclose(f);}break;}closedir(d);}
 static void volume_step(int dir){run(dir>0?"/usr/bin/rg40xxh-volume up":"/usr/bin/rg40xxh-volume down");}
 static int open_devices(struct pollfd*fds){DIR*d=opendir("/dev/input");struct dirent*e;char path[288];int n=0;if(!d)return 0;while((e=readdir(d))&&n<MAX_DEVS){if(strncmp(e->d_name,"event",5))continue;snprintf(path,sizeof(path),"/dev/input/%s",e->d_name);fds[n].fd=open(path,O_RDONLY|O_NONBLOCK);if(fds[n].fd<0)continue;fds[n].events=POLLIN;n++;}closedir(d);return n;}
