@@ -1,0 +1,41 @@
+# nazwa	repo	commit	plik_so	katalog	makefile	opcje_make	typ	system	domyslnie
+fceumm	libretro/libretro-fceumm	fb919fb6fa881aaa6279b765d480220579e5c606	fceumm	.	Makefile.libretro	platform=unix	make	Nintendo NES / Famicom	y
+nestopia	libretro/nestopia	d071ee07c39b5501bb7de5122beae05e11649fc6	nestopia	libretro	Makefile	platform=unix	make	Nintendo NES / FDS	y
+quicknes	libretro/QuickNES_Core	26bb785c9deddb66a17717b21bb4e328f03ade32	quicknes	.	Makefile	platform=unix	make	Nintendo NES (szybki)	n
+gambatte	libretro/gambatte-libretro	c0d68b5558324305da54bd5d1a31af66c4b0bf5a	gambatte	.	Makefile.libretro	platform=unix	make	Game Boy / Game Boy Color	y
+gearboy	drhelius/Gearboy	c609e3382a3b39560c53d7454d47b8e66b7c5ebf	gearboy	platforms/libretro	Makefile	platform=unix	make	Game Boy / Game Boy Color	n
+mgba	libretro/mgba	0756cfb071bf1031b60777cfa02efa360a015c32	mgba	.	CMakeLists.txt		cmake	Game Boy Advance	y
+gpsp	libretro/gpsp	6d362f608b1ea758062c8a0720f921946229ecf6	gpsp	.	Makefile	platform=arm64	make	Game Boy Advance (dynarec)	y
+snes9x	libretro/snes9x	af870e0e46e02c64818d02db221040cc06d4aafc	snes9x	libretro	Makefile	platform=unix	make	Super Nintendo	y
+snes9x2010	libretro/snes9x2010	7ed573616f6d2048634d9408d73b201fe51c0cb7	snes9x2010	.	Makefile.libretro	platform=unix	make	Super Nintendo (lekki)	y
+genesis-plus-gx	libretro/Genesis-Plus-GX	51348f65738b0c75f4b8b4488fbc67645e3769af	genesis_plus_gx	.	Makefile.libretro	platform=unix	make	Sega MD / MS / GG / SG-1000 / Mega CD	y
+picodrive	libretro/picodrive	dbdec263599e9aed2a845899ee7e2c32ee74ef0c	picodrive	.	Makefile.libretro	platform=unix ARCH=aarch64	git-make	Sega 32X / MD / MS	y
+pcsx-rearmed	libretro/pcsx_rearmed	e18c57469424764a191275868fa292da5899cb42	pcsx_rearmed	.	Makefile.libretro	platform=h5	make	Sony PlayStation	y
+beetle-pce-fast	libretro/beetle-pce-fast-libretro	2e08e70fdb558ad865b738d48ffab5b03c4716e7	mednafen_pce_fast	.	Makefile	platform=unix	make	PC Engine / TurboGrafx-16 / PCE-CD	y
+beetle-supergrafx	libretro/beetle-supergrafx-libretro	9c11dcd213a79d57d2c86313971631af801f2cdc	mednafen_supergrafx	.	Makefile	platform=unix	make	PC Engine SuperGrafx	n
+beetle-wswan	libretro/beetle-wswan-libretro	4b01295838ea89e3f1355bbe4cb5cf98aa6108cd	mednafen_wswan	.	Makefile	platform=unix	make	WonderSwan / WonderSwan Color	y
+beetle-ngp	libretro/beetle-ngp-libretro	a50d5ac288a81f2104ddf43195a4efdd15c72227	mednafen_ngp	.	Makefile	platform=unix	make	Neo Geo Pocket / Color	y
+beetle-vb	libretro/beetle-vb-libretro	3d8052cfee21bf3987545edc684c37f150155d4f	mednafen_vb	.	Makefile	platform=unix	make	Virtual Boy	n
+handy	libretro/libretro-handy	bc55d462f0b2d6b073ea93dc552ebd73cec60fd1	handy	.	Makefile	platform=unix	make	Atari Lynx	y
+stella2014	libretro/stella2014-libretro	7d1361e407e63f29e52892655069e5fb4096e691	stella2014	.	Makefile	platform=unix	make	Atari 2600	y
+prosystem	libretro/prosystem-libretro	8a88014287c7a01cd568067e5a557d0a2b2a051f	prosystem	.	Makefile	platform=unix	make	Atari 7800	y
+atari800	libretro/libretro-atari800	4bbc6e4f9e78b10efded89515669251945366406	atari800	.	Makefile	platform=unix	make	Atari 5200 / 800 / XL / XE	n
+fbneo	libretro/FBNeo	88e7f4a5966d1f5f6e9a6ea889c406dce7b3d4ab	fbneo	src/burner/libretro	Makefile	platform=unix	make	Arcade (FinalBurn Neo), Neo Geo, CPS1/2/3	y
+mame2003-plus	libretro/mame2003-plus-libretro	51c91dd2c46cb7211832c9070bd9df6b74703f87	mame2003_plus	.	Makefile	platform=unix	make	Arcade (MAME 2003-Plus)	y
+flycast	flyinghead/flycast	v2.7	flycast	.	CMakeLists.txt		git-cmake	Sega Dreamcast / NAOMI / Atomiswave	y
+mupen64plus-next	libretro/mupen64plus-libretro-nx	8623e490a8773fcb6c10f424cebbdb0ac44e88ea	mupen64plus_next	.	Makefile	platform=unix ARCH=aarch64 WITH_DYNAREC=aarch64 FORCE_GLES3=1 GLES3=1 HAVE_NEON=1	make	Nintendo 64	y
+ppsspp	hrydgard/ppsspp	v2.0.2	ppsspp	.	CMakeLists.txt		git-cmake	Sony PSP	n
+dosbox-pure	libretro/dosbox-pure	e39497e7c2a32c67c26e6598dd14f6d58c384bfd	dosbox_pure	.	Makefile	platform=unix	make	MS-DOS	y
+prboom	libretro/libretro-prboom	f9da7afd6407b762b655f22b3745246420df26d9	prboom	.	Makefile	platform=unix	make	Doom (PrBoom)	y
+bluemsx	libretro/blueMSX-libretro	75de53a3c851e1e951f09add6b59314cdf06b46b	bluemsx	.	Makefile.libretro	platform=unix	make	MSX / MSX2 / ColecoVision	y
+fuse	libretro/fuse-libretro	17dc5532aa29448a764a922a1b99f57d5e308dde	fuse	.	Makefile.libretro	platform=unix	make	ZX Spectrum	n
+cap32	libretro/libretro-cap32	53ad3c3757fb8a7db1e77188248414be21ae20a0	cap32	.	Makefile	platform=unix	make	Amstrad CPC	n
+vice	libretro/vice-libretro	cd72607de795d70fee50b77b8ada053c7847ef55	vice_x64	.	Makefile	platform=unix EMUTYPE=x64	make	Commodore 64	y
+puae	libretro/libretro-uae	cf9ae8b26fdb9a8c81f49cb4cc2345df9e758c53	puae	.	Makefile	platform=unix	make	Commodore Amiga	n
+opera	libretro/opera-libretro	ad9d717a44076282f059830ddf52f716bbd844d2	opera	.	Makefile	platform=unix	make	3DO	n
+pokemini	libretro/PokeMini	132111b76343559860532a1ccc094f93f1ed5650	pokemini	.	Makefile.libretro	platform=unix	make	Pokemon Mini	n
+vecx	libretro/libretro-vecx	dccff5402a16d1ea7c112095a8e42632bf149506	vecx	.	Makefile.libretro	platform=unix HAS_GPU=0	make	Vectrex	n
+o2em	libretro/libretro-o2em	14629e951febf3ff15d3ecb47cc8b4d010e8f535	o2em	.	Makefile	platform=unix	make	Magnavox Odyssey2 / Videopac	n
+neocd	libretro/neocd_libretro	b1e04c738cb48a1dae0574b8877f6a116d270ca1	neocd	.	Makefile	platform=unix	make	Neo Geo CD	n
+freeintv	libretro/FreeIntv	73d7dc863e0cadc798c0cdf110901dd0a0ed8c36	freeintv	.	Makefile	platform=unix	make	Mattel Intellivision	n
+81	libretro/81-libretro	23d3c04f6b0ad608a70a6a958aa2164952a35444	81	.	Makefile.libretro	platform=unix	make	Sinclair ZX81	n
