@@ -226,7 +226,7 @@ diff --git a/drivers/gpu/drm/panel/Kconfig b/drivers/gpu/drm/panel/Kconfig
 index d7469c565d1..46eea1974a0 100644
 --- a/drivers/gpu/drm/panel/Kconfig
 +++ b/drivers/gpu/drm/panel/Kconfig
-@@ -588,4 +588,14 @@
+@@ -588,3 +588,13 @@
 +config DRM_PANEL_MIPI
 +	tristate "Generic MIPI-DSI/DPI(+SPI) panel"
 +	depends on OF

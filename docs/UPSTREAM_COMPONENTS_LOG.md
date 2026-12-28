@@ -144,7 +144,7 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 - Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
 
 
-## Wpis 010 — Uniwersalny sterownik panelu MIPI: adaptacja Kconfig
+## Wpis 011 — Uniwersalny sterownik panelu MIPI: adaptacja Kconfig
 
 - Status: `INTEGRATED` — adaptacja znajduje się w aktywnej serii; kolejny CI musi potwierdzić jej aplikację.
 - Projekt: Batocera Linux, commit `9d095092efac5fcda7478e77b3becdba81a01006`.
@@ -152,10 +152,11 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 - Git blob SHA oryginału: `a76533697f1d3d70b8e21e5e2d34b02a0c23cacf`.
 - Oryginał 1:1 zachowano w `external/board/anbernic/rg40xx-h/linux-patches/upstream-batocera-1to1/0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch`.
 - Aktywny plik adaptowany: `external/board/anbernic/rg40xx-h/linux-patches/upstream/005-0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch`.
-- Nowy Git blob SHA adaptacji: `a492f61792714455d6c8f1df2ec736034c714d0a`.
+- Nowy Git blob SHA adaptacji: `c4cd83852d298eaf6d3d0efac53e0eee4347649c`.
 - Przyczyna: upstreamowy hunk zakładał, że wpis Mantix bezpośrednio poprzedza NEC. W Linux 7.3.5 pomiędzy nimi znajduje się `DRM_PANEL_MOTOROLA_MOT`, więc stary kontekst nie pasował.
 - Zmiana: wpis `DRM_PANEL_MIPI` jest wstawiany bezpośrednio przed istniejącym `DRM_PANEL_NEC_NL8048HL11`, z zachowaniem zależności i treści opisu. Nie zmieniono kodu sterownika `panel-mipi.c`, schematu DT ani logiki obsługi panelu.
 - Poprzedni test: run `52288650060`, job `161706410361`; zatrzymany na pierwszym hunku Kconfig. Cały patch pozostaje niezweryfikowany do czasu ponownego zastosowania.
+- Korekta formatu po przeglądzie hunku: licznik zmieniono na `@@ -588,3 +588,13 @@`; 3 linie kontekstu i 10 nowych linii są zgodne z zawartością hunku.
 - Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
 
 ## Dalsze wpisy

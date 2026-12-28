@@ -12,7 +12,7 @@ Katalog aktywny: `external/board/anbernic/rg40xx-h/linux-patches/upstream/`. Jes
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0008-v8_20260804_james_hilliard1_introduce_allwinner_h616_pwm_controller.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/002-0008-v8_20260804_james_hilliard1_introduce_allwinner_h616_pwm_controller.patch` | `52114d36954ab95d9a6c753de32139d347077fc9`  |
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0010-rg35xx-enable-pwm-backlight.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/003-0010-rg35xx-enable-pwm-backlight.patch` | `476cd03b7393d7b7f69ddba1e6b1d4e6991ff55c` **ADAPTACJA NEXUS** |
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0040-Revert-usb-musb-Fix-hardware-lockup-on-first-Rx-endp.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/004-0040-Revert-usb-musb-Fix-hardware-lockup-on-first-Rx-endp.patch` | `ea55d3cc930ca5557cee39a37ad9ae3c11584b27`  |
-| Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/005-0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch` | `a492f61792714455d6c8f1df2ec736034c714d0a` **ADAPTACJA NEXUS** |
+| Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/005-0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch` | `c4cd83852d298eaf6d3d0efac53e0eee4347649c` **ADAPTACJA NEXUS** |
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0111-rg35xx-2024-use-panel-mipi-dpi-spi-driver.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/006-0111-rg35xx-2024-use-panel-mipi-dpi-spi-driver.patch` | `142a77a6df87db78c815de0114498c304d5e6a69`  |
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0124-battery-name.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/007-0124-battery-name.patch` | `a9a07e18356a48b6c207041842d454d5151698b1`  |
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0126-20241018_macroalpha82_rg35xx_add_additional_hardware_support.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/008-0126-20241018_macroalpha82_rg35xx_add_additional_hardware_support.patch` | `4afb09aa5ba79093e8b2229cabea3cb54a11242c`  |
@@ -174,3 +174,12 @@ Oryginał 1:1 jest zachowany oddzielnie. Aktywna wersja w `upstream/` zawiera wy
 Aktualny blob SHA aktywnej adaptacji PWM po korekcie liczników hunku: `476cd03b7393d7b7f69ddba1e6b1d4e6991ff55c`. Oryginał 1:1 w archiwum pozostaje `f235dfe764345c32c6e9e3101d20382c4babb7de`.
 
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream-batocera-1to1/0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch` | `a76533697f1d3d70b8e21e5e2d34b02a0c23cacf` |
+
+## ROCKNIX RG40XX H DTS — zachowane oryginały 1:1
+
+Źródło: ROCKNIX commit `74962532e9c9a92e47e7fa1d27a01b6d2ec5bd3e`. Oba pliki są archiwalne i nie nadpisują aktywnych DTS NEXUS.
+
+| Oryginalny plik ROCKNIX | Plik NEXUS | Git blob SHA |
+|---|---|---|
+| `projects/ROCKNIX/devices/H700/linux/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts` | `external/board/anbernic/rg40xx-h/dts/upstream-rocknix-1to1/sun50i-h700-anbernic-rg40xx-h.dts` | `a34b784ac37f2c1d37540d114740d6cf52d53fbd` |
+| `projects/ROCKNIX/devices/H700/linux/dts/allwinner/sun50i-h700-anbernic-rg40xx-h-v2-panel.dts` | `external/board/anbernic/rg40xx-h/dts/upstream-rocknix-1to1/sun50i-h700-anbernic-rg40xx-h-v2-panel.dts` | `36c87d48eed20596939abcb37b6173fdca39055e` |
