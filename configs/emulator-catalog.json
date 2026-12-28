@@ -1,0 +1,419 @@
+{
+  "schema_version": 1,
+  "device": "Anbernic RG40XX H",
+  "soc": "Allwinner H700 / ARM64 Cortex-A53 / Mali-G31 MP2",
+  "memory_mb": 1024,
+  "policy": {
+    "meaning": "Katalog kandydatów do integracji i walidacji. Nie oznacza, że emulatory są już wbudowane ani że wszystkie gry osiągają pełną prędkość.",
+    "install": "Pakiety i rdzenie instalowane w obrazie lub opcjonalnie; procesy uruchamiane wyłącznie na żądanie.",
+    "validation": "Każdy emulator wymaga kompilacji AArch64, testów kontrolera, obrazu, dźwięku, zapisów i wydajności na fizycznym RG40XX H."
+  },
+  "tiers": {
+    "A": "Oczekiwane jako podstawowy zestaw; nadal wymagają testów wersji i gier.",
+    "B": "Zależne od emulatora, ustawień i konkretnej gry; testować per tytuł.",
+    "C": "Eksperymentalne; brak obietnicy płynnej emulacji."
+  },
+  "systems": [
+    {
+      "system": "Atari 2600/7800",
+      "tier": "A",
+      "candidates": [
+        "Stella",
+        "ProSystem"
+      ],
+      "cores": [
+        "libretro-stella",
+        "libretro-prosystem"
+      ]
+    },
+    {
+      "system": "Atari Lynx",
+      "tier": "A",
+      "candidates": [
+        "Handy"
+      ],
+      "cores": [
+        "libretro-handy"
+      ]
+    },
+    {
+      "system": "NES/Famicom",
+      "tier": "A",
+      "candidates": [
+        "FCEUmm",
+        "Nestopia",
+        "Mesen"
+      ],
+      "cores": [
+        "libretro-fceumm",
+        "libretro-nestopia",
+        "libretro-mesen"
+      ]
+    },
+    {
+      "system": "SNES/Super Famicom",
+      "tier": "A",
+      "candidates": [
+        "Snes9x",
+        "bsnes"
+      ],
+      "cores": [
+        "libretro-snes9x",
+        "libretro-bsnes"
+      ]
+    },
+    {
+      "system": "Game Boy / Game Boy Color",
+      "tier": "A",
+      "candidates": [
+        "Gambatte",
+        "SameBoy"
+      ],
+      "cores": [
+        "libretro-gambatte",
+        "libretro-sameboy"
+      ]
+    },
+    {
+      "system": "Game Boy Advance",
+      "tier": "A",
+      "candidates": [
+        "mGBA",
+        "gpSP"
+      ],
+      "cores": [
+        "libretro-mgba",
+        "libretro-gpsp"
+      ]
+    },
+    {
+      "system": "Master System / Game Gear",
+      "tier": "A",
+      "candidates": [
+        "Genesis Plus GX"
+      ],
+      "cores": [
+        "libretro-genesis-plus-gx"
+      ]
+    },
+    {
+      "system": "Mega Drive / Genesis",
+      "tier": "A",
+      "candidates": [
+        "Genesis Plus GX",
+        "PicoDrive"
+      ],
+      "cores": [
+        "libretro-genesis-plus-gx",
+        "libretro-picodrive"
+      ]
+    },
+    {
+      "system": "Sega CD / Mega CD",
+      "tier": "A",
+      "candidates": [
+        "PicoDrive",
+        "Genesis Plus GX"
+      ],
+      "cores": [
+        "libretro-picodrive",
+        "libretro-genesis-plus-gx"
+      ]
+    },
+    {
+      "system": "Sega 32X",
+      "tier": "B",
+      "candidates": [
+        "PicoDrive"
+      ],
+      "cores": [
+        "libretro-picodrive"
+      ]
+    },
+    {
+      "system": "PC Engine / TurboGrafx-16 / CD",
+      "tier": "A",
+      "candidates": [
+        "Beetle PCE",
+        "Mednafen PCE Fast"
+      ],
+      "cores": [
+        "libretro-beetle-pce",
+        "libretro-mednafen-pce-fast"
+      ]
+    },
+    {
+      "system": "Neo Geo Pocket / Color",
+      "tier": "A",
+      "candidates": [
+        "Beetle NeoPop"
+      ],
+      "cores": [
+        "libretro-beetle-neopop"
+      ]
+    },
+    {
+      "system": "WonderSwan / Color",
+      "tier": "A",
+      "candidates": [
+        "Beetle Cygne"
+      ],
+      "cores": [
+        "libretro-beetle-cygne"
+      ]
+    },
+    {
+      "system": "Virtual Boy",
+      "tier": "A",
+      "candidates": [
+        "Beetle VB"
+      ],
+      "cores": [
+        "libretro-beetle-vb"
+      ]
+    },
+    {
+      "system": "PlayStation",
+      "tier": "A",
+      "candidates": [
+        "PCSX-ReARMed",
+        "DuckStation"
+      ],
+      "cores": [
+        "libretro-pcsx-rearmed"
+      ],
+      "standalone": [
+        "DuckStation (AArch64 build if validated)"
+      ]
+    },
+    {
+      "system": "Nintendo 64",
+      "tier": "B",
+      "candidates": [
+        "Mupen64Plus-Next",
+        "ParaLLEl N64"
+      ],
+      "cores": [
+        "libretro-mupen64plus-next",
+        "libretro-parallel-n64"
+      ]
+    },
+    {
+      "system": "Nintendo DS",
+      "tier": "B",
+      "candidates": [
+        "melonDS",
+        "DraStic (if legally and technically distributable)"
+      ],
+      "cores": [
+        "libretro-melonds"
+      ],
+      "standalone": [
+        "melonDS"
+      ]
+    },
+    {
+      "system": "Dreamcast / Naomi (selected titles)",
+      "tier": "B",
+      "candidates": [
+        "Flycast"
+      ],
+      "cores": [
+        "libretro-flycast"
+      ],
+      "standalone": [
+        "Flycast"
+      ]
+    },
+    {
+      "system": "PSP",
+      "tier": "B",
+      "candidates": [
+        "PPSSPP"
+      ],
+      "cores": [
+        "libretro-ppsspp"
+      ],
+      "standalone": [
+        "PPSSPP"
+      ]
+    },
+    {
+      "system": "Arcade",
+      "tier": "A",
+      "candidates": [
+        "FinalBurn Neo",
+        "MAME 2003-Plus",
+        "MAME 2010"
+      ],
+      "cores": [
+        "libretro-fbneo",
+        "libretro-mame2003-plus",
+        "libretro-mame2010"
+      ]
+    },
+    {
+      "system": "Arcade (newer/complex boards)",
+      "tier": "B",
+      "candidates": [
+        "MAME current"
+      ],
+      "cores": [
+        "libretro-mame"
+      ]
+    },
+    {
+      "system": "Sega Saturn",
+      "tier": "C",
+      "candidates": [
+        "YabaSanshiro",
+        "Beetle Saturn"
+      ],
+      "cores": [
+        "libretro-yabasanshiro",
+        "libretro-beetle-saturn"
+      ]
+    },
+    {
+      "system": "3DO",
+      "tier": "C",
+      "candidates": [
+        "Opera"
+      ],
+      "cores": [
+        "libretro-opera"
+      ]
+    },
+    {
+      "system": "Atari Jaguar",
+      "tier": "C",
+      "candidates": [
+        "Virtual Jaguar"
+      ],
+      "cores": [
+        "libretro-virtualjaguar"
+      ]
+    },
+    {
+      "system": "Amiga",
+      "tier": "A",
+      "candidates": [
+        "PUAE",
+        "PUAE 2021"
+      ],
+      "cores": [
+        "libretro-puae",
+        "libretro-puae2021"
+      ]
+    },
+    {
+      "system": "Commodore 64 / VIC-20 / PET",
+      "tier": "A",
+      "candidates": [
+        "VICE"
+      ],
+      "cores": [
+        "libretro-vice"
+      ]
+    },
+    {
+      "system": "ZX Spectrum",
+      "tier": "A",
+      "candidates": [
+        "Fuse"
+      ],
+      "cores": [
+        "libretro-fuse"
+      ]
+    },
+    {
+      "system": "MSX / MSX2",
+      "tier": "A",
+      "candidates": [
+        "blueMSX",
+        "fMSX"
+      ],
+      "cores": [
+        "libretro-bluemsx",
+        "libretro-fmsx"
+      ]
+    },
+    {
+      "system": "Atari ST",
+      "tier": "A",
+      "candidates": [
+        "Hatari"
+      ],
+      "cores": [
+        "libretro-hatari"
+      ]
+    },
+    {
+      "system": "DOS",
+      "tier": "A",
+      "candidates": [
+        "DOSBox Pure",
+        "DOSBox Staging"
+      ],
+      "cores": [
+        "libretro-dosbox-pure"
+      ],
+      "standalone": [
+        "DOSBox Staging"
+      ]
+    },
+    {
+      "system": "ScummVM",
+      "tier": "A",
+      "candidates": [
+        "ScummVM"
+      ],
+      "cores": [
+        "libretro-scummvm"
+      ],
+      "standalone": [
+        "ScummVM"
+      ]
+    },
+    {
+      "system": "Sharp X68000",
+      "tier": "B",
+      "candidates": [
+        "PX68k"
+      ],
+      "cores": [
+        "libretro-px68k"
+      ]
+    },
+    {
+      "system": "PC-98",
+      "tier": "B",
+      "candidates": [
+        "Neko Project II Kai"
+      ],
+      "cores": [
+        "libretro-np2kai"
+      ]
+    },
+    {
+      "system": "GameCube / Wii",
+      "tier": "C",
+      "candidates": [
+        "Dolphin (experimental AArch64 build)"
+      ],
+      "standalone": [
+        "Dolphin (experimental; performance not guaranteed)"
+      ]
+    },
+    {
+      "system": "PlayStation 2",
+      "tier": "C",
+      "candidates": [
+        "AetherSX2/NetherSX2 (availability and redistribution review required)"
+      ],
+      "standalone": [
+        "Not a supported performance target"
+      ]
+    }
+  ]
+}

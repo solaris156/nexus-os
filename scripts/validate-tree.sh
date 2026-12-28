@@ -67,6 +67,7 @@ scripts/make-sd-images.sh
 docs/HARDWARE_STACK.md
 docs/KERNEL_PATCHES.md
 docs/CORES.md
+scripts/test-emulator-catalog.py
 docs/LAUNCHER.md
 docs/NETWORK_AUDIO.md
 docs/VM_SETUP.md
@@ -107,6 +108,7 @@ python3 scripts/test-nexus-app-manager.py
 python3 scripts/test-polish-locale.py
 python3 scripts/test-battery-display.py
 python3 scripts/test-nexus-portmaster.py
+python3 scripts/test-emulator-catalog.py
 
 echo "Repository structure and shell syntax look valid."
 echo "This does not prove that the images boot on physical RG40XX H hardware."
