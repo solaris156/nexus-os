@@ -32,9 +32,17 @@ case "${1:-}" in
     ;;
   scan)
     need_cli
-    wpa_cli -i "$IFACE" scan
-    sleep 4
-    wpa_cli -i "$IFACE" scan_results
+    wpa_cli -i "$IFACE" scan >/dev/null
+    n=0
+    results=""
+    while [ "$n" -lt 10 ]; do
+      results="$(wpa_cli -i "$IFACE" scan_results 2>&1 || true)"
+      case "$results" in
+        *FAIL-BUSY*) sleep 1; n=$((n + 1)) ;;
+        *) break ;;
+      esac
+    done
+    printf '%s\n' "$results"
     ;;
   disconnect)
     need_cli
@@ -51,10 +59,15 @@ case "${1:-}" in
       exit 2
     fi
     ssid="$2"
+    [ -t 0 ] || { echo "Połączenie wymaga terminala do bezpiecznego podania hasła." >&2; exit 1; }
+    restore_terminal() { stty echo 2>/dev/null || true; }
+    trap 'restore_terminal' EXIT
+    trap 'exit 130' HUP INT TERM
     printf "Hasło Wi-Fi (puste dla sieci otwartej): "
     stty -echo
     IFS= read -r password
-    stty echo
+    restore_terminal
+    trap - EXIT HUP INT TERM
     printf '\n'
 
     id="$(wpa_cli -i "$IFACE" add_network | tail -n 1)"
@@ -72,8 +85,17 @@ case "${1:-}" in
     unset password psk_q
     wpa_cli -i "$IFACE" enable_network "$id" >/dev/null
     wpa_cli -i "$IFACE" save_config >/dev/null
-    sleep 6
-    if wpa_cli -i "$IFACE" status | grep -q '^wpa_state=COMPLETED'; then
+    connected=0
+    n=0
+    while [ "$n" -lt 20 ]; do
+      if wpa_cli -i "$IFACE" status 2>/dev/null | grep -q '^wpa_state=COMPLETED'; then
+        connected=1
+        break
+      fi
+      sleep 1
+      n=$((n + 1))
+    done
+    if [ "$connected" -eq 1 ]; then
       if [ -s "/run/udhcpc.$IFACE.pid" ]; then
         kill "$(cat "/run/udhcpc.$IFACE.pid")" 2>/dev/null || true
       fi
