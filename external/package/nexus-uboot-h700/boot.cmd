@@ -1,32 +1,10 @@
-# NEXUS OS H700 boot script.
-# The selected h700_model must match the installed LCD panel revision.
-setenv h700_model rg40xx-h
-setenv h700_dram lpddr4
-if load ${devtype} ${devnum}:${distro_bootpart} ${ramdisk_addr_r} nexus-boot.conf; then
-	env import -t -r ${ramdisk_addr_r} ${filesize} h700_model h700_dram
+# NEXUS OS universal H700 boot script. The main boot policy is also
+# compiled into U-Boot's CONFIG_BOOTCOMMAND; this script is a recovery path.
+ppslot select mmc 0
+if sysboot mmc 0:1 any ${scriptaddr} /extlinux/extlinux.conf; then
+    echo "NEXUS: kernel returned; trying the known-good slot"
+    if ppslot other; then
+        sysboot mmc 0:1 any ${scriptaddr} /extlinux/extlinux.conf
+    fi
 fi
-
-setenv nexus_dtb sun50i-h700-anbernic-${h700_model}.dtb
-if test ! -e ${devtype} ${devnum}:${distro_bootpart} ${nexus_dtb}; then
-	echo "Missing DTB for h700_model=${h700_model}"
-	echo "Use rg40xx-h or rg40xx-h-v2-panel in nexus-boot.conf"
-	reset
-fi
-
-load ${devtype} ${devnum}:${distro_bootpart} ${fdt_addr_r} ${nexus_dtb}
-fdt addr ${fdt_addr_r}
-fdt resize 8192
-
-# The DDR3 overlay is applied only to the LPDDR3 image.
-if test "${h700_dram}" = "lpddr3"; then
-	if load ${devtype} ${devnum}:${distro_bootpart} ${fdtoverlay_addr_r} sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo; then
-		fdt apply ${fdtoverlay_addr_r}
-	else
-		echo "Missing DDR3 device-tree overlay"
-		reset
-	fi
-fi
-
-load ${devtype} ${devnum}:${distro_bootpart} ${kernel_addr_r} Image
-setenv bootargs "root=/dev/mmcblk0p2 rootwait rw console=ttyS0,115200 loglevel=4"
-booti ${kernel_addr_r} - ${fdt_addr_r}
+run distro_bootcmd
