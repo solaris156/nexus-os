@@ -52,3 +52,20 @@ A passing component CI confirms only the checks actually run by that workflow. I
 All component branches were created from NEXUS OS `develop` at commit
 `29773122a96bb25b417df1bad7f2b3546dda4cd6`. The kernel component subsequently
 received the isolated patch-validation workflow and the checksum parser fix.
+
+## First isolated build results
+
+The initial component build workflows are being used to find and fix real recipe/build issues. Confirmed successful runs:
+
+- `component/nexus-base`: Buildroot package `nexus-base` compiled and installed successfully (Actions run `52402406352`).
+- `component/boot-layout`: host image tools compiled; the production image assembly script created synthetic LPDDR3 and LPDDR4 image candidates (run `52402455204`). These are test fixtures, not flashable firmware.
+- `component/emulator-catalog`: JSON schema-shape, unique IDs, category references and status values validated (run `52402461305`).
+
+Issues found and corrected; the corresponding retests are running:
+
+- Libretro FCEUmm/Gambatte recipes passed `CFLAGS`, `CXXFLAGS` and `LDFLAGS` as make command-line variables, which prevented the upstream Makefile from appending required platform defines. The recipes now pass these flags through the environment.
+- Syncthing, File Browser, yt-dlp and rclone custom extract commands used the global download directory instead of Buildroot's per-package `<PACKAGE>_DL_DIR`. The paths were corrected. The network-services build then confirmed Syncthing, File Browser and yt-dlp pass; rclone exposed a missing `host-unzip` dependency, which was added.
+- The first DTS smoke test called `dtc` directly on a source using C-preprocessor `#include`. The workflow now preprocesses the DTS with the kernel include paths before invoking `dtc`.
+- PortMaster's ZIP extraction now explicitly declares `host-unzip` as a build dependency.
+
+A green result is recorded only after the current workflow run completes successfully. The remaining package/kernel/U-Boot retests must finish before those components can be considered build-validated.
