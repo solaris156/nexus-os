@@ -33,6 +33,9 @@ def main():
     require("external/package/nexus-retroarch/nexus-retroarch.mk", [
         "--enable-networking",
     ])
+    retroarch_mk = (ROOT / "external/package/nexus-retroarch/nexus-retroarch.mk").read_text()
+    if "raw.githubusercontent.com" in retroarch_mk or "NEXUS_RETROARCH_PATCH =" in retroarch_mk:
+        raise SystemExit("RetroArch patches must be local package files, not raw GitHub downloads")
     require("external/package/nexus-retroarch/030-nci-bind-loopback.patch", [
         'socket_init((void**)&res, port, "127.0.0.1"',
     ])
