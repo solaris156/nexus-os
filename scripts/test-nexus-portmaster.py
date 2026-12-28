@@ -30,6 +30,18 @@ class Tests(unittest.TestCase):
         self.assertEqual(env["SDL_VIDEODRIVER"], "kmsdrm")
         self.assertEqual(env["SDL_AUDIODRIVER"], "alsa")
 
+    def test_backend_timeout_is_reported(self):
+        with tempfile.TemporaryDirectory() as temp:
+            fake = Path(temp) / "harbourmaster"
+            fake.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            fake.chmod(0o755)
+            timeout = __import__("subprocess").TimeoutExpired([str(fake)], APP.COMMAND_TIMEOUT)
+            with patch.object(APP, "BACKEND", fake), patch.object(APP.subprocess, "run", side_effect=timeout) as run:
+                with self.assertRaises(APP.PortError) as error:
+                    APP.run_tool(fake, "update")
+            self.assertIn("nie odpowiedział", str(error.exception))
+            self.assertEqual(run.call_args.kwargs["timeout"], APP.COMMAND_TIMEOUT)
+
     def test_backend_command_delegation(self):
         with tempfile.TemporaryDirectory() as temp:
             fake = Path(temp) / "harbourmaster"
