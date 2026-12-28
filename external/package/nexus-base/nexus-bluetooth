@@ -47,7 +47,7 @@ stop_stack() {
   done
 }
 case "${1:-status}" in
-  start) rm -f "$DISABLED"; start_stack ;;
+  start) start_stack ;;
   stop) stop_stack ;;
   enable) rm -f "$DISABLED"; start_stack ;;
   disable) mkdir -p "$(dirname "$DISABLED")"; : >"$DISABLED"; stop_stack ;;
@@ -56,9 +56,11 @@ case "${1:-status}" in
     start_stack
     exec bluetoothctl ;;
   connect)
+    start_stack
     [ $# -eq 2 ] || { echo "Użycie: nexus-bluetooth connect AA:BB:CC:DD:EE:FF" >&2; exit 2; }
     bluetoothctl connect "$2" ;;
   disconnect)
+    start_stack
     [ $# -eq 2 ] || { echo "Użycie: nexus-bluetooth disconnect AA:BB:CC:DD:EE:FF" >&2; exit 2; }
     bluetoothctl disconnect "$2" ;;
   status)
@@ -68,6 +70,7 @@ case "${1:-status}" in
     ;;
   audio)
     export XDG_RUNTIME_DIR="$RUNTIME"
+    export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
     wpctl status ;;
   *) echo "Użycie: nexus-bluetooth {start|stop|enable|disable|restart|pair|scan|connect MAC|disconnect MAC|status|audio}" >&2; exit 2 ;;
 esac
