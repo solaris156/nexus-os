@@ -85,7 +85,7 @@ define NEXUS_UBOOT_H700_BUILD_CMDS
 	# One universal SPL: identify LPDDR3/LPDDR4 before DRAM training and expose the result to extlinux.
 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) $(NEXUS_UBOOT_H700_MAKE_OPTS) mrproper
 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) $(NEXUS_UBOOT_H700_MAKE_OPTS) anbernic_rg35xx_h700_lpddr4_defconfig
-	$(@D)/scripts/kconfig/merge_config.sh -m -O $(@D) $(@D)/.config $(NEXUS_UBOOT_H700_PKGDIR)/nexus-h700.fragment
+	$(@D)/scripts/kconfig/merge_config.sh -m -O $(@D) $(@D)/.config $(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-uboot-h700/nexus-h700.fragment
 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) $(NEXUS_UBOOT_H700_MAKE_OPTS) olddefconfig
 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) $(NEXUS_UBOOT_H700_MAKE_OPTS)
 	mkdir -p $(@D)/staging/anbernic_rg35xx_h700
