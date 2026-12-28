@@ -16,7 +16,7 @@ def require(path, tokens):
 def main():
     require("external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts", [
         "serial1 = &uart5;",
-        'compatible = "realtek,rtl8821cs-bt", "realtek,rtl8723bs-bt";',
+        'compatible = "realtek,rtl8723bs-bt";',
     ])
     require("external/board/anbernic/rg40xx-h/linux-sun50i-h700.config", [
         "CONFIG_BT_HCIUART=y", "CONFIG_BT_HCIUART_3WIRE=y",
