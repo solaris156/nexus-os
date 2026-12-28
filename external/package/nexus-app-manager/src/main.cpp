@@ -9,6 +9,10 @@
 #include <string>
 #include <sys/wait.h>
 #include <vector>
+#include <atomic>
+#include <functional>
+#include <mutex>
+#include <thread>
 
 struct Package {
     std::string id;
@@ -179,6 +183,52 @@ static std::vector<Package> refreshPackages(std::string &message) {
     return packages;
 }
 
+static std::thread taskThread;
+static std::mutex taskMutex;
+static std::atomic<bool> busy{false};
+static bool taskReady = false;
+static std::vector<Package> taskPackages;
+static std::string taskMessage;
+
+static void startTask(std::function<std::vector<Package>(std::string &)> work) {
+    if (busy.load()) return;
+    if (taskThread.joinable()) taskThread.join();
+    {
+        std::lock_guard<std::mutex> lock(taskMutex);
+        taskReady = false;
+    }
+    busy.store(true);
+    taskThread = std::thread([work = std::move(work)]() mutable {
+        std::string resultMessage;
+        std::vector<Package> resultPackages;
+        try {
+            resultPackages = work(resultMessage);
+        } catch (const std::exception &error) {
+            resultMessage = std::string("Operacja nie powiodła się: ") + error.what();
+        } catch (...) {
+            resultMessage = "Operacja nie powiodła się z nieznanym błędem.";
+        }
+        {
+            std::lock_guard<std::mutex> lock(taskMutex);
+            taskPackages = std::move(resultPackages);
+            taskMessage = std::move(resultMessage);
+            taskReady = true;
+        }
+        busy.store(false);
+    });
+}
+
+static void collectTask(std::vector<Package> &packages, std::string &message, int &selected) {
+    if (busy.load()) return;
+    if (taskThread.joinable()) taskThread.join();
+    std::lock_guard<std::mutex> lock(taskMutex);
+    if (!taskReady) return;
+    packages = std::move(taskPackages);
+    message = std::move(taskMessage);
+    taskReady = false;
+    selected = 0;
+}
+
 int main() {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) return 1;
     if (TTF_Init() != 0) {
@@ -226,23 +276,28 @@ int main() {
 
     bool portMode = false;
     std::string message = "Pobieranie katalogu aplikacji...";
-    std::vector<Package> packages = refreshPackages(message);
+    std::vector<Package> packages;
     int selected = 0;
     bool running = true;
-    bool busy = false;
+    startTask([](std::string &result) { return refreshPackages(result); });
 
     while (running) {
+        collectTask(packages, message, selected);
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_QUIT) running = false;
+            if (busy.load() && event.type != SDL_QUIT) continue;
             if (event.type == SDL_KEYDOWN) {
                 const auto key = event.key.keysym.sym;
                 if (key == SDLK_ESCAPE || key == SDLK_BACKSPACE) running = false;
                 else if (key == SDLK_t) {
                     portMode = !portMode;
-                    message = portMode ? "Przełączono na katalog PortMaster." : "Przełączono na katalog NEXUS.";
-                    packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
-                    selected = 0;
+                    message = portMode ? "Pobieranie katalogu PortMaster..." : "Pobieranie katalogu NEXUS...";
+                    const bool usePorts = portMode;
+                    startTask([usePorts](std::string &result) {
+                        if (usePorts) return refreshPortPackages(result);
+                        return refreshPackages(result);
+                    });
                 }
                 else if (key == SDLK_p) {
                     message = "Uruchamiam oficjalny interfejs PortMaster...";
@@ -252,24 +307,37 @@ int main() {
                 else if (key == SDLK_UP && selected > 0) --selected;
                 else if (key == SDLK_DOWN && selected + 1 < static_cast<int>(packages.size())) ++selected;
                 else if (key == SDLK_r) {
-                    message = "Odświeżanie katalogów aplikacji...";
-                    if (portMode) runCommand("nexus-ports refresh");
-                    packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
-                    selected = 0;
+                    message = "Odświeżanie katalogów...";
+                    const bool usePorts = portMode;
+                    startTask([usePorts](std::string &result) {
+                        if (usePorts) {
+                            runCommand("nexus-ports refresh");
+                            return refreshPortPackages(result);
+                        }
+                        return refreshPackages(result);
+                    });
                 } else if (key == SDLK_l && portMode && !packages.empty()) {
                     const auto runtime = packages[selected].runtime;
-                    if (safeId(runtime)) message = runCommand("nexus-ports runtime-install " + runtime).substr(0, 110);
-                    else message = "Ten port nie wymaga osobnego środowiska uruchomieniowego.";
+                    if (safeId(runtime)) {
+                        message = "Instalowanie środowiska " + runtime + "...";
+                        const currentPackages = packages;
+                        startTask([runtime, currentPackages](std::string &result) {
+                            result = runCommand("nexus-ports runtime-install " + runtime);
+                            return currentPackages;
+                        });
+                    } else message = "Ten port nie wymaga osobnego środowiska uruchomieniowego.";
                 } else if (key == SDLK_RETURN && !packages.empty()) {
                     const auto id = packages[selected].id;
                     if (safeId(id)) {
-                        busy = true;
                         message = "Instalowanie " + id + "...";
-                        const std::string result = portMode
-                            ? runCommand("nexus-ports install " + id)
-                            : runCommand("nexus-apps install " + id);
-                        message = result.substr(0, 110);
-                        busy = false;
+                        const bool usePorts = portMode;
+                        const auto currentPackages = packages;
+                        startTask([usePorts, id, currentPackages](std::string &result) {
+                            result = usePorts
+                                ? runCommand("nexus-ports install " + id)
+                                : runCommand("nexus-apps install " + id);
+                            return currentPackages;
+                        });
                     }
                 }
             }
@@ -278,9 +346,12 @@ int main() {
                 if (button == SDL_CONTROLLER_BUTTON_B) running = false;
                 else if (button == SDL_CONTROLLER_BUTTON_LEFTSHOULDER) {
                     portMode = !portMode;
-                    message = portMode ? "Przełączono na katalog PortMaster." : "Przełączono na katalog NEXUS.";
-                    packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
-                    selected = 0;
+                    message = portMode ? "Pobieranie katalogu PortMaster..." : "Pobieranie katalogu NEXUS...";
+                    const bool usePorts = portMode;
+                    startTask([usePorts](std::string &result) {
+                        if (usePorts) return refreshPortPackages(result);
+                        return refreshPackages(result);
+                    });
                 }
                 else if (button == SDL_CONTROLLER_BUTTON_Y) {
                     message = "Uruchamiam oficjalny interfejs PortMaster...";
@@ -289,26 +360,39 @@ int main() {
                 }
                 else if (button == SDL_CONTROLLER_BUTTON_START && portMode && !packages.empty()) {
                     const auto runtime = packages[selected].runtime;
-                    if (safeId(runtime)) message = runCommand("nexus-ports runtime-install " + runtime).substr(0, 110);
-                    else message = "Ten port nie wymaga osobnego środowiska uruchomieniowego.";
+                    if (safeId(runtime)) {
+                        message = "Instalowanie środowiska " + runtime + "...";
+                        const currentPackages = packages;
+                        startTask([runtime, currentPackages](std::string &result) {
+                            result = runCommand("nexus-ports runtime-install " + runtime);
+                            return currentPackages;
+                        });
+                    } else message = "Ten port nie wymaga osobnego środowiska uruchomieniowego.";
                 }
                 else if (button == SDL_CONTROLLER_BUTTON_DPAD_UP && selected > 0) --selected;
                 else if (button == SDL_CONTROLLER_BUTTON_DPAD_DOWN && selected + 1 < static_cast<int>(packages.size())) ++selected;
                 else if (button == SDL_CONTROLLER_BUTTON_X) {
-                    message = "Odświeżanie katalogów aplikacji...";
-                    if (portMode) runCommand("nexus-ports refresh");
-                    packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
-                    selected = 0;
+                    message = "Odświeżanie katalogów...";
+                    const bool usePorts = portMode;
+                    startTask([usePorts](std::string &result) {
+                        if (usePorts) {
+                            runCommand("nexus-ports refresh");
+                            return refreshPortPackages(result);
+                        }
+                        return refreshPackages(result);
+                    });
                 } else if (button == SDL_CONTROLLER_BUTTON_A && !packages.empty()) {
                     const auto id = packages[selected].id;
                     if (safeId(id)) {
-                        busy = true;
                         message = "Instalowanie " + id + "...";
-                        const std::string result = portMode
-                            ? runCommand("nexus-ports install " + id)
-                            : runCommand("nexus-apps install " + id);
-                        message = result.substr(0, 110);
-                        busy = false;
+                        const bool usePorts = portMode;
+                        const auto currentPackages = packages;
+                        startTask([usePorts, id, currentPackages](std::string &result) {
+                            result = usePorts
+                                ? runCommand("nexus-ports install " + id)
+                                : runCommand("nexus-apps install " + id);
+                            return currentPackages;
+                        });
                     }
                 }
             }
@@ -341,9 +425,10 @@ int main() {
         drawText(renderer, small, fitUtf8(small, message, 610), 14, 421, WARN);
         drawText(renderer, small, fitUtf8(small, "A: instaluj   START / L: runtime   X / R: odśwież   T / L1: zmień katalog   P / Y: PortMaster GUI   B / ESC: wróć", 610), 18, 448, MUTED);
         SDL_RenderPresent(renderer);
-        if (!busy) SDL_Delay(16);
+        SDL_Delay(16);
     }
 
+    if (taskThread.joinable()) taskThread.join();
     if (controller) SDL_GameControllerClose(controller);
     if (font) TTF_CloseFont(font);
     if (small) TTF_CloseFont(small);
