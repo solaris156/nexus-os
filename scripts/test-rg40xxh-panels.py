@@ -186,9 +186,14 @@ def main():
     if "&mmc2 {" not in sd2_dtsi or "regulator-always-on;" not in sd2_dtsi:
         fail("second SD slot power and MMC configuration are incomplete")
 
-    gpu_dtsi = (BOARD / "dts/allwinner/sun50i-h700-pp-gpu-opp.dtsi").read_text()
-    if "opp-648000000" not in gpu_dtsi or "opp-696000000" in gpu_dtsi or "opp-microvolt = <960000>;" not in gpu_dtsi:
-        fail("PaperPlane H700 GPU OPP table is incomplete")
+    gpu_patch = (ROOT / "external/board/anbernic/rg40xx-h/linux-patches/upstream/001-0007-rg35xx-add-GPU-opp.patch").read_text()
+    if "opp-648000000" not in gpu_patch or "opp-696000000" in gpu_patch:
+        fail("Batocera H700 GPU OPP patch must stop at 648 MHz")
+    board_dts = (BOARD / "dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts").read_text()
+    if '#include "sun50i-h700-pp-gpu-opp.dtsi"' in board_dts:
+        fail("duplicate GPU OPP include would redefine gpu_opp_table")
+    if "regulator-min-microvolt = <900000>;" not in board_dts or "regulator-max-microvolt = <960000>;" not in board_dts:
+        fail("GPU regulator range does not cover the selected OPP table")
 
     defconfig = (ROOT / "external/configs/nexus_rg40xx_h_defconfig").read_text()
     local_de33 = "$(BR2_EXTERNAL_NEXUS_PATH)/board/anbernic/rg40xx-h/linux-patches/0002-rg35xx-enable-HDMI-LCD.patch"
