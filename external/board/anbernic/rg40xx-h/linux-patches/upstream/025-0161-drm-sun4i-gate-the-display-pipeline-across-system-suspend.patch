@@ -590,17 +590,25 @@ Assisted-by: Claude:claude-opus-5
  };
 --- a/drivers/gpu/drm/sun4i/sun8i_tcon_top.h
 +++ b/drivers/gpu/drm/sun4i/sun8i_tcon_top.h
-@@ -32,6 +32,8 @@ struct sun8i_tcon_top {
+@@ -28,6 +28,8 @@
  	struct clk_hw_onecell_data	*clk_data;
  	void __iomem			*regs;
  	struct reset_control		*rst;
 +	bool				system_pm;
 +	bool				suspended;
  
- 	unsigned int			tcon_map;
+ 	/*
+ 	 * spinlock is used to synchronize access to same
 --- a/drivers/gpu/drm/sun4i/sunxi_engine.h
 +++ b/drivers/gpu/drm/sun4i/sunxi_engine.h
-@@ -144,6 +144,18 @@
+@@ -136,13 +136,24 @@ struct sunxi_engine {
+ 	const struct sunxi_engine_ops	*ops;
+ 
+ 	struct device_node		*node;
+ 	struct regmap			*regs;
+ 
+ 	int id;
+ 
  	struct list_head		list;
  };
  
