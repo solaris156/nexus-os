@@ -45,7 +45,7 @@ class Tests(unittest.TestCase):
         })
         lines = APP.format_port_list(raw).splitlines()
         self.assertEqual(len(lines), 1)
-        self.assertEqual(lines[0].split("\\t"), [
+        self.assertEqual(lines[0].split("\t"), [
             "2048", "2048", "Puzzle game", "aarch64", "frt_3.2.3"
         ])
 
@@ -58,7 +58,7 @@ class Tests(unittest.TestCase):
     def test_backend_timeout_is_reported(self):
         with tempfile.TemporaryDirectory() as temp:
             fake = Path(temp) / "harbourmaster"
-            fake.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+            fake.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             fake.chmod(0o755)
             timeout = __import__("subprocess").TimeoutExpired([str(fake)], APP.COMMAND_TIMEOUT)
             with patch.object(APP, "BACKEND", fake), patch.object(APP.subprocess, "run", side_effect=timeout) as run:
