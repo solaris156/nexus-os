@@ -1,0 +1,22 @@
+#!/bin/sh
+# Deep suspend through the H700 TF-A SRAM stub. Refuses s2idle-only systems.
+set -eu
+STATE=/sys/power/state
+MEM_SLEEP=/sys/power/mem_sleep
+[ -r "$STATE" ] || { echo "Brak /sys/power/state." >&2; exit 1; }
+grep -qw mem "$STATE" || { echo "Kernel nie udostępnia suspend-to-RAM." >&2; exit 1; }
+[ -r "$MEM_SLEEP" ] || { echo "Brak wyboru trybu uśpienia." >&2; exit 1; }
+grep -qw deep "$MEM_SLEEP" || { echo "Kernel nie udostępnia trybu deep; nie uruchamiam pozornego uśpienia." >&2; exit 1; }
+grep -q '\[deep\]' "$MEM_SLEEP" || echo deep >"$MEM_SLEEP"
+was_sync=0
+if command -v nexus-syncthing >/dev/null 2>&1 && nexus-syncthing status 2>/dev/null | grep -q 'Syncthing: działa'; then
+  was_sync=1
+  nexus-syncthing stop >/dev/null 2>&1 || true
+fi
+sync
+echo mem >"$STATE"
+# This point is reached only after a successful resume.
+if [ "$was_sync" -eq 1 ]; then
+  nexus-syncthing start >/dev/null 2>&1 || true
+fi
+echo "Wznowiono NEXUS OS."
