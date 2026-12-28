@@ -161,3 +161,21 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 ## Dalsze wpisy
 
 Każdy następny komponent z Batocera, ROCKNIX, KNULLI, PaperPlane lub innego projektu otrzymuje kolejny numer i pełne pochodzenie. Nie modyfikować kopii w katalogu `upstream-*-1to1`; zmiany NEXUS przechowywać oddzielnie.
+
+
+## Wpis 010 — ROCKNIX H700: oryginalne DTS Anbernic RG40XX H
+
+- Status: `IMPORTED-1TO1` — oryginalne pliki zachowane jako referencja upstream; aktywne DTS NEXUS nie zostały nadpisane.
+- Projekt: https://github.com/ROCKNIX/distribution
+- Commit źródłowy: `74962532e9c9a92e47e7fa1d27a01b6d2ec5bd3e`
+- Oryginalny plik bazowy: `projects/ROCKNIX/devices/H700/linux/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts`
+- Git blob SHA pliku bazowego: `a34b784ac37f2c1d37540d114740d6cf52d53fbd`
+- Oryginalny plik panelu V2: `projects/ROCKNIX/devices/H700/linux/dts/allwinner/sun50i-h700-anbernic-rg40xx-h-v2-panel.dts`
+- Git blob SHA pliku panelu V2: `36c87d48eed20596939abcb37b6173fdca39055e`
+- Kopie 1:1 w NEXUS:
+  - `external/board/anbernic/rg40xx-h/dts/upstream-rocknix-1to1/sun50i-h700-anbernic-rg40xx-h.dts`
+  - `external/board/anbernic/rg40xx-h/dts/upstream-rocknix-1to1/sun50i-h700-anbernic-rg40xx-h-v2-panel.dts`
+- Licencja z nagłówków źródłowych: `GPL-2.0-only OR BSD-2-Clause`; zachowano oryginalne nagłówki i informację o autorze.
+- Cel: zachować sprawdzoną konfigurację RG40XX H dla joypada, UART5, RGB LED i wariantów panelu jako dokładny punkt odniesienia do aktywnych DTS NEXUS.
+- Integracja: nie podmieniono aktywnych plików, ponieważ zawierają dodatkowe ustawienia NEXUS (m.in. parametry wejścia analogowego, aliasy, Bluetooth i HDMI). Kopie ROCKNIX pozostają nieaktywne i nie są jeszcze częścią builda.
+- Build: brak testu kompilacji dla tego archiwalnego importu; nie oznaczono jako `INTEGRATED`, `BUILD-PASSED` ani `DEVICE-TESTED`.
