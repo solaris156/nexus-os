@@ -64,6 +64,7 @@ external/package/nexus-base/nexus-bluetooth
 external/package/nexus-base/S50nexus-bluetooth
 external/package/nexus-base/nexus-game-switcher
 external/package/nexus-base/nexus-led
+external/package/nexus-base/nexus-panel-swap
 scripts/test-nexus-ota.py
 scripts/test-nexus-platform-features.py
 external/package/nexus-launcher/Config.in
@@ -150,6 +151,7 @@ sh -n external/package/nexus-base/nexus-bluetooth
 sh -n external/package/nexus-base/S50nexus-bluetooth
 sh -n external/package/nexus-base/nexus-game-switcher
 sh -n external/package/nexus-base/nexus-led
+sh -n external/package/nexus-base/nexus-panel-swap
 sh -n external/package/nexus-syncthing/nexus-syncthing
 sh -n external/package/nexus-base/nexus-wifi
 sh -n external/package/nexus-base/nexus-locale.sh
