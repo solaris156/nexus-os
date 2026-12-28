@@ -1,0 +1,53 @@
+name: Kernel patch diagnostics — H700
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Buildroot host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential cpio file flex g++ gcc git libncurses-dev libssl-dev make patch perl python3 rsync unzip wget xz-utils
+      - name: Fetch Buildroot 2026.11
+        run: git clone --depth 1 --branch 2026.11 https://gitlab.com/buildroot.org/buildroot.git buildroot
+      - name: Configure NEXUS
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p dl
+          make -C buildroot O="$GITHUB_WORKSPACE/output-buildroot" BR2_EXTERNAL="$GITHUB_WORKSPACE/external" BR2_DL_DIR="$GITHUB_WORKSPACE/dl" nexus_rg40xx_h_defconfig
+          grep -q '^BR2_LINUX_KERNEL_PATCH=' output-buildroot/.config
+          grep -q '0002-rg35xx-enable-HDMI-LCD.patch' output-buildroot/.config
+      - name: Extract and apply Linux patches, preserve rejects
+        shell: bash
+        run: |
+          set -u
+          make -C buildroot O="$GITHUB_WORKSPACE/output-buildroot" BR2_EXTERNAL="$GITHUB_WORKSPACE/external" BR2_DL_DIR="$GITHUB_WORKSPACE/dl" linux-extract
+          set +e
+          make -C buildroot O="$GITHUB_WORKSPACE/output-buildroot" BR2_EXTERNAL="$GITHUB_WORKSPACE/external" BR2_DL_DIR="$GITHUB_WORKSPACE/dl" linux-patch 2>&1 | tee kernel-patch.log
+          status=${PIPESTATUS[0]}
+          set -e
+          echo "$status" > kernel-patch-exit-code.txt
+          find output-buildroot/build/linux-* -name '*.rej' -o -name '*.orig' > kernel-reject-files.txt || true
+          while IFS= read -r f; do
+            echo "===== $f ====="
+            cat "$f"
+          done < kernel-reject-files.txt
+          echo "linux-patch exit code: $status"
+      - name: Upload kernel patch diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: h700-linux-7.3.5-patch-diagnostics
+          path: |
+            kernel-patch.log
+            kernel-patch-exit-code.txt
+            kernel-reject-files.txt
+            output-buildroot/build/linux-*/*.rej
+            output-buildroot/build/linux-*/*.orig
+          if-no-files-found: warn
