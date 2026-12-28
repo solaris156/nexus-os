@@ -34,6 +34,9 @@ def main():
         "/userdata/system/last-game", "Wznów ostatnią grę",
         "/usr/sbin/ppbootctl boot", "SDL_CONTROLLER_BUTTON_GUIDE",
     ])
+    require("external/package/nexus-base/nexus-game-switcher", [
+        "SAVE_STATE", "LOAD_CONTENT", "<system-id>",
+    ])
     require("external/package/nexus-base/nexus-suspend", [
         "/sys/power/mem_sleep", "deep", "echo mem",
     ])
