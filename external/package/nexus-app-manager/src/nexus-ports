@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 VERSION = "0.2.0"
+COMMAND_TIMEOUT = 120
 PM_DIR = Path("/userdata/system/PortMaster")
 BACKEND = PM_DIR / "harbourmaster"
 GUI = PM_DIR / "pugwash"
@@ -46,10 +47,10 @@ def run_tool(tool, *args):
     try:
         result = subprocess.run([str(tool), *args], cwd=str(PM_DIR), env=environment(),
                                 text=True, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, check=False, timeout=120)
+                                stderr=subprocess.STDOUT, check=False, timeout=COMMAND_TIMEOUT)
     except subprocess.TimeoutExpired as exc:
         partial = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-        raise PortError(f"PortMaster nie odpowiedział w ciągu 120 sekund. {partial}") from exc
+        raise PortError(f"PortMaster nie odpowiedział w ciągu {COMMAND_TIMEOUT} sekund. {partial}") from exc
     if result.returncode:
         raise PortError(result.stdout.strip() or f"Polecenie zakończyło się kodem {result.returncode}.")
     return result.stdout.strip()
