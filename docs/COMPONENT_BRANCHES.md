@@ -21,7 +21,7 @@ NEXUS OS is developed as independently reviewable components. Component branches
 | `component/network-services` | Syncthing, aria2, rclone, File Browser and yt-dlp package recipes |
 | `component/system-controls` | RG40XX H hotkeys, volume, HDMI, suspend, panel and frontend helpers imported from project-owned RG40XXH-OS |
 | `component/retroarch` | RetroArch package and configuration |
-| `component/libretro-cores` | Libretro core recipes |
+| `component/libretro-cores` | Libretro core recipes and the 40-entry pinned candidate catalog |
 | `component/ppsspp` | PPSSPP package |
 | `component/portmaster` | PortMaster integration |
 | `component/emulator-catalog` | Emulator inventory, compatibility matrix and catalog tests |
@@ -61,7 +61,8 @@ The initial component build workflows are being used to find and fix real recipe
 - `component/nexus-base`: Buildroot package `nexus-base` compiled and installed successfully (Actions run `52402406352`).
 - `component/boot-layout`: host image tools compiled; the production image assembly script created synthetic LPDDR3 and LPDDR4 image candidates (run `52402455204`). These are test fixtures, not flashable firmware.
 - `component/emulator-catalog`: JSON schema-shape, unique IDs, category references and status values validated (run `52402461305`).
-- `component/system-controls`: package `nexus-system-controls` compiled and installed successfully (run `52405521068`); shell syntax and component checks passed after correcting the CI exclusion check (run `52405660968`). The latest repeat Buildroot run is tracked separately and must finish before calling the latest commit green.
+- `component/system-controls`: package `nexus-system-controls` compiled and installed successfully (run `52405521068`); shell syntax and component checks passed (run `52405660968`). A repeat Buildroot run for the final component commit also completed successfully (run `52405660877`).
+- `component/libretro-cores`: imported the project-owned 40-entry pinned libretro core catalog and added a NEXUS-specific validator/exporter. The existing NEXUS recipes cover FCEUmm, Gambatte and mGBA; the other 37 entries remain candidates until each recipe, license, dependencies and H700 performance are audited. CI for the catalog update is pending.
 
 Issues found and corrected; the corresponding retests are running:
 
