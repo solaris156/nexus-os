@@ -19,7 +19,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path, PurePosixPath
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 DEFAULT_INDEX = "https://raw.githubusercontent.com/solaris156/nexus-os/main/repository/index.json"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 SHA_RE = re.compile(r"^[a-fA-F0-9]{64}$")
@@ -401,23 +401,34 @@ def install_package(repo, record):
         if final_dir.is_symlink():
             raise AppError("Katalog aplikacji jest dowiązaniem symbolicznym; odmowa instalacji.")
         backup = apps_dir() / (record["id"] + ".nexus-backup")
-        if backup.exists():
-            shutil.rmtree(backup)
-        if final_dir.exists():
-            os.replace(final_dir, backup)
-        try:
-            (payload / ".nexus-manifest.json").write_text(
+
+        # Build the final staging tree on the destination filesystem. The download
+        # and extraction happen under the system temp directory, which may be /tmp
+        # on another filesystem (e.g. tmpfs), so os.replace(payload, final_dir)
+        # would fail with EXDEV. Copying here keeps the final rename atomic.
+        with tempfile.TemporaryDirectory(prefix=".nexus-stage-", dir=str(apps_dir())) as install_temp:
+            staged_payload = Path(install_temp) / "payload"
+            shutil.copytree(payload, staged_payload)
+            (staged_payload / ".nexus-manifest.json").write_text(
                 json.dumps({**manifest, "installed_from": repo["id"], "package_sha256": digest},
-                           ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            os.replace(payload, final_dir)
-        except Exception:
-            if final_dir.exists():
-                shutil.rmtree(final_dir)
+                           ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+
             if backup.exists():
-                os.replace(backup, final_dir)
-            raise
-        if backup.exists():
-            shutil.rmtree(backup)
+                if backup.is_symlink() or not backup.is_dir():
+                    raise AppError("Kopia zapasowa aplikacji ma nieprawidłowy typ; odmowa nadpisania.")
+                shutil.rmtree(backup)
+            if final_dir.exists():
+                if not final_dir.is_dir():
+                    raise AppError("Docelowa ścieżka aplikacji nie jest katalogiem.")
+                os.replace(final_dir, backup)
+            try:
+                os.replace(staged_payload, final_dir)
+            except Exception:
+                if backup.exists() and not final_dir.exists():
+                    os.replace(backup, final_dir)
+                raise
+            if backup.exists():
+                shutil.rmtree(backup)
 
     print(f"Zainstalowano {record['name']} {record['version']} w {final_dir}")
 
