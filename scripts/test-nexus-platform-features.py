@@ -52,7 +52,7 @@ def main():
     require("external/package/nexus-launcher/src/main.cpp", [
         "/userdata/system/last-game", "Wznów ostatnią grę",
         "/usr/sbin/ppbootctl boot", "SDL_CONTROLLER_BUTTON_GUIDE",
-        "Nie udało się uruchomić emulatora.",
+        "Nie udało się uruchomić programu.",
     ])
     require("external/package/nexus-launcher/src/systems.conf", [
         "ports|Porty gier PortMaster||.sh",
