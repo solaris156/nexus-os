@@ -144,6 +144,7 @@ static void scanRoms(SystemEntry &system) {
     system.roms.clear();
     if (system.id == "resume" || system.id == "apps" || system.id == "portmaster") return;
     std::error_code ec;
+    if (!fs::is_directory("/userdata/system")) return;
     const fs::path userDir = fs::path("/userdata/roms") / system.id;
     fs::create_directories(userDir, ec);
 
