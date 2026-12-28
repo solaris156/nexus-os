@@ -52,7 +52,7 @@ Uwzględnione grupy:
 Skrypt pobiera Buildroot 2026.11, kompiluje kernel, rootfs, uniwersalny U-Boot i składa jeden obraz:
 - nexus-os-rg40xx-h-universal-ab.img (p1 BOOT, p2 SYSTEM-A, p3 USERDATA, p4 SYSTEM-B)
 
-Aktualizację nieaktywnego rootfs przygotowuje polecenie `nexus-update install <plik-lub-https-url> <sha256>`. Nie aktualizuje ono U-Boot ani partycji BOOT.
+Aktualizację nieaktywnego slotu systemowego (kernel, DTB i rootfs) przygotowuje polecenie `nexus-update install <plik-lub-https-url> <sha256>`. Nie aktualizuje ono U-Boot ani partycji BOOT.
 
 Domyślnie używa dwóch zadań równoległych i katalogu `~/nexus-work`.
 Można zmienić katalog przez `NEXUS_WORKDIR` i liczbę zadań przez `JOBS`.
