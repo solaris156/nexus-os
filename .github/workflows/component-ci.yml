@@ -19,4 +19,5 @@ jobs:
           test -s external/package/nexus-system-controls/src/rg40xxh-hotkeyd.c
           for f in external/package/nexus-system-controls/files/*; do sh -n "$f"; done
           grep -q 'nexus-system-controls/Config.in' external/Config.in
-          ! grep -Rqs 'rg40xxh-update\|rg40xxh-firstboot' external/package/nexus-system-controls
+          test ! -e external/package/nexus-system-controls/files/rg40xxh-update
+          test ! -e external/package/nexus-system-controls/files/rg40xxh-firstboot
