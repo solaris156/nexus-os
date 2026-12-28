@@ -10,6 +10,8 @@
 #include <sys/wait.h>
 #include <vector>
 #include <atomic>
+#include <cstring>
+#include <exception>
 #include <functional>
 #include <mutex>
 #include <thread>
@@ -90,9 +92,20 @@ static std::string runCommand(const std::string &command) {
     FILE *pipe = popen((command + " 2>&1").c_str(), "r");
     if (!pipe) return "Nie można uruchomić nexus-apps.";
     char buffer[512];
-    while (fgets(buffer, sizeof(buffer), pipe)) output += buffer;
+    while (fgets(buffer, sizeof(buffer), pipe)) {
+        const std::size_t used = output.size();
+        if (used < 256 * 1024) {
+            output.append(buffer, std::min<std::size_t>(std::strlen(buffer), 256 * 1024 - used));
+        }
+    }
     int status = pclose(pipe);
-    if (status != 0 && output.empty()) output = "Polecenie zakończyło się błędem.";
+    if (status == -1) {
+        output += "\\nNie można odczytać statusu zakończenia polecenia.";
+    } else if (WIFEXITED(status) && WEXITSTATUS(status) != 0) {
+        output += "\\nPolecenie zakończyło się kodem " + std::to_string(WEXITSTATUS(status)) + ".";
+    } else if (WIFSIGNALED(status)) {
+        output += "\\nPolecenie przerwane sygnałem " + std::to_string(WTERMSIG(status)) + ".";
+    }
     return output;
 }
 
@@ -179,7 +192,8 @@ static std::vector<Package> refreshPackages(std::string &message) {
     } else {
         message = "Katalog odświeżony. Pakietów: " + std::to_string(packages.size());
     }
-    if (refresh.find("Błąd") != std::string::npos) message += " (sprawdź komunikat repozytorium)";
+    if (refresh.find("Polecenie zakończyło się kodem") != std::string::npos)
+        message += " (część repozytoriów jest niedostępna; pozostałe zostały sprawdzone)";
     return packages;
 }
 
