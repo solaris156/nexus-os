@@ -83,10 +83,9 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 - Kopie NEXUS: `external/package/nexus-uboot-h700/`.
 - Integralność: wszystkie 10 plików porównano po Git blob SHA; zestawienie znajduje się w `docs/UPSTREAM_COMPONENTS_MANIFEST.md`.
 - Adaptacje NEXUS: receptura Buildroot, skrypt startowy, fragment konfiguracji, integracja TF-A i obsługa uniwersalnego SPL. Nie są kopiami 1:1.
-- Ważna rozbieżność: receptura NEXUS obecnie wskazuje U-Boot `2026.01`, podczas gdy przypięta receptura Batocera używa `2026.04`. Patch `0004-suspend-stub-build-against-u-boot-2026.04.patch` pochodzi z zestawu 2026.04. Weryfikujemy, czy aktualny wariant NEXUS buduje się poprawnie; w razie błędu należy wyrównać wersję U-Boot do 2026.04 zamiast omijać patch.
+- Wersja bazowa NEXUS `2026.01` jest zgodna z przypiętym pakietem loadera PaperPlane. Batocera w tym commicie używa `2026.04`; patch `0004-suspend-stub-build-against-u-boot-2026.04.patch` pochodzi z ich nowszego zestawu. Weryfikujemy jego zgodność z U-Boot 2026.01; nie należy automatycznie podnosić wersji, ponieważ pozostałe patche i defconfigi loadera NEXUS są oparte na PaperPlane 2026.01.
 - Licencje: U-Boot GPL-2.0+, TF-A BSD-3-Clause; licencje i notices patchy zachować zgodnie z oryginalnymi repozytoriami.
 
-- Dodatkowa korekta po CI runie `52286980613`: patch parser wykazał `malformed patch at line 58: 2.47.1`, ponieważ nagłówek trzeciego hunku liczył wiersz function-context jako część hunku. Poprawiono liczniki na `@@ -466,2 +472,6 @@`; nie zmieniono treści dodawanego bloku PWM.
 - Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
 
 
@@ -141,6 +140,7 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 - Przyczyna: wcześniejszy patch HDMI/LCD dodaje do DTS bloki `&tcon_lcd0` i `&tcon_lcd0_out_lcd` po `&usbphy`. Oryginalny patch PWM zakładał, że `&usbphy` jest końcem pliku, więc jego trzeci hunk nie pasował.
 - Zmiana: dwa pierwsze hunki PWM pozostają bez zmian. Trzeci hunk został zakotwiczony w bloku `&tcon_lcd0_out_lcd`, po którym dodawany jest `&pwm { status = "okay"; };`. Nie zmieniono logiki sterowania podświetleniem.
 - Poprzedni test: run `52285153145`, job `161695497745`; patch HDMI przeszedł, patch PWM zakończył się na hunku 3. Zlib 1.4 pobrany z głównego serwera zwrócił HTML zamiast archiwum, ale Buildroot poprawnie pobrał właściwy plik z `sources.buildroot.net`; nie był to błąd blokujący.
+- Dodatkowa korekta po CI runie `52286980613`: patch parser wykazał `malformed patch at line 58: 2.47.1`, ponieważ nagłówek trzeciego hunku liczył wiersz function-context jako część hunku. Poprawiono liczniki na `@@ -466,2 +472,6 @@`; nie zmieniono treści dodawanego bloku PWM.
 - Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
 
 ## Dalsze wpisy
