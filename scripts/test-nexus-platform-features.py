@@ -39,6 +39,9 @@ def main():
     retroarch_patches = list((ROOT / "external/package/nexus-retroarch/upstream").glob("*.patch"))
     if len(retroarch_patches) != 29:
         raise SystemExit(f"Expected 29 vendored RetroArch patches, found {len(retroarch_patches)}")
+    retroarch_local_patches = list((ROOT / "external/package/nexus-retroarch").glob("*.patch"))
+    if len(retroarch_local_patches) != 30:
+        raise SystemExit(f"Expected 30 top-level RetroArch patches, found {len(retroarch_local_patches)}")
     require("external/package/nexus-launcher/src/main.cpp", [
         "/userdata/system/last-game", "Wznów ostatnią grę",
         "/usr/sbin/ppbootctl boot", "SDL_CONTROLLER_BUTTON_GUIDE",
