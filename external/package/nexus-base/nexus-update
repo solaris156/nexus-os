@@ -25,6 +25,16 @@ case "${1:-}" in
     [ "$(id -u)" -eq 0 ] || { echo "Aktualizację uruchom jako root." >&2; exit 1; }
     image="$2"
     expected="$3"
+    downloaded=""
+    case "$image" in
+      https://*)
+        mkdir -p /userdata/updates
+        downloaded="/userdata/updates/rootfs-update.ext4"
+        wget -O "$downloaded" "$image"
+        image="$downloaded"
+        ;;
+      http://*) echo "Aktualizacje muszą być pobierane przez HTTPS." >&2; exit 1 ;;
+    esac
     [ -s "$image" ] || { echo "Brak obrazu: $image" >&2; exit 1; }
     case "$expected" in *[!0-9a-fA-F]*|'') echo "Nieprawidłowy SHA-256." >&2; exit 2 ;; esac
     [ "${#expected}" -eq 64 ] || { echo "SHA-256 musi mieć 64 znaki." >&2; exit 2; }
