@@ -74,7 +74,16 @@ class AppManagerTests(unittest.TestCase):
 
         digest = APP.sha256_file(archive_path)
         original_download = APP.download_to_file
+        original_replace = APP.os.replace
+        staged_rename_sources = []
+
+        def track_replace(source, destination):
+            if Path(destination) == APP.apps_dir() / "test-app":
+                staged_rename_sources.append(Path(source))
+            return original_replace(source, destination)
+
         APP.download_to_file = lambda url, destination, limit: destination.write_bytes(archive_path.read_bytes())
+        APP.os.replace = track_replace
         try:
             repo = {"id": "test", "name": "Test repo"}
             record = {
@@ -86,8 +95,11 @@ class AppManagerTests(unittest.TestCase):
             APP.install_package(repo, record)
         finally:
             APP.download_to_file = original_download
+            APP.os.replace = original_replace
 
         installed = APP.apps_dir() / "test-app"
+        self.assertEqual(len(staged_rename_sources), 1)
+        self.assertEqual(staged_rename_sources[0].parent.parent, APP.apps_dir())
         self.assertTrue((installed / "bin/test-app").is_file())
         self.assertTrue((installed / ".nexus-manifest.json").is_file())
         APP.cmd_remove(type("Args", (), {"id": "test-app"})())
