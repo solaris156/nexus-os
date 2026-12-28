@@ -334,7 +334,7 @@ int main() {
                     const auto runtime = packages[selected].runtime;
                     if (safeId(runtime)) {
                         message = "Instalowanie środowiska " + runtime + "...";
-                        const currentPackages = packages;
+                        const auto currentPackages = packages;
                         startTask([runtime, currentPackages](std::string &result) {
                             result = runCommand("nexus-ports runtime-install " + runtime);
                             return currentPackages;
