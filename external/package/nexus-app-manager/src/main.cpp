@@ -52,6 +52,29 @@ static void drawText(SDL_Renderer *renderer, TTF_Font *font, const std::string &
     SDL_FreeSurface(surface);
 }
 
+static std::string fitUtf8(TTF_Font *font, const std::string &value, int maxWidth) {
+    if (!font || value.empty()) return value;
+    std::string result = value;
+    int width = 0, height = 0;
+    while (!result.empty() && TTF_SizeUTF8(font, result.c_str(), &width, &height) == 0 && width > maxWidth) {
+        std::size_t cut = result.size() - 1;
+        while (cut > 0 && (static_cast<unsigned char>(result[cut]) & 0xC0) == 0x80) --cut;
+        result.resize(cut);
+    }
+    if (result != value && !result.empty()) {
+        const std::string ellipsis = "...";
+        while (!result.empty()) {
+            const std::string candidate = result + ellipsis;
+            if (TTF_SizeUTF8(font, candidate.c_str(), &width, &height) == 0 && width <= maxWidth) return candidate;
+            std::size_t cut = result.size() - 1;
+            while (cut > 0 && (static_cast<unsigned char>(result[cut]) & 0xC0) == 0x80) --cut;
+            result.resize(cut);
+        }
+        return ellipsis;
+    }
+    return result;
+}
+
 static void fill(SDL_Renderer *renderer, int x, int y, int w, int h, SDL_Color color) {
     SDL_Rect rect{x, y, w, h};
     SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
@@ -183,6 +206,16 @@ int main() {
     TTF_Font *font = openFont(16);
     TTF_Font *small = openFont(12);
     TTF_Font *large = openFont(24);
+    if (!font || !small || !large) {
+        if (font) TTF_CloseFont(font);
+        if (small) TTF_CloseFont(small);
+        if (large) TTF_CloseFont(large);
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        TTF_Quit();
+        SDL_Quit();
+        return 1;
+    }
     SDL_GameController *controller = nullptr;
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
         if (SDL_IsGameController(i)) {
@@ -205,6 +238,12 @@ int main() {
             if (event.type == SDL_KEYDOWN) {
                 const auto key = event.key.keysym.sym;
                 if (key == SDLK_ESCAPE || key == SDLK_BACKSPACE) running = false;
+                else if (key == SDLK_t) {
+                    portMode = !portMode;
+                    message = portMode ? "Przełączono na katalog PortMaster." : "Przełączono na katalog NEXUS.";
+                    packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
+                    selected = 0;
+                }
                 else if (key == SDLK_p) {
                     message = "Uruchamiam oficjalny interfejs PortMaster...";
                     runCommand("nexus-ports gui");
@@ -237,6 +276,12 @@ int main() {
             if (event.type == SDL_CONTROLLERBUTTONDOWN) {
                 const auto button = event.cbutton.button;
                 if (button == SDL_CONTROLLER_BUTTON_B) running = false;
+                else if (button == SDL_CONTROLLER_BUTTON_LEFTSHOULDER) {
+                    portMode = !portMode;
+                    message = portMode ? "Przełączono na katalog PortMaster." : "Przełączono na katalog NEXUS.";
+                    packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
+                    selected = 0;
+                }
                 else if (button == SDL_CONTROLLER_BUTTON_Y) {
                     message = "Uruchamiam oficjalny interfejs PortMaster...";
                     runCommand("nexus-ports gui");
@@ -293,8 +338,8 @@ int main() {
             }
         }
         fill(renderer, 0, 416, 640, 24, PANEL);
-        drawText(renderer, small, message, 14, 421, WARN);
-        drawText(renderer, small, "A / ENTER: instaluj   START / L: środowisko uruchomieniowe   X / R: odśwież   P / Y: PortMaster   B / ESC: wróć", 18, 448, MUTED);
+        drawText(renderer, small, fitUtf8(small, message, 610), 14, 421, WARN);
+        drawText(renderer, small, fitUtf8(small, "A: instaluj   START / L: runtime   X / R: odśwież   T / L1: zmień katalog   P / Y: PortMaster GUI   B / ESC: wróć", 610), 18, 448, MUTED);
         SDL_RenderPresent(renderer);
         if (!busy) SDL_Delay(16);
     }
