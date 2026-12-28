@@ -16,6 +16,7 @@ fi
 sync
 echo mem >"$STATE"
 # This point is reached only after a successful resume.
+nexus-bluetooth restart >/dev/null 2>&1 || true
 if [ "$was_sync" -eq 1 ]; then
   nexus-syncthing start >/dev/null 2>&1 || true
 fi
