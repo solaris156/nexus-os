@@ -44,6 +44,10 @@ def main():
     require("external/package/nexus-uboot-h700/nexus-uboot-h700.mk", [
         "NEXUS_UBOOT_H700_VERSION = 2026.01",
         "SUNXI_SUSPEND_STUB=", "SUNXI_SUSPEND_STUB2=",
+        "0002-allwinner-h616-psci-system-suspend.patch",
+    ])
+    require("external/package/nexus-uboot-h700/tf-a/0002-allwinner-h616-psci-system-suspend.patch", [
+        "SUNXI_SYSTEM_SUSPEND", "sunxi_system_suspend_init",
     ])
     require("external/package/nexus-base/nexus-update", [
         "sha256sum", "ppbootctl trial", "p2", "p4", "cmp -n",
