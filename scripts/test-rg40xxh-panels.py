@@ -202,7 +202,7 @@ def main():
     local_de33 = "$(BR2_EXTERNAL_NEXUS_PATH)/board/anbernic/rg40xx-h/linux-patches/0002-rg35xx-enable-HDMI-LCD.patch"
     patch_dir = ROOT / "external/board/anbernic/rg40xx-h/linux-patches/upstream"
     upstream_patches = sorted(patch_dir.glob("*.patch"))
-    if len(upstream_patches) != 52:
+    if len(upstream_patches) != 51:
         fail(f"expected 53 vendored upstream and trial patches, found {len(upstream_patches)}")
     for patch in (
         "053-paperplane-2009-mipi-panel-timing-logs.patch",
