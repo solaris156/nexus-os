@@ -3,7 +3,7 @@
 set -eu
 case "${1:-}" in
   menu)
-    exec retroarch --command "MENU_TOGGLE"
+    exec retroarch --config /etc/nexus/retroarch.cfg --command "MENU_TOGGLE"
     ;;
   load)
     [ $# -eq 4 ] || { echo "Użycie: nexus-game-switcher load <system-id> <core.so> <rom>" >&2; exit 2; }
@@ -12,12 +12,12 @@ case "${1:-}" in
     [ -f "$4" ] || { echo "Nie znaleziono gry: $4" >&2; exit 1; }
     mkdir -p /userdata/system
     printf '%s\n%s\n%s\n' "$2" "$3" "$4" >/userdata/system/last-game
-    retroarch --command "SAVE_STATE"
+    retroarch --config /etc/nexus/retroarch.cfg --command "SAVE_STATE"
     sleep 1
-    exec retroarch --command "LOAD_CONTENT $3|$4"
+    exec retroarch --config /etc/nexus/retroarch.cfg --command "LOAD_CONTENT $3|$4"
     ;;
   status)
-    exec retroarch --command "GET_STATUS"
+    exec retroarch --config /etc/nexus/retroarch.cfg --command "GET_STATUS"
     ;;
   *)
     echo "Użycie: nexus-game-switcher {menu|status|load <system-id> <core.so> <rom>}" >&2
