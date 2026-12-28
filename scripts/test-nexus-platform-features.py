@@ -72,6 +72,12 @@ def main():
         "nie tworzę katalogów na rootfs",
     ])
     require("external/package/nexus-launcher/S99nexus-launcher", [
+        "partycja /userdata nie jest zamontowana",
+    ])
+    require("external/package/nexus-portmaster/S03nexus-portmaster", [
+        "partycja /userdata nie jest zamontowana",
+    ])
+    require("external/package/nexus-launcher/S99nexus-launcher", [
         "STOPFILE=/run/nexus-launcher.stop", "ponawiam za 2 sekundy", "trap stop_child HUP INT TERM",
     ])
     require("external/package/nexus-base/nexus-wifi", [
