@@ -1,0 +1,52 @@
+#!/bin/sh
+# Local, checksum-verified A/B rootfs updater. U-Boot sectors are written only by ppbootctl.
+set -eu
+DEV=/dev/mmcblk0
+usage() {
+  echo "Użycie:"
+  echo "  nexus-update status"
+  echo "  nexus-update install <rootfs.ext4> <sha256>"
+}
+running_slot() {
+  cmdline="$(cat /proc/cmdline)"
+  case " $cmdline " in
+    *" root=$DEV"p2" "*) echo 2 ;;
+    *" root=$DEV"p4" "*) echo 4 ;;
+    *) echo "Nieznany aktywny rootfs; oczekuję $DEV" >&2; return 1 ;;
+  esac
+}
+case "${1:-}" in
+  status)
+    echo "Aktywny slot: $(running_slot)"
+    ppbootctl show "$DEV"
+    ;;
+  install)
+    [ $# -eq 3 ] || { usage >&2; exit 2; }
+    [ "$(id -u)" -eq 0 ] || { echo "Aktualizację uruchom jako root." >&2; exit 1; }
+    image="$2"
+    expected="$3"
+    [ -s "$image" ] || { echo "Brak obrazu: $image" >&2; exit 1; }
+    case "$expected" in *[!0-9a-fA-F]*|'') echo "Nieprawidłowy SHA-256." >&2; exit 2 ;; esac
+    [ "${#expected}" -eq 64 ] || { echo "SHA-256 musi mieć 64 znaki." >&2; exit 2; }
+    actual="$(sha256sum "$image" | awk '{print $1}')"
+    [ "$actual" = "$expected" ] || { echo "Błędna suma SHA-256." >&2; exit 1; }
+    current="$(running_slot)"
+    if [ "$current" -eq 2 ]; then next=4; else next=2; fi
+    target="$DEV"p"$next"
+    [ -b "$target" ] || { echo "Brak partycji docelowej $target." >&2; exit 1; }
+    if grep -q " $target " /proc/mounts; then echo "Partycja docelowa jest zamontowana; przerywam." >&2; exit 1; fi
+    image_size="$(stat -c %s "$image")"
+    target_size="$(blockdev --getsize64 "$target")"
+    [ "$image_size" -le "$target_size" ] || { echo "Obraz jest większy niż partycja docelowa." >&2; exit 1; }
+    echo "Zapis obrazu na nieaktywny slot $next..."
+    dd if="$image" of="$target" bs=4M conv=fsync
+    sync
+    echo "Weryfikacja odczytu partycji..."
+    cmp -n "$image_size" "$image" "$target"
+    echo "Ustawiam slot $next jako próbny; slot $current pozostaje ratunkowy."
+    ppbootctl trial "$current" "$next" 3 "$DEV"
+    sync
+    echo "Aktualizacja przygotowana. Uruchom ponownie urządzenie, aby przetestować nowy slot."
+    ;;
+  *) usage >&2; exit 2 ;;
+esac
