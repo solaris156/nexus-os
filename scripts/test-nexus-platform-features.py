@@ -31,9 +31,9 @@ def main():
         'savestate_auto_save = "true"', 'savestate_auto_load = "true"',
     ])
     require("external/package/nexus-retroarch/nexus-retroarch.mk", [
-        "--enable-networking", "030-nci-bind-loopback.patch",
+        "--enable-networking",
     ])
-    require("external/package/nexus-retroarch/local-patches/030-nci-bind-loopback.patch", [
+    require("external/package/nexus-retroarch/030-nci-bind-loopback.patch", [
         'socket_init((void**)&res, port, "127.0.0.1"',
     ])
     retroarch_patches = list((ROOT / "external/package/nexus-retroarch/upstream").glob("*.patch"))
