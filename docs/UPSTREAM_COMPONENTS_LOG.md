@@ -45,8 +45,8 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 - Commit źródłowy: `9d095092efac5fcda7478e77b3becdba81a01006`
 - Oryginalna ścieżka: `board/batocera/allwinner/h700/linux_patches/`
 - Kopia w NEXUS: `external/board/anbernic/rg40xx-h/linux-patches/upstream/`
-- Zakres: 49 patchy Batocera 1:1 oraz jedna adaptacja NEXUS oparta na patchu Batocera; 5 patchy PaperPlane jest aktywnych osobno. Zestaw dotyczy m.in. GPU OPP, PWM/backlight, MIPI LCD, MMC, joypada, HDMI audio, USB OTG, zegarów, baterii i suspend.
-- Integralność: 54 z 55 aktywnych patchy są dokładnymi kopiami po Git blob SHA; jeden patch PWM jest adaptacją NEXUS, a oryginał 1:1 zachowano w `upstream-batocera-1to1/`. Pełna lista ścieżek i SHA znajduje się w `docs/UPSTREAM_COMPONENTS_MANIFEST.md`.
+- Zakres: 48 patchy Batocera 1:1 oraz dwie adaptacje NEXUS oparta na patchu Batocera; 5 patchy PaperPlane jest aktywnych osobno. Zestaw dotyczy m.in. GPU OPP, PWM/backlight, MIPI LCD, MMC, joypada, HDMI audio, USB OTG, zegarów, baterii i suspend.
+- Integralność: 53 z 55 aktywnych patchy są dokładnymi kopiami po Git blob SHA; dwa patche (PWM i MIPI) są adaptacjami NEXUS, a oryginał 1:1 zachowano w `upstream-batocera-1to1/`. Pełna lista ścieżek i SHA znajduje się w `docs/UPSTREAM_COMPONENTS_MANIFEST.md`.
 - Licencja: zachowano oryginalne nagłówki; przed dystrybucją należy zweryfikować warunki poszczególnych patchy i zachować wymagane notices.
 - Build: patchset jest w ścieżce kompilacji Linux 7.3.5; na moment wpisu ekstrakcja/re-konfiguracja kernela trwa. Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
 
@@ -141,6 +141,21 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 - Zmiana: dwa pierwsze hunki PWM pozostają bez zmian. Trzeci hunk został zakotwiczony w bloku `&tcon_lcd0_out_lcd`, po którym dodawany jest `&pwm { status = "okay"; };`. Nie zmieniono logiki sterowania podświetleniem.
 - Poprzedni test: run `52285153145`, job `161695497745`; patch HDMI przeszedł, patch PWM zakończył się na hunku 3. Zlib 1.4 pobrany z głównego serwera zwrócił HTML zamiast archiwum, ale Buildroot poprawnie pobrał właściwy plik z `sources.buildroot.net`; nie był to błąd blokujący.
 - Dodatkowa korekta po CI runie `52286980613`: patch parser wykazał `malformed patch at line 58: 2.47.1`, ponieważ nagłówek trzeciego hunku liczył wiersz function-context jako część hunku. Poprawiono liczniki na `@@ -466,2 +472,6 @@`; nie zmieniono treści dodawanego bloku PWM.
+- Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
+
+
+## Wpis 010 — Uniwersalny sterownik panelu MIPI: adaptacja Kconfig
+
+- Status: `INTEGRATED` — adaptacja znajduje się w aktywnej serii; kolejny CI musi potwierdzić jej aplikację.
+- Projekt: Batocera Linux, commit `9d095092efac5fcda7478e77b3becdba81a01006`.
+- Oryginalna ścieżka: `board/batocera/allwinner/h700/linux_patches/0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch`.
+- Git blob SHA oryginału: `a76533697f1d3d70b8e21e5e2d34b02a0c23cacf`.
+- Oryginał 1:1 zachowano w `external/board/anbernic/rg40xx-h/linux-patches/upstream-batocera-1to1/0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch`.
+- Aktywny plik adaptowany: `external/board/anbernic/rg40xx-h/linux-patches/upstream/005-0110-v2_20250226_kikuchan98_drm_panel_add_generic_mipi_panel_driver.patch`.
+- Nowy Git blob SHA adaptacji: `a492f61792714455d6c8f1df2ec736034c714d0a`.
+- Przyczyna: upstreamowy hunk zakładał, że wpis Mantix bezpośrednio poprzedza NEC. W Linux 7.3.5 pomiędzy nimi znajduje się `DRM_PANEL_MOTOROLA_MOT`, więc stary kontekst nie pasował.
+- Zmiana: wpis `DRM_PANEL_MIPI` jest wstawiany bezpośrednio przed istniejącym `DRM_PANEL_NEC_NL8048HL11`, z zachowaniem zależności i treści opisu. Nie zmieniono kodu sterownika `panel-mipi.c`, schematu DT ani logiki obsługi panelu.
+- Poprzedni test: run `52288650060`, job `161706410361`; zatrzymany na pierwszym hunku Kconfig. Cały patch pozostaje niezweryfikowany do czasu ponownego zastosowania.
 - Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
 
 ## Dalsze wpisy

@@ -226,10 +226,7 @@ diff --git a/drivers/gpu/drm/panel/Kconfig b/drivers/gpu/drm/panel/Kconfig
 index d7469c565d1..46eea1974a0 100644
 --- a/drivers/gpu/drm/panel/Kconfig
 +++ b/drivers/gpu/drm/panel/Kconfig
-@@ -408,6 +408,16 @@ config DRM_PANEL_MANTIX_MLAF057WE51
- 	  has a resolution of 720x1440 pixels, a built in backlight and touch
- 	  controller.
- 
+@@ -588,4 +588,14 @@
 +config DRM_PANEL_MIPI
 +	tristate "Generic MIPI-DSI/DPI(+SPI) panel"
 +	depends on OF
