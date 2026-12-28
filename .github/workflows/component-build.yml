@@ -65,12 +65,17 @@ jobs:
           DTC="$OUTPUT_DIR/host/bin/dtc"
           DTS_DIR="$GITHUB_WORKSPACE/external/board/anbernic/rg40xx-h/dts/allwinner"
           for source in sun50i-h700-anbernic-rg40xx-h.dts sun50i-h700-anbernic-rg40xx-h-v2-panel.dts; do
+            # Kernel DTS files use C preprocessor includes/macros before dtc.
+            cpp -nostdinc \
+              -I "$KERNEL_SRC/arch/arm64/boot/dts/allwinner" \
+              -I "$KERNEL_SRC/arch/arm64/boot/dts" \
+              -I "$KERNEL_SRC/include" \
+              -I "$KERNEL_SRC/scripts/dtc/include-prefixes" \
+              -undef -D__DTS__ -x assembler-with-cpp "$DTS_DIR/$source" \
+              -o "$OUTPUT_DIR/dts/${source%.dts}.pp.dts"
             "$DTC" -@ -I dts -O dtb \
-              -i "$KERNEL_SRC/arch/arm64/boot/dts/allwinner" \
-              -i "$KERNEL_SRC/arch/arm64/boot/dts" \
-              -i "$KERNEL_SRC/include" \
-              -i "$KERNEL_SRC/scripts/dtc/include-prefixes" \
-              -o "$OUTPUT_DIR/dts/${source%.dts}.dtb" "$DTS_DIR/$source"
+              -o "$OUTPUT_DIR/dts/${source%.dts}.dtb" \
+              "$OUTPUT_DIR/dts/${source%.dts}.pp.dts"
           done
           test -s "$OUTPUT_DIR/dts/sun50i-h700-anbernic-rg40xx-h.dtb"
           test -s "$OUTPUT_DIR/dts/sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb"
