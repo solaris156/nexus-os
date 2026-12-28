@@ -87,6 +87,9 @@ define NEXUS_UBOOT_H700_BUILD_CMDS
 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) $(NEXUS_UBOOT_H700_MAKE_OPTS) anbernic_rg35xx_h700_lpddr4_defconfig
 	$(@D)/scripts/kconfig/merge_config.sh -m -O $(@D) $(@D)/.config $(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-uboot-h700/nexus-h700.fragment
 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) $(NEXUS_UBOOT_H700_MAKE_OPTS) olddefconfig
+	@for option in CONFIG_BOOTSTAGE=y CONFIG_SPL_BOOTSTAGE=y CONFIG_BOOTSTAGE_FDT=y CONFIG_BOOTSTAGE_STASH=y CONFIG_BOOTSTAGE_STASH_ADDR=0x4fb00000 CONFIG_BOOTSTAGE_STASH_SIZE=0x1000; do \\
+		grep -qx "$$option" $(@D)/.config || { echo "Missing required PaperPlane bootstage option: $$option" >&2; exit 1; }; \\
+	done
 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) $(NEXUS_UBOOT_H700_MAKE_OPTS)
 	mkdir -p $(@D)/staging/anbernic_rg35xx_h700
 	cp -v $(@D)/u-boot-sunxi-with-spl.bin $(@D)/staging/anbernic_rg35xx_h700/
