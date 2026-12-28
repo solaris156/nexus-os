@@ -68,4 +68,8 @@ source mirror and its configured hash policy.
 | 051-0901-dts-rg35xx-2024-fix-led-1-color.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0901-dts-rg35xx-2024-fix-led-1-color.patch` |
 | 052-3000-bato-hid-playstation-add-rapture-cypher.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/3000-bato-hid-playstation-add-rapture-cypher.patch` |
 
-Total: 52 pinned upstream patches.
+| 053-paperplane-2009-mipi-panel-timing-logs.patch | `PaperPlaneOS/paperplane` | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2009-drm-panel-mipi-log-the-prepare-and-enable-times.patch` |
+| 054-paperplane-2017-rgb-panel-orientation.patch | `PaperPlaneOS/paperplane` | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2017-drm-sun4i-rgb-set-the-panel-orientation-before-registration.patch` |
+| 055-paperplane-2023-mmc-pwrseq-scan.patch | `PaperPlaneOS/paperplane` | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2023-mmc-sunxi-mmc-leave-a-power-sequence-to-the-card-scan.patch` |
+
+Total: 55 pinned upstream and trial patches (52 existing + 3 PaperPlane-derived).
