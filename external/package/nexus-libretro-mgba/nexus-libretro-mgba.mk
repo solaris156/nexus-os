@@ -38,6 +38,11 @@ NEXUS_LIBRETRO_MGBA_CONF_OPTS = \
 	-DUSE_EPOXY=OFF \
 	-DUSE_ZLIB=ON \
 	-DUSE_PNG=ON \
-	-DLIBRETRO_LIBDIR=lib/libretro
+
+
+define NEXUS_LIBRETRO_MGBA_INSTALL_TARGET_CMDS
+	$(INSTALL) -D -m 0755 $(@D)/mgba_libretro.so \
+		$(TARGET_DIR)/usr/lib/libretro/mgba_libretro.so
+endef
 
 $(eval $(cmake-package))
