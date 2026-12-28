@@ -269,3 +269,12 @@ Ponieważ RG40XX H dziedziczy bazowy Device Tree RG35XX 2024, te zmiany
 obejmują także nasz wariant sprzętowy. Nie zwiększamy tych wartości
 samodzielnie. Po pierwszym obrazie trzeba sprawdzić temperaturę PMIC,
 temperaturę baterii, prąd ładowania i wskazanie 100% na fizycznym urządzeniu.
+
+
+### RetroArch i lokalny interfejs sterowania
+
+29 poprawek RetroArch z przypiętego commitu Batocera są przechowywane
+lokalnie w repozytorium. NEXUS włącza sieciowy interfejs poleceń RetroArch
+potrzebny do SAVE_STATE/LOAD_CONTENT, ale lokalna poprawka ogranicza
+nasłuch UDP wyłącznie do 127.0.0.1. Nie udostępniamy sterowania RetroArch
+innym urządzeniom w sieci.
