@@ -11,21 +11,13 @@ on:
       - ".github/workflows/baseos-stable-rg40xxh.yml"
       - "docs/UPSTREAM_BASES.md"
       - "docs/BASEOS_BUILD.md"
-  pull_request:
-    paths:
-      - ".gitmodules"
-      - "upstream/BaseOS"
-      - "scripts/build-baseos-rg40xxh.sh"
-      - ".github/workflows/baseos-stable-rg40xxh.yml"
-      - "docs/UPSTREAM_BASES.md"
-      - "docs/BASEOS_BUILD.md"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: baseos-stable-rg40xxh-${{ github.ref }}
+  group: baseos-stable-rg40xxh
   cancel-in-progress: true
 
 jobs:
@@ -38,6 +30,11 @@ jobs:
         with:
           fetch-depth: 0
           submodules: recursive
+
+      - name: Enable AArch64 emulation for upstream container tests
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
 
       - name: Check host and disk
         run: |
