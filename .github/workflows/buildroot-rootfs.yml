@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nexus-os-build-v2-${{ github.ref }}
+  group: nexus-os-build-v3-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
