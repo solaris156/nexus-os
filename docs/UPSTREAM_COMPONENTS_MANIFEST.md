@@ -124,3 +124,41 @@ Pozostałe pliki w `external/package/nexus-uboot-h700/` (m.in. `nexus-uboot-h700
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0002-rg35xx-enable-HDMI-LCD.patch` | to samo źródło upstream | `a90cf21ed6d4878f348d61b73e78da49b8ab6637` |
 
 Aktywny plik NEXUS jest adaptacją, nie kopią 1:1: hunk 14 został dopasowany do kontekstu `sun8i_mixer.c` z Linux 7.3.5. Oryginalny plik źródłowy pozostaje zachowany bez zmian w `upstream-batocera-1to1/` (import z wcześniejszego commita Batocera). Nowy Git blob SHA adaptacji: `556a87b7281c6639b5f4ef559f8d7123b6a600e5`.
+
+## RetroArch H700 / KMSDRM patchset
+
+29 patchy z Batocera są kopiami 1:1 i są wskazane przez recepturę RetroArch NEXUS. Wszystkie 29 Git blob SHA kopii są identyczne z przypiętym źródłem.
+
+| Oryginalny plik Batocera | Plik NEXUS | Git blob SHA |
+|---|---|---|
+| `package/batocera/emulators/retroarch/retroarch/000-input_sort_devices.patch` | `external/package/nexus-retroarch/upstream/001-000-input_sort_devices.patch` | `dde907719375959cf0b47f2bde77726d190b9b5a` |
+| `package/batocera/emulators/retroarch/retroarch/001-avoid_x11.patch` | `external/package/nexus-retroarch/upstream/002-001-avoid_x11.patch` | `243a0e019f719b0f2ce51c3928d2916c6a08098c` |
+| `package/batocera/emulators/retroarch/retroarch/002-fix_configure.patch` | `external/package/nexus-retroarch/upstream/003-002-fix_configure.patch` | `b8c14393bc06b2bde6ecfe01fe023d1abece819f` |
+| `package/batocera/emulators/retroarch/retroarch/003-coreinfos.patch` | `external/package/nexus-retroarch/upstream/004-003-coreinfos.patch` | `4bcf6ceedecd5e24758a344e7fd374951a7e06c7` |
+| `package/batocera/emulators/retroarch/retroarch/004-cheevos-sounds.patch` | `external/package/nexus-retroarch/upstream/005-004-cheevos-sounds.patch` | `f268e5e20de7aa525fa46713e860a7d10f307494` |
+| `package/batocera/emulators/retroarch/retroarch/005-extend-udev-buttons.patch` | `external/package/nexus-retroarch/upstream/006-005-extend-udev-buttons.patch` | `9f1ca956d734a63053a7f9fbb7c12002f2ee244b` |
+| `package/batocera/emulators/retroarch/retroarch/006-drm-conn.patch` | `external/package/nexus-retroarch/upstream/007-006-drm-conn.patch` | `646da3af842db8bc958ae49099d3f053841554a0` |
+| `package/batocera/emulators/retroarch/retroarch/007-drm-libgo-resolution.patch` | `external/package/nexus-retroarch/upstream/008-007-drm-libgo-resolution.patch` | `01c353c4f44dfce601489c8ff0ac2bca523f0f1f` |
+| `package/batocera/emulators/retroarch/retroarch/008-drm-resolution.patch` | `external/package/nexus-retroarch/upstream/009-008-drm-resolution.patch` | `369b26729e0da9c8c7aabd7e9473062f21a73226` |
+| `package/batocera/emulators/retroarch/retroarch/009-disable-drm-resolution-adaptation.patch` | `external/package/nexus-retroarch/upstream/010-009-disable-drm-resolution-adaptation.patch` | `d606f18d6d4a7a796d1e0cca8c82582fbeef9bbb` |
+| `package/batocera/emulators/retroarch/retroarch/010-pad-lots-buttons.patch` | `external/package/nexus-retroarch/upstream/011-010-pad-lots-buttons.patch` | `e8398fcac03b9ed5ab3c990c8d1c71ee3b6cedea` |
+| `package/batocera/emulators/retroarch/retroarch/011-include_rga.patch` | `external/package/nexus-retroarch/upstream/012-011-include_rga.patch` | `c1e5485d3d7e315599ad658cc1281d1f5effd07e` |
+| `package/batocera/emulators/retroarch/retroarch/012-cheevos-screenshot-filename.patch` | `external/package/nexus-retroarch/upstream/013-012-cheevos-screenshot-filename.patch` | `6b8434984ff6936179919fbc875328dc9bd4e1e0` |
+| `package/batocera/emulators/retroarch/retroarch/013-remapcommon.patch` | `external/package/nexus-retroarch/upstream/014-013-remapcommon.patch` | `b11bd612c256cd5768c0d54c55edeaac719078fd` |
+| `package/batocera/emulators/retroarch/retroarch/014-input_sort_devices.patch` | `external/package/nexus-retroarch/upstream/015-014-input_sort_devices.patch` | `34670dddb23f07d0bc7adf85a5631ca111f0dc54` |
+| `package/batocera/emulators/retroarch/retroarch/015-mousebuttons.patch` | `external/package/nexus-retroarch/upstream/016-015-mousebuttons.patch` | `a9dc37aa7e0f29a529cd6f2ef92a07575b069d26` |
+| `package/batocera/emulators/retroarch/retroarch/016-mouse-can-have-key.patch` | `external/package/nexus-retroarch/upstream/017-016-mouse-can-have-key.patch` | `c2e0967b60f53dd0abb5366e718042f650eb4fb9` |
+| `package/batocera/emulators/retroarch/retroarch/018-disable-draw-splash-screen.patch` | `external/package/nexus-retroarch/upstream/018-018-disable-draw-splash-screen.patch` | `c6343a57d69bd6dd2d2197a1213339970a056cf1` |
+| `package/batocera/emulators/retroarch/retroarch/019-disable-wayland-events-by-wayland.patch` | `external/package/nexus-retroarch/upstream/019-019-disable-wayland-events-by-wayland.patch` | `e96b41c95a2f15ef261147f36112186489035be0` |
+| `package/batocera/emulators/retroarch/retroarch/020-disable-gamemode.patch` | `external/package/nexus-retroarch/upstream/020-020-disable-gamemode.patch` | `7245b02a4f6382d0d1ec14fb60361303a174d147` |
+| `package/batocera/emulators/retroarch/retroarch/021-switchres-kmsdrm-relax.patch` | `external/package/nexus-retroarch/upstream/021-021-switchres-kmsdrm-relax.patch` | `5d636e718d9b867d05aea2eabde69d2ffb65cf1a` |
+| `package/batocera/emulators/retroarch/retroarch/022-achievementcall.patch` | `external/package/nexus-retroarch/upstream/022-022-achievementcall.patch` | `1d94a25babdee5976160790e276f56395196bdb5` |
+| `package/batocera/emulators/retroarch/retroarch/023-change-dot-config-path-to-configs.patch` | `external/package/nexus-retroarch/upstream/023-023-change-dot-config-path-to-configs.patch` | `23ea59bd51f7aa6baa7986c03f5bfb6ec06fb40d` |
+| `package/batocera/emulators/retroarch/retroarch/024-homogen-entry-savestatepath.patch` | `external/package/nexus-retroarch/upstream/024-024-homogen-entry-savestatepath.patch` | `2d69c6ac9cd0e5d190f83fbbe011aa0ac1637ec6` |
+| `package/batocera/emulators/retroarch/retroarch/025-fix-glslang-linking.patch` | `external/package/nexus-retroarch/upstream/025-025-fix-glslang-linking.patch` | `8a59887387f4497314acd1f113e70c10c0521f3d` |
+| `package/batocera/emulators/retroarch/retroarch/026-fix-gl-common-include.patch` | `external/package/nexus-retroarch/upstream/026-026-fix-gl-common-include.patch` | `0e4bbdbbee584ebf1587d57668b5b03f2c910a06` |
+| `package/batocera/emulators/retroarch/retroarch/027-udev-pedals-full-travel.patch` | `external/package/nexus-retroarch/upstream/027-027-udev-pedals-full-travel.patch` | `3c59d01d8db582ec0d43dfb8d713260a022714a2` |
+| `package/batocera/emulators/retroarch/retroarch/028-udev-trigger-axis-index.patch` | `external/package/nexus-retroarch/upstream/028-028-udev-trigger-axis-index.patch` | `c9483229c8260045d984a08794f2dfe6c1c8b107` |
+| `package/batocera/emulators/retroarch/retroarch/029-ffmpeg-9-supported-config.patch` | `external/package/nexus-retroarch/upstream/029-029-ffmpeg-9-supported-config.patch` | `eabc0f2b51423017198420441c80210d7f7fe60f` |
+
+Źródło: `batocera-linux/batocera.linux`, commit `9d095092efac5fcda7478e77b3becdba81a01006`. Receptura RetroArch NEXUS wskazuje upstream RetroArch commit `4b74434a30c534c763b60ba4cc16f6a94a611c5f` (GPL-3.0+). NEXUS dodaje osobną lokalną poprawkę ograniczającą sieciowy interfejs poleceń do 127.0.0.1.
