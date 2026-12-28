@@ -1,59 +1,50 @@
 # PaperPlaneOS H700 kernel patch candidates
 
-This directory is a source archive for review only. It is deliberately outside
-the active Buildroot kernel patch series; none of these files is applied by the
-NEXUS build.
+This directory preserves original PaperPlaneOS patch files for NEXUS review.
+It is intentionally outside the active Buildroot patch directory: Buildroot
+does not apply anything in this folder.
 
-## Compatibility baseline
+## Kernel baseline
 
-PaperPlaneOS's H700 recipe declares Linux 7.2.0. NEXUS OS currently targets
-Linux 7.3.5. Every candidate therefore requires a 7.3.5 applicability check
-and, where necessary, a reviewed port before activation.
+- PaperPlaneOS H700 recipe: Linux 7.2.0.
+- NEXUS OS: Linux 7.3.5.
+- Source: https://github.com/PaperPlaneOS/paperplane/tree/main/chips/h700/kernel/patches
+- PaperPlane source commit previously inspected: `0ea4e485c7ed91df84a8af4f9077f150ef0f0199`.
+- NEXUS target: Anbernic RG40XX H, Allwinner H700.
 
-## Imported source patches
+## Imported source patches and assessment
 
-The following original PaperPlaneOS files are stored in this directory:
+| Patch | NEXUS assessment |
+|---|---|
+| 2002 TCON port select | Hardware/display-specific one-register change. Keep for comparison only; verify panel first-row issue on RG40XX H. |
+| 2009 MIPI panel timing logs | Diagnostic-only; likely useful for panel boot profiling. Requires confirming Linux 7.3.5 context after the panel driver patch. |
+| 2010 speaker wait 50 ms | Tuned on RG SP. Do not apply without checking RG40XX H amplifier startup/pop behavior. |
+| 2011 ASoC suspend | Potential overlap with the existing NEXUS/Batocera codec suspend patch 027. Do not stack without a semantic diff. |
+| 2012 sunxi MMC controller recovery | Substantial driver change (watchdog, reset and recovery paths). Keep isolated until reviewed and stress-tested with both SD slots. |
+| 2013 MMC 180-degree phases | Not applicable as-is: requires `paperplane,hs-phase-180`, which NEXUS does not set. Do not enable. |
+| 2017 RGB panel orientation | Plausibly relevant to the RGB-attached MIPI panel. Check against Linux 7.3.5 and current DRM connector code before activation. |
+| 2019 DW-HDMI force state | PaperPlane's described failure depends on a forced HDMI boot state. NEXUS boot arguments do not currently set `video=HDMI-A-1:d`; no demonstrated need yet. |
+| 2020 speaker shutdown | Depends on the RG SP codec GPIO and ASoC card setup; review against NEXUS patch 027 before considering. |
+| 2022 mv64xxx I2C suspend | Not an H700 controller path; no evidence that RG40XX H uses this Marvell controller. Not a target-board candidate. |
+| 2023 sunxi MMC power-sequence scan | Conditional candidate only if the RG40XX H SDIO/Wi-Fi node uses `mmc-pwrseq`; verify the actual DTS first. |
+| 2025 GPIO held-key polling | Adds a PaperPlane-specific DT property and modifies generic gpio-keys behavior. No target-board symptom established. |
+| 2026 shared D-pad routing | Depends on PaperPlane's `pp_dpad` infrastructure, which NEXUS does not carry. Not drop-in compatible. |
 
-- `2002-Update-sun8i_tcon_top.c.patch` — ROCKNIX TCON register change; display/panel behavior must be confirmed on RG40XX H.
-- `2009-drm-panel-mipi-log-the-prepare-and-enable-times.patch` — diagnostic timing logs for the PaperPlane MIPI panel driver.
-- `2010-asoc-sun4i-codec-the-speaker-wait-is-50-ms.patch` — speaker start delay tuned on RG SP; do not assume the same amplifier timing on RG40XX H.
-- `2011-asoc-sun4i-codec-suspend-the-card-with-the-system.patch` — ASoC suspend/resume behavior; requires kernel review and device testing.
+## Already present in NEXUS
 
-## Additional PaperPlane candidates not yet imported
+The PaperPlane 2018 single-ADC joystick driver and 2021 calibration patch
+already correspond to NEXUS upstream entries 011 and 012. Do not duplicate them.
+The NEXUS RG40XX H DTS already has its own joypad configuration and HDMI
+audio node enables. Preserve those instead of copying PaperPlane's board DTS.
 
-These source files are identified in PaperPlaneOS `chips/h700/kernel/kernels.json`
-and remain to be reviewed before import:
+## Integration rules
 
-- `2012-mmc-sunxi-mmc-reset-a-controller-that-stopped-answering.patch`
-- `2013-mmc-sunxi-mmc-stock-phases-at-50-mhz-high-speed.patch`
-- `2017-drm-sun4i-rgb-set-the-panel-orientation-before-registration.patch`
-- `2019-drm-bridge-dw-hdmi-drop-a-stale-force-on-detect.patch`
-- `2020-asoc-sun4i-codec-speaker-amplifier-off-at-shutdown.patch`
-- `2022-i2c-mv64xxx-mark-the-adapter-suspended-in-noirq-suspend.patch`
-- `2023-mmc-sunxi-mmc-leave-a-power-sequence-to-the-card-scan.patch`
-- `2025-input-gpio-keys-read-a-held-key-again-until-it-is-released.patch`
-- `2026-input-gpio-keys-rocknix-joypad-the-d-pad-as-the-left-stick.patch`
+1. Never activate a candidate solely because it targets H700.
+2. Check exact applicability against the NEXUS Linux 7.3.5 source tree.
+3. Review interactions with the existing 52-patch Batocera/ROCKNIX series and
+   the local DE33 patch.
+4. For DTS changes, verify the actual RG40XX H wiring and board revision.
+5. Run patch dry-runs, kernel build, and physical-device tests before moving
+   any file into the active `linux-patches` series.
 
-Original source directory:
-https://github.com/PaperPlaneOS/paperplane/tree/main/chips/h700/kernel/patches
-
-## Hardware and integration cautions
-
-Some patches were developed for RG SP or RG34XX rather than RG40XX H.
-Patches that alter speaker GPIO timing, MMC signal phases, GPIO key polling,
-D-pad routing, or I2C suspend behavior must not be enabled without confirming
-the RG40XX H wiring, DTS nodes, and userspace expectations.
-
-In particular, patch 2013 requires the PaperPlane-specific
-`paperplane,hs-phase-180` Device Tree property. It must not be enabled unless
-NEXUS deliberately adds and validates that property for the target board.
-
-## Required workflow
-
-1. Compare each candidate against the active NEXUS patch series.
-2. Check it against the exact Linux 7.3.5 source used by NEXUS.
-3. Port or refresh context where required and document semantic changes.
-4. Run dry-run patch application, kernel compilation, and hardware tests.
-5. Move a candidate into the active patch series only after review.
-
-Do not copy candidates into the active `linux-patches` directory.
+No candidate in this archive is currently enabled in the NEXUS build.
