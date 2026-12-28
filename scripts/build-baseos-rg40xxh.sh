@@ -33,7 +33,9 @@ docker info >/dev/null
 cd "$UPSTREAM"
 echo "==> BaseOS $EXPECTED_VERSION / $EXPECTED_COMMIT / $TARGET"
 echo "==> Restore checksum-verified prepared vendor inputs"
-make fetch TARGET="$TARGET"
+# Prepared-input and emulation suites cover every BaseOS device profile.
+# Restore the full checksum-verified cache; only RG40XX H is built below.
+make fetch
 
 echo "==> Unit and policy tests"
 make test
