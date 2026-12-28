@@ -1,0 +1,8 @@
+#!/bin/sh
+case "$1" in
+  start) /usr/bin/nexus-bluetooth start ;;
+  stop) /usr/bin/nexus-bluetooth stop ;;
+  restart) /usr/bin/nexus-bluetooth restart ;;
+  *) echo "Użycie: $0 {start|stop|restart}" >&2; exit 1 ;;
+esac
+exit 0
