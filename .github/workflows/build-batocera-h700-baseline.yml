@@ -1,0 +1,95 @@
+name: Build exact Batocera H700 upstream baseline
+
+on:
+  push:
+    branches:
+      - experiment/batocera-h700-1to1-baseline
+    paths:
+      - .github/workflows/build-batocera-h700-baseline.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: batocera-h700-upstream-baseline
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Upstream Batocera H700 image (pinned source)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Maximize runner disk space
+        uses: easimon/maximize-build-space@master
+        with:
+          root-reserve-mb: 1024
+          swap-size-mb: 4096
+          remove-dotnet: 'true'
+          remove-android: 'true'
+          remove-haskell: 'true'
+          remove-codeql: 'true'
+
+      - name: Checkout NEXUS build record
+        uses: actions/checkout@v4
+
+      - name: Checkout exact Batocera revision and pinned submodules
+        uses: actions/checkout@v4
+        with:
+          repository: batocera-linux/batocera.linux
+          ref: 0692a5b1d1e8db1fb5f1f759e9a295c75ada0732
+          path: batocera-upstream
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Verify upstream source pins and RG40XX H files
+        working-directory: batocera-upstream
+        run: |
+          test "$(git rev-parse HEAD)" = "0692a5b1d1e8db1fb5f1f759e9a295c75ada0732"
+          test "$(git -C buildroot rev-parse HEAD)" = "0d39a85ad0e49bc6104ac57b62bca53b6ce915d2"
+          test -s configs/batocera-h700.board
+          test -s board/batocera/allwinner/h700/linux-sun50i-h700.config
+          test -s board/batocera/allwinner/h700/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts
+
+      - name: Build upstream H700 target without NEXUS modifications
+        working-directory: batocera-upstream
+        env:
+          MAKE_JLEVEL: 2
+          MAKE_LLEVEL: 2
+        run: |
+          make h700-build BATCH_MODE=1 PARALLEL_BUILD=1
+
+      - name: Record image checksums
+        if: success()
+        working-directory: batocera-upstream
+        run: |
+          find target -type f \( -name '*.img' -o -name '*.img.gz' -o -name '*.img.xz' -o -name '*.img.zst' \) -print
+          find target -type f \( -name '*.img' -o -name '*.img.gz' -o -name '*.img.xz' -o -name '*.img.zst' \) -print0 | sort -z | xargs -0 sha256sum | tee upstream-h700-image-SHA256SUMS
+          test -s upstream-h700-image-SHA256SUMS
+
+      - name: Upload exact upstream H700 image
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: batocera-h700-upstream-1to1-baseline
+          path: |
+            batocera-upstream/target/**/*.img
+            batocera-upstream/target/**/*.img.gz
+            batocera-upstream/target/**/*.img.xz
+            batocera-upstream/target/**/*.img.zst
+            batocera-upstream/upstream-h700-image-SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Upload upstream build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: batocera-h700-upstream-build-logs
+          path: |
+            batocera-upstream/output/**/.threads/logs/**
+            batocera-upstream/output/**/build.log
+            batocera-upstream/target/*.log
+          if-no-files-found: warn
+          retention-days: 14
