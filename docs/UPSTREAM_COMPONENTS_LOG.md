@@ -74,6 +74,19 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 - Powód braku aktywacji: część zmian ma zależności sprzętowe lub może dublować aktywne poprawki. Włączanie nastąpi dopiero po wykazaniu potrzeby i testach na Linux 7.3.5.
 - Nie oznaczono jako `INTEGRATED`, `BUILD-PASSED` ani `DEVICE-TESTED`.
 
+
+## Wpis 005 — U-Boot H700, DRAM, panel i A/B boot
+
+- Status: `INTEGRATED` — źródła są częścią pakietu `nexus-uboot-h700`; kompilacja U-Boot/TF-A w bieżącym CI nie została jeszcze potwierdzona.
+- Źródła: Batocera `9d095092efac5fcda7478e77b3becdba81a01006` oraz PaperPlane `0ea4e485c7ed91df84a8af4f9077f150ef0f0199`.
+- Dokładne kopie: cztery patche U-Boot z Batocera, trzy patche loadera z PaperPlane, dwa defconfigi LPDDR3/LPDDR4 z PaperPlane i overlay DTS DDR3 z Batocera.
+- Kopie NEXUS: `external/package/nexus-uboot-h700/`.
+- Integralność: wszystkie 10 plików porównano po Git blob SHA; zestawienie znajduje się w `docs/UPSTREAM_COMPONENTS_MANIFEST.md`.
+- Adaptacje NEXUS: receptura Buildroot, skrypt startowy, fragment konfiguracji, integracja TF-A i obsługa uniwersalnego SPL. Nie są kopiami 1:1.
+- Ważna rozbieżność: receptura NEXUS obecnie wskazuje U-Boot `2026.01`, podczas gdy przypięta receptura Batocera używa `2026.04`. Patch `0004-suspend-stub-build-against-u-boot-2026.04.patch` pochodzi z zestawu 2026.04. Weryfikujemy, czy aktualny wariant NEXUS buduje się poprawnie; w razie błędu należy wyrównać wersję U-Boot do 2026.04 zamiast omijać patch.
+- Licencje: U-Boot GPL-2.0+, TF-A BSD-3-Clause; licencje i notices patchy zachować zgodnie z oryginalnymi repozytoriami.
+- Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
+
 ## Dalsze wpisy
 
 Każdy następny komponent z Batocera, ROCKNIX, KNULLI, PaperPlane lub innego projektu otrzymuje kolejny numer i pełne pochodzenie. Nie modyfikować kopii w katalogu `upstream-*-1to1`; zmiany NEXUS przechowywać oddzielnie.
