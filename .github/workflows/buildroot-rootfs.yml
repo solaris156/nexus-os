@@ -22,7 +22,7 @@ permissions:
 
 concurrency:
   group: nexus-os-build-v2-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   rootfs:
