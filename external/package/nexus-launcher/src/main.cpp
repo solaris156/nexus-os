@@ -391,6 +391,7 @@ int main() {
     bool running = true;
     bool inGames = false;
     bool powerConfirm = false;
+    bool sleepConfirm = false;
     int selectedSystem = 0;
     int selectedGame = 0;
     std::string message = "Witaj w NEXUS OS. Wybierz system.";
@@ -413,6 +414,14 @@ int main() {
                 if (powerConfirm) {
                     if (key == SDLK_y || key == SDLK_RETURN) std::system("poweroff");
                     if (key == SDLK_n || key == SDLK_ESCAPE) powerConfirm = false;
+                } else if (sleepConfirm) {
+                    if (key == SDLK_y || key == SDLK_RETURN) {
+                        sleepConfirm = false;
+                        std::system("/usr/bin/nexus-suspend");
+                    }
+                    if (key == SDLK_n || key == SDLK_ESCAPE) sleepConfirm = false;
+                } else if (key == SDLK_s) {
+                    sleepConfirm = true;
                 } else if (key == SDLK_p) {
                     powerConfirm = true;
                 } else if (inGames) {
@@ -455,6 +464,14 @@ int main() {
                 if (powerConfirm) {
                     if (button == SDL_CONTROLLER_BUTTON_A) std::system("poweroff");
                     if (button == SDL_CONTROLLER_BUTTON_B) powerConfirm = false;
+                } else if (sleepConfirm) {
+                    if (button == SDL_CONTROLLER_BUTTON_A) {
+                        sleepConfirm = false;
+                        std::system("/usr/bin/nexus-suspend");
+                    }
+                    if (button == SDL_CONTROLLER_BUTTON_B) sleepConfirm = false;
+                } else if (button == SDL_CONTROLLER_BUTTON_GUIDE) {
+                    sleepConfirm = true;
                 } else if (button == SDL_CONTROLLER_BUTTON_START) {
                     powerConfirm = true;
                 } else if (inGames) {
@@ -507,6 +524,11 @@ int main() {
             text(renderer, large, "Wyłączyć konsolę?", 135, 185, C_TEXT);
             text(renderer, font, "A / ENTER — wyłącz", 145, 235, C_ACCENT);
             text(renderer, font, "B / ESC — wróć", 145, 270, C_MUTED);
+        } else if (sleepConfirm) {
+            rect(renderer, 90, 150, 460, 160, C_PANEL);
+            text(renderer, large, "Uśpić konsolę?", 135, 185, C_TEXT);
+            text(renderer, font, "A / ENTER — uśpij", 145, 235, C_ACCENT);
+            text(renderer, font, "B / ESC — wróć", 145, 270, C_MUTED);
         } else if (inGames && selectedSystem < static_cast<int>(systems.size())) {
             auto &system = systems[selectedSystem];
             text(renderer, large, system.name, 24, 82, C_TEXT);
@@ -541,10 +563,10 @@ int main() {
                     : (systems[i].id == "portmaster" ? "porty i gry systemu Linux" : std::to_string(systems[i].roms.size()) + " gier"));
                 text(renderer, small, subtitle, x + 12, y + 43, C_MUTED);
             }
-            text(renderer, small, "A: wybierz   START: zasilanie   P: wyłącz", 24, 448, C_MUTED);
+            text(renderer, small, "A: wybierz   START: zasilanie   GUIDE / S: uśpij   P: wyłącz", 24, 448, C_MUTED);
         }
 
-        if (!message.empty() && !powerConfirm) {
+        if (!message.empty() && !powerConfirm && !sleepConfirm) {
             rect(renderer, 0, 416, 640, 24, C_PANEL);
             text(renderer, small, message, 18, 421, C_WARN);
         }
