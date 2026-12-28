@@ -1,13 +1,12 @@
 # NEXUS OS — manifest zapożyczonych komponentów H700
 
-Ten manifest dokumentuje kopie źródłowe w gałęzi `test/paperplane-rg40xxh-integration`. SHA poniżej to Git blob SHA, nie SHA-256 pliku.
+SHA poniżej to Git blob SHA, nie SHA-256 pliku. Zgodność potwierdzono przez porównanie blob SHA kopii NEXUS z przypiętym drzewem źródłowym.
 
-## Aktywna seria patchy kernela
+## Aktywna seria kernela
 
-Aktywny katalog: `external/board/anbernic/rg40xx-h/linux-patches/upstream/`.
-Defconfig RG40XX H wskazuje ten katalog jako serię patchy. Oznacza to integrację ze ścieżką budowania, nie potwierdzenie poprawności działania na sprzęcie.
+Katalog aktywny: `external/board/anbernic/rg40xx-h/linux-patches/upstream/`. Jest wskazany przez `BR2_LINUX_KERNEL_PATCH` w defconfig RG40XX H. Integracja z procesem budowania nie jest równoznaczna z potwierdzeniem działania sprzętowego.
 
-| Projekt | Commit źródłowy | Oryginalny plik | Plik NEXUS | Git blob SHA źródła = kopii |
+| Projekt | Commit źródłowy | Oryginalny plik | Plik NEXUS | Git blob SHA |
 |---|---|---|---|---|
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0007-rg35xx-add-GPU-opp.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/001-0007-rg35xx-add-GPU-opp.patch` | `70866a8dc7e2a795d8d79de8b7eeb3ceffe81474`  |
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0008-v8_20260804_james_hilliard1_introduce_allwinner_h616_pwm_controller.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/002-0008-v8_20260804_james_hilliard1_introduce_allwinner_h616_pwm_controller.patch` | `52114d36954ab95d9a6c753de32139d347077fc9`  |
@@ -61,15 +60,15 @@ Defconfig RG40XX H wskazuje ten katalog jako serię patchy. Oznacza to integracj
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0318-bato-arm64-dts-rg35xx-2024-charge-at-the-vendor-current.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/050-0318-bato-arm64-dts-rg35xx-2024-charge-at-the-vendor-current.patch` | `26c2793cdc5611302338e0e60a2c2054ba2bdc53`  |
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0901-dts-rg35xx-2024-fix-led-1-color.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/051-0901-dts-rg35xx-2024-fix-led-1-color.patch` | `db0a3d0186db12525b88e4356e4b37bcf6f982af`  |
 | Batocera | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/x86/linux_patches/3000-bato-hid-playstation-add-rapture-cypher.patch` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/052-3000-bato-hid-playstation-add-rapture-cypher.patch` | `be61367cc9fe3eb07b6c936c1365067b810f63ce`  |
-| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `BRAK DOPASOWANIA` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/053-paperplane-2009-mipi-panel-timing-logs.patch` | `BRAK` **NIEZGODNOŚĆ** |
-| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `BRAK DOPASOWANIA` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/054-paperplane-2017-rgb-panel-orientation.patch` | `BRAK` **NIEZGODNOŚĆ** |
-| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `BRAK DOPASOWANIA` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/055-paperplane-2023-mmc-pwrseq-scan.patch` | `BRAK` **NIEZGODNOŚĆ** |
+| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `BRAK` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/053-paperplane-2009-mipi-panel-timing-logs.patch` | `BRAK` **NIEZGODNOŚĆ** |
+| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `BRAK` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/054-paperplane-2017-rgb-panel-orientation.patch` | `BRAK` **NIEZGODNOŚĆ** |
+| PaperPlane | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `BRAK` | `external/board/anbernic/rg40xx-h/linux-patches/upstream/055-paperplane-2023-mmc-pwrseq-scan.patch` | `BRAK` **NIEZGODNOŚĆ** |
 
-## Archiwum kandydatów PaperPlane (nieaktywne)
+## Archiwum kandydatów PaperPlane
 
 Kopie zachowane do późniejszej oceny. Nie są dołączone do aktywnej serii kernela.
 
-| Oryginalny plik | Plik NEXUS | Git blob SHA źródła = kopii |
+| Oryginalny plik | Plik NEXUS | Git blob SHA |
 |---|---|---|
 | `chips/h700/kernel/patches/2002-Update-sun8i_tcon_top.c.patch` | `external/board/anbernic/rg40xx-h/linux-patches/paperplane-candidates/2002-Update-sun8i_tcon_top.c.patch` | `cb165f4b2d21886e34eba40900382491b2cf59c4`  |
 | `chips/h700/kernel/patches/2009-drm-panel-mipi-log-the-prepare-and-enable-times.patch` | `external/board/anbernic/rg40xx-h/linux-patches/paperplane-candidates/2009-drm-panel-mipi-log-the-prepare-and-enable-times.patch` | `b62763ca691e0bf7252b8a6911f260bb56f2c0df`  |
@@ -85,15 +84,15 @@ Kopie zachowane do późniejszej oceny. Nie są dołączone do aktywnej serii ke
 | `chips/h700/kernel/patches/2025-input-gpio-keys-read-a-held-key-again-until-it-is-released.patch` | `external/board/anbernic/rg40xx-h/linux-patches/paperplane-candidates/2025-input-gpio-keys-read-a-held-key-again-until-it-is-released.patch` | `055eaffaacd3bcb45362e52cb9d1ec98070c0465`  |
 | `chips/h700/kernel/patches/2026-input-gpio-keys-rocknix-joypad-the-d-pad-as-the-left-stick.patch` | `external/board/anbernic/rg40xx-h/linux-patches/paperplane-candidates/2026-input-gpio-keys-rocknix-joypad-the-d-pad-as-the-left-stick.patch` | `e3461814aac2bdabafd17c46e78f74ee7f8f8dc4`  |
 
-## Źródła i warunki licencyjne
+## Źródła i licencje
 
-- Batocera: `https://github.com/batocera-linux/batocera.linux`, commit `9d095092efac5fcda7478e77b3becdba81a01006`.
-- PaperPlane: `https://github.com/PaperPlaneOS/paperplane`, commit `0ea4e485c7ed91df84a8af4f9077f150ef0f0199`.
-- Pliki zachowują oryginalne nagłówki, autorstwo i komentarze. Nie przypisujemy zbiorczej licencji bez weryfikacji każdego pliku i repozytorium; przed dystrybucją należy zachować odpowiednie licencje i NOTICE/COPYING.
-- Kopie w katalogach `upstream/`, `paperplane-candidates/` i `upstream-batocera-1to1/` są materiałem źródłowym. Adaptacje NEXUS są trzymane osobno.
+- Batocera: https://github.com/batocera-linux/batocera.linux — commit `9d095092efac5fcda7478e77b3becdba81a01006`.
+- PaperPlane: https://github.com/PaperPlaneOS/paperplane — commit `0ea4e485c7ed91df84a8af4f9077f150ef0f0199`.
+- Zachowano oryginalne nagłówki, autorstwo i komentarze. Nie przypisujemy zbiorczej licencji bez weryfikacji poszczególnych plików. Przed dystrybucją trzeba zachować licencje i wymagane notices/copyright notices.
+- Kopie w `upstream/`, `paperplane-candidates/` i `upstream-batocera-1to1/` są materiałem źródłowym. Adaptacje NEXUS są przechowywane oddzielnie.
 
 ## Kontrola zgodności
 
-- Aktywne pliki: 55; dopasowania Git blob SHA: 52; niezgodności: 3.
-- Archiwalne pliki PaperPlane: 13; dopasowania Git blob SHA: 13; niezgodności: 0.
-- Status builda i testów sprzętowych jest prowadzony osobno w `UPSTREAM_COMPONENTS_LOG.md`.
+- Aktywne pliki: 55; zgodne Git blob SHA: 52; niezgodności: 3.
+- Archiwalne pliki PaperPlane: 13; zgodne Git blob SHA: 13; niezgodności: 0.
+- Status kompilacji i testów sprzętowych jest prowadzony osobno w `UPSTREAM_COMPONENTS_LOG.md`.
