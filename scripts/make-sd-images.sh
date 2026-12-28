@@ -52,6 +52,7 @@ for panel in original v2; do
   "$FDTOVERLAY" -i "$source_dtb" -o "$input/sun50i-h700-anbernic-rg40xx-h-pe6-$level-lpddr3.dtb" "$OVERLAY"
 done
 
+cp "$input"/sun50i-h700-anbernic-rg40xx-h-pe6-*.dtb "$BINARIES_DIR/"
 cat > "$input/extlinux/extlinux.conf" <<'EOF'
 DEFAULT nexus
 TIMEOUT 1
@@ -63,8 +64,8 @@ LABEL nexus
   FDT /sun50i-h700-anbernic-rg40xx-h-pe6-${panel_pe6_or_high}-${memory_type}.dtb
   APPEND root=/dev/mmcblk0p${pp_slot} rootwait rw console=ttyS0,115200 loglevel=4 ${pp_bc} nexus_panel=${panel_boot} nexus_dram=${memory_type}
 EOF
+cp "$input/extlinux/extlinux.conf" "$BINARIES_DIR/nexus-extlinux.conf"
 
-# Recovery extlinux uses the same boot partition and the same slot variables.
 while IFS= read -r line; do
   if [[ "$line" == *"@files"* ]]; then
     for f in Image u-boot-sunxi-with-spl.bin       sun50i-h700-anbernic-rg40xx-h-pe6-high-lpddr3.dtb       sun50i-h700-anbernic-rg40xx-h-pe6-high-lpddr4.dtb       sun50i-h700-anbernic-rg40xx-h-pe6-low-lpddr3.dtb       sun50i-h700-anbernic-rg40xx-h-pe6-low-lpddr4.dtb; do
