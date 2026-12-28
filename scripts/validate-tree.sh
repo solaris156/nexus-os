@@ -162,7 +162,8 @@ python3 -m py_compile scripts/test-buildroot-package-install.py scripts/test-bat
 python3 scripts/test-nexus-app-manager.py
 python3 scripts/test-polish-locale.py
 python3 scripts/test-battery-display.py
-python3 scripts/test-nexus-portmaster.py\npython3 scripts/test-buildroot-package-install.py
+python3 scripts/test-nexus-portmaster.py
+python3 scripts/test-buildroot-package-install.py
 python3 scripts/test-rg40xxh-panels.py
 python3 scripts/test-nexus-sd2.py
 python3 scripts/test-nexus-performance.py
