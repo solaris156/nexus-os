@@ -542,7 +542,8 @@ index 5de68cbb6060..dc275d77546d 100644
  		     pipe_en | SUN8I_MIXER_BLEND_PIPE_CTL_FC_EN(0));
  
  	if (mixer->cfg->de_type != SUN8I_MIXER_DE33)
-@@ -317,7 +318,6 @@ static struct drm_plane **sun8i_layers_init(struct drm_device *drm,
+@@ -317,8 +318,7 @@ static struct drm_plane **sun8i_layers_init(struct drm_device *drm,
+ 	struct drm_plane **planes;
  	struct sun8i_mixer *mixer = engine_to_sun8i_mixer(engine);
  	int plane_cnt = mixer->cfg->ui_num + mixer->cfg->vi_num;
  	enum drm_plane_type type;
