@@ -27,8 +27,14 @@ def main():
         "BR2_PACKAGE_WIREPLUMBER=y", "BR2_PACKAGE_LINUX_FIRMWARE_RTL_88XX_BT=y",
     ])
     require("external/package/nexus-retroarch/retroarch.cfg", [
-        'network_cmd_enable = "true"', 'network_cmd_bind_address = "127.0.0.1"', 'input_menu_toggle_gamepad_combo = "2"',
+        'network_cmd_enable = "true"', 'input_menu_toggle_gamepad_combo = "2"',
         'savestate_auto_save = "true"', 'savestate_auto_load = "true"',
+    ])
+    require("external/package/nexus-retroarch/nexus-retroarch.mk", [
+        "--enable-networking", "030-nci-bind-loopback.patch",
+    ])
+    require("external/package/nexus-retroarch/030-nci-bind-loopback.patch", [
+        'socket_init((void**)&res, port, "127.0.0.1"',
     ])
     require("external/package/nexus-launcher/src/main.cpp", [
         "/userdata/system/last-game", "Wznów ostatnią grę",
