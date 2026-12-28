@@ -400,8 +400,7 @@ int main() {
                 }
                 else if (button == SDL_CONTROLLER_BUTTON_Y) {
                     message = "Uruchamiam oficjalny interfejs PortMaster...";
-                    runCommand("nexus-ports gui");
-                    message = "Powrót do menedżera aplikacji.";
+                    message = runPortMasterGui(window, renderer);
                 }
                 else if (button == SDL_CONTROLLER_BUTTON_START && portMode && !packages.empty()) {
                     const auto runtime = packages[selected].runtime;
