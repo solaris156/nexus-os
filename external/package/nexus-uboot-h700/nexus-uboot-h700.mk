@@ -29,6 +29,7 @@ define NEXUS_UBOOT_H700_EXTRACT_TFA
 	mkdir -p $(@D)/tf-a
 	$(TAR) -xf $(NEXUS_UBOOT_H700_DL_DIR)/$(NEXUS_UBOOT_H700_TFA_VERSION).tar.gz \
 		-C $(@D)/tf-a --strip-components=1
+	patch -d $(@D)/tf-a -p1 < $(BR2_EXTERNAL_NEXUS_PATH)/package/nexus-uboot-h700/tf-a/0002-allwinner-h616-psci-system-suspend.patch
 	mkdir -p $(@D)/suspend-stub
 	$(TAR) -xf $(NEXUS_UBOOT_H700_DL_DIR)/$(NEXUS_UBOOT_H700_STUB_VERSION).tar.gz \
 		-C $(@D)/suspend-stub --strip-components=1
