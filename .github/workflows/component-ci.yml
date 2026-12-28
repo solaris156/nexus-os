@@ -1,0 +1,35 @@
+name: Component CI — kernel-h700
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: component-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate kernel H700 inputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate kernel configuration and imported patch set
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ref="external/board/anbernic/rg40xx-h/rg40xxh-os-reference"
+          test -s "$ref/linux.hash"
+          test -s "$ref/linux.config"
+          test -s "$ref/linux-fragment.config"
+          count="$(find "$ref/patches/linux" -maxdepth 1 -type f -name '*.patch' | wc -l)"
+          test "$count" -eq 36
+          test -s external/board/anbernic/rg40xx-h/linux-defconfig-fragment.config
+          test -s external/board/anbernic/rg40xx-h/linux-sun50i-h700.config
+          echo "Validated $count imported Linux patches and kernel configuration inputs."
