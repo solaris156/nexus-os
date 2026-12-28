@@ -57,6 +57,8 @@ def ensure_state() -> None:
     root = data_root()
     if root.is_symlink():
         raise AppError(f"Odmowa użycia dowiązania symbolicznego jako katalogu danych: {root}")
+    if "NEXUS_DATA_ROOT" not in os.environ and not os.path.ismount(root):
+        raise AppError("Partycja /userdata nie jest zamontowana; odmowa zapisu danych na partycji systemowej.")
     system_dir = root / "system"
     nexus_dir = system_dir / "nexus"
     app_root = root / "apps"
