@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   rootfs:
-    name: AArch64 kernel + rootfs + H700 bootloader candidates
+    name: AArch64 kernel + rootfs + universal H700 A/B image
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -81,7 +81,7 @@ jobs:
             BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
             BR2_DL_DIR="$GITHUB_WORKSPACE/dl" -j2
 
-      - name: Assemble LPDDR3 and LPDDR4 SD image candidates
+      - name: Assemble universal LPDDR3/LPDDR4 and dual-panel A/B SD image
         run: |
           bash scripts/make-sd-images.sh "$GITHUB_WORKSPACE/out"
 
@@ -97,7 +97,7 @@ jobs:
           test -s out/images/sun50i-h700-anbernic-rg40xx-h.dtb
           test -s out/images/sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb
           test -s out/images/anbernic_rg35xx_h700/u-boot-sunxi-with-spl.bin
-                    test -s out/images/boot.scr
+          test -s out/images/boot.scr
           test -s out/images/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo
           sha256sum out/images/Image out/images/*.dtb out/images/anbernic_rg35xx_h700/u-boot-sunxi-with-spl.bin out/images/boot.scr out/images/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo out/images/rootfs.tar out/images/rootfs.ext4 | tee out/images/SHA256SUMS
 
