@@ -87,6 +87,19 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 - Licencje: U-Boot GPL-2.0+, TF-A BSD-3-Clause; licencje i notices patchy zachować zgodnie z oryginalnymi repozytoriami.
 - Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
 
+
+## Wpis 006 — HDMI/LCD mixer patch: dostosowanie do Linux 7.3.5
+
+- Status: `INTEGRATED` — poprawka jest aktywnym pierwszym patchem w defconfig; ponowny CI ma jeszcze potwierdzić jej aplikację.
+- Źródło: ROCKNIX `74962532e9c9a92e47e7fa1d27a01b6d2ec5bd3e`; identyczny upstream blob występuje również w Batocera `9d095092efac5fcda7478e77b3becdba81a01006`.
+- Oryginalna ścieżka ROCKNIX: `projects/ROCKNIX/devices/H700/patches/linux/0002-rg35xx-enable-HDMI-LCD.patch`.
+- Git blob SHA źródła: `a90cf21ed6d4878f348d61b73e78da49b8ab6637`.
+- Aktywny plik NEXUS: `external/board/anbernic/rg40xx-h/linux-patches/0002-rg35xx-enable-HDMI-LCD.patch`.
+- Poprzedni blob NEXUS: `cac6434551837a05c1a8483d908b7733f2785e89`; nowy blob po adaptacji: `556a87b7281c6639b5f4ef559f8d7123b6a600e5`.
+- Przyczyna: CI dla Linux 7.3.5 odrzucił hunk 14, ponieważ upstreamowy kontekst oczekiwał `of_property_present(...)`, którego nie ma w źródle `sun8i_mixer.c` z Linux 7.3.5.
+- Zmiana: wyłącznie kontekst hunku 14 dopasowano do rzeczywistego kodu 7.3.5 (komentarz rozpoczynający blok DMA). Nie zmieniono logiki usuwającej przypisanie `sun8i_engine_ops`. Oryginalny import 1:1 pozostaje nietknięty w `upstream-batocera-1to1/`.
+- Poprzedni test: GitHub Actions run `52282973022`, job `161687676461`; zatrzymany na hunku 14. Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
+
 ## Dalsze wpisy
 
 Każdy następny komponent z Batocera, ROCKNIX, KNULLI, PaperPlane lub innego projektu otrzymuje kolejny numer i pełne pochodzenie. Nie modyfikować kopii w katalogu `upstream-*-1to1`; zmiany NEXUS przechowywać oddzielnie.
