@@ -135,17 +135,15 @@ Przeniesione lub przygotowane na gałęzi testowej:
 - wzorzec OPP GPU, z limitem do 648 MHz zgodnym z tabelą Batocera;
 - aliasy katalogów ROM dla układów PaperPlane, ROCKNIX/KNULLI i muOS.
 
-Do dalszego portu:
-- odczyt PE6 w U-Boot i automatyczny wybór panelu;
-- wykrywanie LPDDR3/LPDDR4 w loaderze zamiast wybierania dwóch obrazów;
-- resume do ostatniej gry i Game Switcher;
-- optymalizacja czasu startu;
-- Tailscale i Syncthing uruchamiane na żądanie.
+W NEXUS zaadaptowano już:
+- odczyt PE6 i automatyczny wybór panelu w U-Boot;
+- rozpoznawanie LPDDR3/LPDDR4 w SPL;
+- wznowienie ostatniej gry i przełączanie zawartości przez menu RetroArch/NCI.
 
-Game Switcher PaperPlane nie jest pojedynczą poprawką RetroArch. Wymaga
-współpracy menu, procesu emulatora, zapisu stanu i ostatniej klatki,
-wyciszenia audio oraz ścieżki wznowienia. Nie kopiujemy go w ciemno do
-obecnego launchera NEXUS.
+Do dalszego portu pozostają pomiar i optymalizacja czasu startu oraz
+opcjonalna integracja Tailscale. Game Switcher NEXUS korzysta z historii
+RetroArch i polecenia LOAD_CONTENT; nie jest kopią pełnoekranowego
+przełącznika PaperPlane.
 
 ### ROCKNIX
 
@@ -172,7 +170,7 @@ zasilania. Patchset jest weryfikowany względem Linux 7.3.5. Tabela GPU
 kończy się na 648 MHz; wyższy krok 696 MHz z KNULLI nie jest włączony.
 
 Warto jeszcze przenieść po testach:
-- głębokie uśpienie H700 i wznowienie;
+- testy deep suspend/resume na fizycznej konsoli;
 - aktualizację U-Boot jako osobną, kontrolowaną operację;
 - obsługę RTC oraz pełniejsze informacje o baterii;
 - pozostałe poprawki oszczędzania energii.
@@ -189,10 +187,10 @@ KNULLI pozostaje cennym źródłem zachowania interfejsu i funkcji użytkowych:
 
 W NEXUS istnieje już wskaźnik baterii i odwracalny profil CPU/GPU:
 CPU przechodzi na `schedutil`, a GPU na `simple_ondemand` podczas gry,
-po czym wracają wcześniejsze wartości. To bezpieczniejszy punkt startowy
-niż sztywne częstotliwości. Pełny dynamiczny boost, Bluetooth audio i
-fizyczne zachowanie synchronizacji wymagają osobnych testów. Skan Syncthing
-po wyjściu z gry działa jako opcjonalna funkcja.
+po czym wracają wcześniejsze wartości. Bluetooth audio jest skonfigurowane
+przez BlueZ/PipeWire, ale wymaga sprawdzenia na urządzeniu. Pełny dynamiczny
+boost i fizyczne zachowanie synchronizacji wymagają osobnych testów. Skan
+Syncthing po wyjściu z gry działa jako opcjonalna funkcja.
 
 KNULLI dla RG40XX H opisuje kernel Allwinner BSP 4.9.170. Nie mieszamy go
 z mainline 7.3.5 NEXUS.
@@ -208,16 +206,17 @@ tylko do odczytu; import nie zmienia oryginalnej struktury ani zapisów.
 
 ### Status implementacji na gałęzi testowej
 
-- LCD: firmware obu wariantów i dwa DTB; automatyczny wybór PE6 jeszcze nie.
-- DRAM: oddzielne obrazy LPDDR3/LPDDR4; automatyczne wykrywanie jeszcze nie.
+- LCD: firmware obu wariantów, PE6 detection i cztery DTB łączące panel z typem DRAM.
+- DRAM: jeden uniwersalny SPL wykrywa LPDDR3/LPDDR4 przed treningiem pamięci.
 - SD2: wykrywanie partycji z ROM-ami, montowanie read-only i skanowanie
   katalogów; nie wyjmować karty podczas pracy urządzenia.
 - GPU: OPP do 648 MHz oraz profil `simple_ondemand`; wymaga pomiarów.
 - CPU: profil `schedutil` na czas gry; bez podkręcania.
 - Bateria: wskaźnik procentowy w launcherze z odświeżaniem co około minutę.
 - Syncthing: opcjonalny skan po wyjściu z gry jest już dostępny; pełne
-  zarządzanie synchronizacją, Game Switcher, resume, deep sleep, Bluetooth
-  audio i LED RGB pozostają do kolejnych etapów.
+  zarządzanie synchronizacją pozostaje do kolejnych etapów; resume, Game
+  Switcher, deep suspend i Bluetooth audio mają już implementację testową.
+  Pełne RGB nie jest opisane w aktualnym Device Tree RG40XX H.
 
 Testy hosta i CI nie zastępują testu fizycznej konsoli. Przed uznaniem
 funkcji za wspieraną trzeba sprawdzić oba panele, oba typy DRAM, kontrolery,
@@ -246,13 +245,11 @@ W PaperPlane warto dodatkowo wykorzystać zestaw poprawek U-Boot:
 - odczyt rewizji panelu z PE6;
 - mechanizm `ppslot` z wyborem partycji systemowej, próbą aktualizacji i powrotem do poprzedniego slotu.
 
-Ostatni element jest szczególnie interesujący dla aktualizacji OTA, ale nie
-można go skopiować bez zmiany układu partycji. PaperPlane używa partycji
-BOOT oraz dwóch partycji systemowych; NEXUS ma obecnie pojedynczy rootfs
-na p2 i dane użytkownika na p3. Najpierw trzeba zaprojektować A/B rootfs,
-kontrolę poprawnego startu, rollback i aktualizację bez dotykania userdata.
-Do czasu takiego projektu nie włączamy `ppslot` ani automatycznego
-nadpisywania U-Boot.
+Mechanizm ppslot został zaadaptowany wraz z układem A/B NEXUS:
+p1 BOOT, p2 SYSTEM-A, p3 USERDATA, p4 SYSTEM-B. Aktualizator zapisuje
+wyłącznie nieaktywny rootfs, sprawdza sumę i odczyt zwrotny, a następnie
+ustawia próbny slot. U-Boot wraca do poprzedniego slotu po nieudanych
+startach. U-Boot i partycja BOOT nadal nie są aktualizowane automatycznie.
 
 NEXUS już buduje oddzielne stuby suspend dla LPDDR3 i LPDDR4 w TF-A.
 Warto przenieść z PaperPlane bootstage marks, bo pozwolą mierzyć czas
