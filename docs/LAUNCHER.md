@@ -93,7 +93,7 @@ automatyczne zapisywanie i ładowanie stanu.
 Podczas gry kombinacja **L3 + R3** otwiera menu RetroArch. Historia pozwala
 wybrać inną grę bez zamykania procesu emulatora. Z poziomu SSH można użyć
 `nexus-game-switcher status`, `nexus-game-switcher menu` lub
-`nexus-game-switcher load <core.so> <rom>`.
+`nexus-game-switcher load <system-id> <core.so> <rom>`.
 
 ## Uśpienie
 
