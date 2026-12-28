@@ -18,7 +18,6 @@ external/external.mk
 external/configs/nexus_rg40xx_h_defconfig
 external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts
 external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h-v2-panel.dts
-external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-pp-sd2.dtsi
 external/board/anbernic/rg40xx-h/genimage.cfg
 external/package/nexus-base/Config.in
 external/package/nexus-app-manager/Config.in
