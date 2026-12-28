@@ -62,7 +62,7 @@ def main():
         "BR2_PACKAGE_NEXUS_AB_BOOT_FILES=y",
     ])
     require("external/package/nexus-ab-boot-files/nexus-ab-boot-files.mk", [
-        "LINUX /boot/Image", "panel_pe6_or_high", "memory_type",
+        "LINUX /boot/Image", "panel_pe6_or_low", "memory_type",
         "sun50i-h700-anbernic-rg40xx-h-pe6-high-lpddr3.dtb",
         "sun50i-h700-anbernic-rg40xx-h-pe6-low-lpddr4.dtb",
     ])
