@@ -411,7 +411,7 @@ def install_package(repo, record):
             shutil.copytree(payload, staged_payload)
             (staged_payload / ".nexus-manifest.json").write_text(
                 json.dumps({**manifest, "installed_from": repo["id"], "package_sha256": digest},
-                           ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+                           ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
             if backup.exists():
                 if backup.is_symlink() or not backup.is_dir():
