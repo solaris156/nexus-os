@@ -14,16 +14,23 @@ Menu NEXUS OS jest aplikacją SDL2/KMS przeznaczoną dla ekranu 640 × 480 konso
 - Wyświetla potwierdzenie przed wyłączeniem konsoli.
 - Zawiera pozycję Aplikacje, która otwiera menedżer aplikacji NEXUS.
 - Zawiera pozycję PortMaster, która uruchamia oryginalny interfejs PortMaster.
+- Zawiera pozycję Porty gier, która skanuje zainstalowane skrypty `.sh` w `/userdata/roms/ports`.
+- Przed uruchomieniem emulatora, portu lub zewnętrznego interfejsu SDL launcher zwalnia ekran DRM/KMS, a po zakończeniu odtwarza własne okno.
+- Jeśli launcher zakończy się awarią, skrypt startowy zapisuje zdarzenie i ponawia uruchomienie po 2 sekundach.
 
 ## Sterowanie
 - Krzyżak kierunkowy: poruszanie się po menu.
 - A / Enter: wybór platformy lub uruchomienie gry.
 - B / Escape: powrót do poprzedniego ekranu.
 - START / P: wyświetlenie pytania o wyłączenie konsoli.
-- W menedżerze aplikacji: A / Enter instaluje wybrany pakiet, X / R odświeża katalog, P / Y uruchamia PortMaster, B / Escape wraca do menu.
-- A / Y: potwierdzenie wyłączenia; B / N: anulowanie.
+- W menedżerze aplikacji: A / Enter instaluje pakiet, X / R odświeża katalog, T / L1 przełącza katalog NEXUS/PortMaster, P / Y uruchamia oryginalny interfejs PortMaster, B / Escape wraca do menu.
+- W pytaniu o wyłączenie: A / Enter potwierdza, B / Escape anuluje.
 
 Mapowanie przycisków należy jeszcze sprawdzić na fizycznej konsoli. Obsługa klawiatury służy przede wszystkim do testów.
+
+## PortMaster
+
+Pozycja **Porty gier** pokazuje skrypty `.sh` z `/userdata/roms/ports`. Wybrany skrypt jest uruchamiany przez `/bin/sh`. Katalog jest ograniczony do portów z partycji użytkownika; launcher odrzuca dowiązania symboliczne i pliki spoza tego katalogu.
 
 ## Dostępne platformy
 - Nintendo Game Boy i Game Boy Color: Gambatte.
