@@ -21,10 +21,12 @@ full NEXUS patch stack, which still has an unresolved HDMI/LCD patch mismatch.
 
 ## Activation status
 
-The package is not enabled in the default image. The existing NEXUS RG40XX H
-DTS references a `joypad` node, but the complete DT binding and pin/ADC
-configuration must be validated against the exact kernel source before
-enabling the module. Physical input, analog stick calibration, GPIO mapping,
+The package is not enabled in the default image. The NEXUS DTS overlay refers to labels supplied by the Batocera H700
+prerequisite patches 0140 (joypad node), 0150 (PWM pinctrl) and 0153 (LED
+label/UART5 pinctrl). Those patches are being validated in the separate
+`component/device-tree-h700` branch against the exact Linux 7.3.5 source.
+Do not enable the module until that DTS test passes and the pin/ADC mapping is
+confirmed on the physical RG40XX H. Physical input, analog stick calibration, GPIO mapping,
 suspend/resume and rumble require testing on the handheld.
 
 Do not load the module on another device or board. Do not copy prebuilt
