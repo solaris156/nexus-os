@@ -231,20 +231,31 @@ def main():
         fail("package does not install firmware at the kernel-requested path")
 
     image_script = (ROOT / "scripts/make-sd-images.sh").read_text()
-    if 'NEXUS_PANEL' not in image_script or 'rg40xx-h-v2-panel' not in image_script:
-        fail("SD image builder does not expose original/v2 panel selection")
+    if "panel in original v2" not in image_script or "panel_pe6_or_high" not in image_script or "memory_type" not in image_script:
+        fail("SD image builder does not create the automatic PE6/DRAM selection matrix")
+    if "NEXUS_PANEL" in image_script:
+        fail("manual panel selection must be replaced by PE6 detection")
     for dtb in (
         "sun50i-h700-anbernic-rg40xx-h.dtb",
         "sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb",
+        "pe6-high-lpddr3.dtb",
+        "pe6-high-lpddr4.dtb",
+        "pe6-low-lpddr3.dtb",
+        "pe6-low-lpddr4.dtb",
     ):
         if dtb not in image_script:
             fail(f"SD image builder does not include {dtb}")
 
     uboot_mk = (ROOT / "external/package/nexus-uboot-h700/nexus-uboot-h700.mk").read_text()
-    if "lpddr3" not in uboot_mk or "lpddr4" not in uboot_mk:
-        fail("separate LPDDR3 and LPDDR4 U-Boot variants are not configured")
+    uboot_fragment = (ROOT / "external/package/nexus-uboot-h700/nexus-h700.fragment").read_text()
+    if "NEXUS_UBOOT_H700_VERSION = 2026.01" not in uboot_mk:
+        fail("U-Boot version does not match the upstream H700 detection patch series")
+    if "CONFIG_SUNXI_DRAM_H616_STRAP=y" not in uboot_fragment or "CONFIG_SUNXI_H700_PANEL_ID=y" not in uboot_fragment:
+        fail("universal U-Boot DRAM and PE6 detection are not enabled")
+    if "CONFIG_CMD_PPSLOT=y" not in uboot_fragment or "CONFIG_CMD_SYSBOOT=y" not in uboot_fragment:
+        fail("U-Boot A/B boot selection and extlinux path are not enabled")
 
-    print("RG40XX H: oba firmware LCD, Device Tree i wybór panelu przeszły kontrole statyczne.")
+    print("RG40XX H: oba firmware LCD, automatyczny PE6/DRAM i A/B przeszły kontrole statyczne.")
 
 
 if __name__ == "__main__":
