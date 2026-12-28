@@ -7,7 +7,6 @@
 
 #include "sun50i-h700-anbernic-rg35xx-plus.dts"
 #include "sun50i-h700-pp-sd2.dtsi"
-#include "sun50i-h700-pp-gpu-opp.dtsi"
 
 / {
 	model = "Anbernic RG40XX H";
