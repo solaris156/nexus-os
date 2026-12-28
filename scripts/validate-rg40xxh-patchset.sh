@@ -18,7 +18,7 @@ done
 [[ -d "$PATCH_DIR" ]] || { echo "ERROR: Linux patch directory not found" >&2; exit 2; }
 [[ -s "$HASH_FILE" ]] || { echo "ERROR: Linux hash file not found" >&2; exit 2; }
 
-EXPECTED_SHA="$(awk -v file="$KERNEL_ARCHIVE" '$2 == file { print $1; exit }' "$HASH_FILE")"
+EXPECTED_SHA="$(awk -v file="$KERNEL_ARCHIVE" '$3 == file { print $2; exit }' "$HASH_FILE")"
 [[ "$EXPECTED_SHA" =~ ^[[:xdigit:]]{64}$ ]] || {
     echo "ERROR: no valid SHA-256 entry for $KERNEL_ARCHIVE" >&2
     exit 2
