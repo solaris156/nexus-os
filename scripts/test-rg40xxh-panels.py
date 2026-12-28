@@ -191,6 +191,7 @@ def main():
         fail("PaperPlane H700 GPU OPP table is incomplete")
 
     defconfig = (ROOT / "external/configs/nexus_rg40xx_h_defconfig").read_text()
+    local_de33 = "$(BR2_EXTERNAL_NEXUS_PATH)/board/anbernic/rg40xx-h/linux-patches/0002-rg35xx-enable-HDMI-LCD.patch"
     patch_dir = ROOT / "external/board/anbernic/rg40xx-h/linux-patches/upstream"
     upstream_patches = sorted(patch_dir.glob("*.patch"))
     if len(upstream_patches) != 52:
@@ -213,7 +214,6 @@ def main():
 
     if "BR2_PACKAGE_NEXUS_PANEL_FIRMWARE=y" not in defconfig:
         fail("panel firmware package is not enabled in the RG40XX H defconfig")
-    local_de33 = "$(BR2_EXTERNAL_NEXUS_PATH)/board/anbernic/rg40xx-h/linux-patches/0002-rg35xx-enable-HDMI-LCD.patch"
     if local_de33 not in defconfig:
         fail("corrected DE33 patch is not referenced as a local external-tree patch")
     de33_patch = (ROOT / "external/board/anbernic/rg40xx-h/linux-patches/0002-rg35xx-enable-HDMI-LCD.patch").read_text()
