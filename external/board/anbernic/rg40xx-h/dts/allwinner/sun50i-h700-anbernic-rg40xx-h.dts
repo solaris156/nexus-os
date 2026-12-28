@@ -18,6 +18,24 @@
 		mmc2 = &mmc1;
 		serial1 = &uart5;
 	};
+	reg_vcc3v8_usb: regulator-vcc3v8-usb {
+		compatible = "regulator-fixed";
+		enable-active-high;
+		gpio = <&pio 4 5 GPIO_ACTIVE_HIGH>; /* PE5 */
+		regulator-min-microvolt = <3800000>;
+		regulator-max-microvolt = <3800000>;
+		regulator-name = "vcc3v8-usb";
+	};
+
+	reg_vcc5v0_usb: regulator-vcc5v0-usb {
+		compatible = "regulator-fixed";
+		enable-active-high;
+		gpio = <&pio 8 7 GPIO_ACTIVE_HIGH>; /* PI7 */
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+		regulator-name = "vcc5v0-usb";
+		vin-supply = <&reg_vcc3v8_usb>;
+	};
 };
 
 &joypad {
@@ -52,18 +70,23 @@
 	};
 };
 
-&leds {
-	led-rgb {
-		function = LED_FUNCTION_KBD_BACKLIGHT;
-		color = <LED_COLOR_ID_RGB>;
-		gpios = <&pio 8 7 GPIO_ACTIVE_HIGH>; /* PI7 */
-	};
-};
-
 &panel {
 	compatible = "anbernic,rg40xx-panel", "panel-mipi-dpi-spi";
 };
 
+
+&ehci1 {
+	status = "okay";
+};
+
+&ohci1 {
+	status = "okay";
+};
+
+/* PI7 controls the RG40XX H USB host VBUS regulator, not an RGB LED. */
+&usbphy {
+	usb1_vbus-supply = <&reg_vcc5v0_usb>;
+};
 
 /* Enable the H700 HDMI display pipeline and connector. */
 &hdmi {
