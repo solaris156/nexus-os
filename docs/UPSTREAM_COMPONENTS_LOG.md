@@ -100,6 +100,32 @@ Nie kopiujemy całych systemów bez potrzeby. Zapożyczamy konkretny komponent r
 - Zmiana: wyłącznie kontekst hunku 14 dopasowano do rzeczywistego kodu 7.3.5 (komentarz rozpoczynający blok DMA). Nie zmieniono logiki usuwającej przypisanie `sun8i_engine_ops`. Oryginalny import 1:1 pozostaje nietknięty w `upstream-batocera-1to1/`.
 - Poprzedni test: GitHub Actions run `52282973022`, job `161687676461`; zatrzymany na hunku 14. Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
 
+
+## Wpis 007 — RetroArch: 29 poprawek Batocera dla KMSDRM i kontrolerów
+
+- Status: `INTEGRATED` — wszystkie 29 patchy są w katalogu wskazanym przez recepturę RetroArch; build AArch64 jest jeszcze niepotwierdzony.
+- Projekt: https://github.com/batocera-linux/batocera.linux
+- Commit źródłowy: `9d095092efac5fcda7478e77b3becdba81a01006`
+- Oryginalna ścieżka: `package/batocera/emulators/retroarch/retroarch/`
+- Kopia NEXUS: `external/package/nexus-retroarch/upstream/`
+- Zakres: 29 patchy dla wejścia, mapowania przycisków, DRM/KMS, rozdzielczości, konfiguracji i zachowania interfejsu.
+- Integralność: 29/29 Git blob SHA zgodne; pełna lista jest w `docs/UPSTREAM_COMPONENTS_MANIFEST.md`.
+- Sam RetroArch jest pobierany z przypiętego commita `4b74434a30c534c763b60ba4cc16f6a94a611c5f`, licencja GPL-3.0+.
+- Lokalna poprawka NEXUS ogranicza UDP command interface do localhost; nie jest częścią upstream Batocera.
+- Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
+
+## Wpis 008 — Emulatory i PortMaster: przypięte źródła pakietów
+
+- Status: `INTEGRATED` — poniższe pakiety są włączone w defconfig; kompilacja i uruchomienie na RG40XX H pozostają do potwierdzenia.
+- RetroArch: `libretro/RetroArch`, commit `4b74434a30c534c763b60ba4cc16f6a94a611c5f`, GPL-3.0+.
+- Gambatte: `libretro/gambatte-libretro`, commit `c0d68b5558324305da54bd5d1a31af66c4b0bf5a`, GPL-2.0+.
+- FCEUmm: `libretro/libretro-fceumm`, commit `fb919fb6fa881aaa6279b765d480220579e5c606`, GPL-2.0+.
+- mGBA: `mgba-emu/mgba`, commit `d77f1f6be967d6b13d4a2798f0a24196194bbc29`, MPL-2.0.
+- PPSSPP: `hrydgard/ppsspp`, commit `facf1f401c5fe1cf56c66463352c80ec1f2f7419`, GPL-2.0+.
+- PortMaster: oficjalny pakiet `PortsMaster/PortMaster-GUI`, release `2026.12.16-1557`, MIT; SHA-256 `08020f6bbe77421d87f32093d5672993c5f5e4f7a24fa9d9ce80b3b883d8c4cf`.
+- BIOS-y, ROM-y i komercyjne zasoby gier nie są dołączane do obrazu.
+- Nie oznaczono jako `BUILD-PASSED` ani `DEVICE-TESTED`.
+
 ## Dalsze wpisy
 
 Każdy następny komponent z Batocera, ROCKNIX, KNULLI, PaperPlane lub innego projektu otrzymuje kolejny numer i pełne pochodzenie. Nie modyfikować kopii w katalogu `upstream-*-1to1`; zmiany NEXUS przechowywać oddzielnie.
