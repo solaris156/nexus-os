@@ -169,7 +169,7 @@ def main():
         fail("ROCKNIX 1:1 RG40XX H DTS must resolve the upstream RG35XX Plus base from the sibling allwinner directory")
 
     base_dts = (BOARD / "dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts").read_text()
-    uart5_patch = (patch_dir / "050b-0901-arm64-dts-h616-add-uart5-ph-pins.patch").read_text()
+    uart5_patch = (BOARD / "linux-patches/upstream/050b-0901-arm64-dts-h616-add-uart5-ph-pins.patch").read_text()
     if 'uart5_ph_pins: uart5-ph-pins' not in uart5_patch or 'pins = "PH2", "PH3";' not in uart5_patch or 'function = "uart5";' not in uart5_patch:
         fail("shared H616 DTSI patch does not define the UART5 PH2/PH3 pin group")
     if "uart5_ph_pins:" in base_dts:
