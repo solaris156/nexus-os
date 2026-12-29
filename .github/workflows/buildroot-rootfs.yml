@@ -10,7 +10,7 @@ on:
       - "docs/RG40XXH_PAPERPLANE_PORT.md"
       - ".github/workflows/buildroot-rootfs.yml"
   push:
-    branches: [main]
+    branches: [main, test/paperplane-rg40xxh-integration]
     paths:
       - "external/**"
       - "scripts/build-rootfs.sh"
