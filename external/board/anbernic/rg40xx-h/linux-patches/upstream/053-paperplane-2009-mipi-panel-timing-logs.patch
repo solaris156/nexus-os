@@ -54,7 +54,7 @@ Measurement only: no wait is changed.
 +	s64 pp_cmds_ms = 0, pp_id_ms = 0;
  	int err, display_id;
  
- 	err = regulator_bulk_enable(ARRAY_SIZE(mipi->supplies), mipi->supplies);
+ 	pinctrl_pm_select_default_state(panel->dev);
 @@ -572,7 +579,9 @@
  		msleep(mipi->init_delay);
  
