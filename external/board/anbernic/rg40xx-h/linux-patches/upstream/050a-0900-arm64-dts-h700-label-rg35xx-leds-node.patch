@@ -20,7 +20,7 @@ Original author: Philippe Simons <simons.philippe@gmail.com>
 diff --git a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts
 --- a/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts
 +++ b/arch/arm64/boot/dts/allwinner/sun50i-h700-anbernic-rg35xx-2024.dts
-@@ -229,7 +229,7 @@ button-vol-down {
+@@ -229,4 +229,4 @@ button-vol-down {
 -	leds {
 +	leds: leds {
  		compatible = "gpio-leds";
