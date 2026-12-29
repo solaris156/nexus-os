@@ -205,8 +205,8 @@ def main():
     upstream_patches = sorted(patch_dir.glob("*.patch"))
     if (patch_dir / "018-0154-rocknix-dt-id.patch").exists():
         fail("Rocknix DT ID patch is not part of the RG40XX H build; its ID is defined by the board DTS")
-    if len(upstream_patches) != 51:
-        fail(f"expected 50 vendored upstream and trial patches, found {len(upstream_patches)}")
+    if len(upstream_patches) != 52:
+        fail(f"expected 52 vendored upstream and trial patches, found {len(upstream_patches)}")
     for patch in (
         "009-0140-arm64-dts-h700-add-rocknix-singleadc-joypad.patch",
         "053-paperplane-2009-mipi-panel-timing-logs.patch",
