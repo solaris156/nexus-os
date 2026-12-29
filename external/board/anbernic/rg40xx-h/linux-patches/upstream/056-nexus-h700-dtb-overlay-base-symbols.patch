@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: NEXUS OS <nexus-os@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 19:35:00 +0100
+Subject: [PATCH] arm64: dts: allwinner: emit symbols for NEXUS overlay bases
+
+The NEXUS A/B boot-files package applies an external DDR3 regulator
+overlay to the RG40XX H base DTBs after the kernel build.
+
+Kbuild adds -@ automatically for DTBs participating in in-kernel
+multi-DTB overlays. These two RG40XX H DTBs are consumed by an external
+Buildroot package instead, so they are not included in base-dtb-y and
+would otherwise be built without the __symbols__ node.
+
+Set target-specific DTC flags for both panel variants so fdtoverlay can
+resolve the reg_dcdc3 label in the DDR3 overlay.
+
+---
+ arch/arm64/boot/dts/allwinner/Makefile | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/allwinner/Makefile b/arch/arm64/boot/dts/allwinner/Makefile
+index 000000000000..000000000000 100644
+--- a/arch/arm64/boot/dts/allwinner/Makefile
++++ b/arch/arm64/boot/dts/allwinner/Makefile
+@@ -52,3 +52,7 @@ dtb-$(CONFIG_ARCH_SUNXI) += sun50i-h700-anbernic-rg35xx-sp.dtb
+ dtb-$(CONFIG_ARCH_SUNXI) += sun55i-a527-cubie-a5e.dtb
+ dtb-$(CONFIG_ARCH_SUNXI) += sun55i-h728-x96qpro+.dtb
+ dtb-$(CONFIG_ARCH_SUNXI) += sun55i-t527-avaota-a1.dtb
+ dtb-$(CONFIG_ARCH_SUNXI) += sun55i-t527-orangepi-4a.dtb
++
++# These DTBs are used as bases for the NEXUS Buildroot DDR3 overlay.
++DTC_FLAGS_sun50i-h700-anbernic-rg40xx-h += -@
++DTC_FLAGS_sun50i-h700-anbernic-rg40xx-h-v2-panel += -@
+-- 
+2.47.3
