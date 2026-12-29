@@ -72,8 +72,9 @@ The Rocknix `rocknix-dt-id` property is defined directly in the NEXUS RG40XX H b
 | 053-paperplane-2009-mipi-panel-timing-logs.patch | `PaperPlaneOS/paperplane` | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2009-drm-panel-mipi-log-the-prepare-and-enable-times.patch` |
 | 054-paperplane-2017-rgb-panel-orientation.patch | `PaperPlaneOS/paperplane` | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2017-drm-sun4i-rgb-set-the-panel-orientation-before-registration.patch` |
 | 055-paperplane-2023-mmc-pwrseq-scan.patch | `PaperPlaneOS/paperplane` | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2023-mmc-sunxi-mmc-leave-a-power-sequence-to-the-card-scan.patch` |
+| 056-nexus-h700-dtb-overlay-base-symbols.patch | `solaris156/nexus-os` | local NEXUS fix | `arch/arm64/boot/dts/allwinner/Makefile` target-specific DTC flags for both RG40XX H base DTBs |
 
 UART5 PH2/PH3 pinctrl is defined in the RG40XX H board DTS under `&pio`, following ROCKNIX H700 patch `0153-enable-rgb-leds.patch` (source commit `40f91520dc917c7fca6b13c0caea8c0ea213ba6a`). It is intentionally not added to the shared H616 SoC DTSI: the pin group is board configuration, not a generic SoC-level patch.
 
-Total: 53 active pinned upstream and trial patches.
+Total: 54 active pinned upstream, trial and local compatibility patches.
 The suspend/display-clock patch (`025-0161`) is aligned with the pinned Linux 7.3.x TCON-top structure: its PM state fields follow the existing `tcon_map` member. Keep this context when rebasing the patch onto a different kernel version.
