@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: NEXUS OS <nexus-os@users.noreply.github.com>
 Date: Tue, 29 Dec 2026 19:35:00 +0100
-Subject: [PATCH] arm64: dts: allwinner: emit symbols for NEXUS overlay bases
+Subject: [PATCH] arm64: dts: allwinner: emit symbols for NEXUS overlay bases (plain unified diff)
 
 The NEXUS A/B boot-files package applies an external DDR3 regulator
 overlay to the RG40XX H base DTBs after the kernel build.
