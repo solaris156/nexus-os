@@ -164,6 +164,10 @@ def main():
     if not (build_script.index("linux-extract") < build_script.index("install-kernel-panel-firmware.py") < build_script.index("linux-reconfigure") < build_script.index('-j"$JOBS"')):
         fail("kernel firmware staging is not ordered between extraction and the full build")
 
+    rocknix_dts = (BOARD / "dts/upstream-rocknix-1to1/sun50i-h700-anbernic-rg40xx-h.dts").read_text()
+    if '#include "../allwinner/sun50i-h700-anbernic-rg35xx-plus.dts"' not in rocknix_dts:
+        fail("ROCKNIX 1:1 RG40XX H DTS must resolve the upstream RG35XX Plus base from the sibling allwinner directory")
+
     base_dts = (BOARD / "dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts").read_text()
     for token in (
         "mmc0 = &mmc0;",
