@@ -215,14 +215,15 @@ def main():
     upstream_patches = sorted(patch_dir.glob("*.patch"))
     if (patch_dir / "018-0154-rocknix-dt-id.patch").exists():
         fail("Rocknix DT ID patch is not part of the RG40XX H build; its ID is defined by the board DTS")
-    if len(upstream_patches) != 53:
-        fail(f"expected 53 vendored upstream and trial patches, found {len(upstream_patches)}")
+    if len(upstream_patches) != 54:
+        fail(f"expected 54 vendored upstream, trial and local compatibility patches, found {len(upstream_patches)}")
     for patch in (
         "009-0140-arm64-dts-h700-add-rocknix-singleadc-joypad.patch",
         "050a-0900-arm64-dts-h700-label-rg35xx-leds-node.patch",
         "053-paperplane-2009-mipi-panel-timing-logs.patch",
         "054-paperplane-2017-rgb-panel-orientation.patch",
         "055-paperplane-2023-mmc-pwrseq-scan.patch",
+        "056-nexus-h700-dtb-overlay-base-symbols.patch",
     ):
         candidate = patch_dir / patch
         if not candidate.is_file():
@@ -235,6 +236,14 @@ def main():
     ):
         if not (patch_dir / patch).is_file():
             fail(f"vendored kernel patch series is missing {patch}")
+    overlay_patch = (patch_dir / "056-nexus-h700-dtb-overlay-base-symbols.patch").read_text()
+    for token in (
+        "DTC_FLAGS_sun50i-h700-anbernic-rg40xx-h += -@",
+        "DTC_FLAGS_sun50i-h700-anbernic-rg40xx-h-v2-panel += -@",
+    ):
+        if token not in overlay_patch:
+            fail("RG40XX H base DTBs must emit symbols for the external DDR3 overlay")
+
     local_series = "$(BR2_EXTERNAL_NEXUS_PATH)/board/anbernic/rg40xx-h/linux-patches/upstream"
     if local_series not in defconfig or "https://raw.githubusercontent.com" in defconfig:
         fail("kernel patch series must use the vendored local patch directory")
