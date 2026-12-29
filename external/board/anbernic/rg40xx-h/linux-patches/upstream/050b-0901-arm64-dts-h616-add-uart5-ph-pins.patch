@@ -1,6 +1,4 @@
-From 7a3d8c6f3a5b4c2d1e0f9a8b7c6d5e4f3a2b1c0d Mon Sep 17 00:00:00 2001
 From: NEXUS OS contributors <nexus-os@users.noreply.github.com>
-Date: Tue, 29 Dec 2026 14:00:00 +0100
 Subject: [PATCH] arm64: dts: allwinner: h616: define UART5 PH pin group
 
 The H616 DTSI enables UART5 consumers to reference uart5_ph_pins, but
