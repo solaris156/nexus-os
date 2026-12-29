@@ -1,10 +1,11 @@
 # Vendored H700 Linux patch series
 
 This directory contains the exact patch files referenced by the RG40XX H
-defconfig, copied from immutable upstream Git commits. The numeric prefix defines the local application order. Buildroot applies
-this directory lexicographically after the NEXUS-local DE33 patch. The
-037b Cedrus clock-rate patch is intentionally placed before 038 because
-the H616 variant patch depends on the H6 clock-rate change.
+defconfig, copied from immutable upstream Git commits. The numeric prefix
+defines the local application order. Buildroot applies this directory
+lexicographically after the NEXUS-local DE33 patch. The 037b Cedrus
+clock-rate patch is intentionally placed before 038 because the H616
+variant patch depends on the H6 clock-rate change.
 
 The patch contents retain their upstream headers and attribution. Do not
 rename the source patch inside its header or remove copyright notices.
@@ -57,7 +58,6 @@ The Rocknix `rocknix-dt-id` property is defined directly in the NEXUS RG40XX H b
 | 041-0309-bato-media-cedrus-add-format-filtering-based-on-depth-and-src-format.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0309-bato-media-cedrus-add-format-filtering-based-on-depth-and-src-format.patch` |
 | 042-0310-bato-media-cedrus-Don-t-CPU-map-source-buffers.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0310-bato-media-cedrus-Don-t-CPU-map-source-buffers.patch` |
 | 043-0311-bato-media-cedrus-Implement-AFBC-YUV420-formats-for-H265.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0311-bato-media-cedrus-Implement-AFBC-YUV420-formats-for-H265.patch` |
-
 | 045-0313-bato-of-property-fw_devlink-Support-allwinner-sram-links.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0313-bato-of-property-fw_devlink-Support-allwinner-sram-links.patch` |
 | 046-0314-bato-Fix-broken-allwinner-sram-dependency-on-h616-h618.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0314-bato-Fix-broken-allwinner-sram-dependency-on-h616-h618.patch` |
 | 047-0315-bato-power-supply-axp20x-battery-report-full-when-axp717-finishes-charging.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0315-bato-power-supply-axp20x-battery-report-full-when-axp717-finishes-charging.patch` |
