@@ -41,9 +41,9 @@ index c78753274921..e92c29174c36 100644
 --- a/drivers/input/Makefile
 +++ b/drivers/input/Makefile
 @@ -12,1 +12,2 @@
--obj-$(CONFIG_INPUT_FF_MEMLESS)\t\t+= ff-memless.o
-+obj-$(CONFIG_INPUT_FF_MEMLESS)\t\t+= ff-memless.o
-+obj-$(CONFIG_INPUT_POLLDEV)\t\t+= input-polldev.o
+-obj-$(CONFIG_INPUT_FF_MEMLESS)	+= ff-memless.o
++obj-$(CONFIG_INPUT_FF_MEMLESS)	+= ff-memless.o
++obj-$(CONFIG_INPUT_POLLDEV)	+= input-polldev.o
 diff --git a/drivers/input/input-polldev.c b/drivers/input/input-polldev.c
 new file mode 100644
 index 000000000000..9bf1c9aeb4c4
