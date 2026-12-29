@@ -49,7 +49,7 @@ but are not considered validated until they apply and compile against Linux
 The RG40XX H defconfig now references the NEXUS-local DE33 patch followed
 by the local directory
 `external/board/anbernic/rg40xx-h/linux-patches/upstream/`. The directory
-contains 52 patches: 51 imported from immutable Batocera and PaperPlane sources, plus one NEXUS adaptation adding the ROCKNIX joypad Device Tree node required by the imported single-ADC driver. The adaptation traces back to `solaris156/rg40xxh-os` patch 0020 and preserves the original author attribution.
+contains 53 patches: 51 imported from immutable Batocera and PaperPlane sources, plus two NEXUS adaptations. One adds the ROCKNIX joypad Device Tree node (based on `solaris156/rg40xxh-os` patch 0020); the other exposes the inherited `leds` node label, based on `solaris156/rg40xxh-os` patch 0025. Both preserve upstream author attribution and document their source.
 Their original repository, commit and source path are recorded in the
 directory README. Numeric prefixes preserve the order from the original
 defconfig.
