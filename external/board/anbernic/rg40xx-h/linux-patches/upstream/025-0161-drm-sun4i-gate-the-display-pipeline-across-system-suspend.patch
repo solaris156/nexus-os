@@ -590,7 +590,7 @@ Assisted-by: Claude:claude-opus-5
  };
 --- a/drivers/gpu/drm/sun4i/sun8i_tcon_top.h
 +++ b/drivers/gpu/drm/sun4i/sun8i_tcon_top.h
-@@ -24,8 +24,10 @@
+@@ -24,7 +24,9 @@
  struct sun8i_tcon_top {
  	struct clk			*bus;
  	struct clk_hw_onecell_data	*clk_data;
