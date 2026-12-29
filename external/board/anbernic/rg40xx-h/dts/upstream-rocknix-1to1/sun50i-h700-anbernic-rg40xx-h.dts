@@ -19,6 +19,15 @@
 	pinctrl-0 = <&joy_mux_pin>, <&pwm3_pin>;
 };
 
+/* UART5 PH2/PH3 pinmux is board-specific; keep it in this DTS variant too. */
+&pio {
+	/omit-if-no-ref/
+	uart5_ph_pins: uart5-ph-pins {
+		pins = "PH2", "PH3";
+		function = "uart5";
+	};
+};
+
 &uart5 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&uart5_ph_pins>;
