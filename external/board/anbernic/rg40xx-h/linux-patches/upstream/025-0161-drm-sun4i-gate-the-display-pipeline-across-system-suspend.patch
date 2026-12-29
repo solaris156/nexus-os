@@ -603,7 +603,7 @@ Assisted-by: Claude:claude-opus-5
  	 * spinlock is used to synchronize access to same
 --- a/drivers/gpu/drm/sun4i/sunxi_engine.h
 +++ b/drivers/gpu/drm/sun4i/sunxi_engine.h
-@@ -136,13 +136,25 @@ struct sunxi_engine {
+@@ -136,14 +136,26 @@ struct sunxi_engine {
  	const struct sunxi_engine_ops	*ops;
  
  	struct device_node		*node;
@@ -611,6 +611,7 @@ Assisted-by: Claude:claude-opus-5
  
  	int id;
  
+ 	/* Engine list management */
  	struct list_head		list;
  };
  
