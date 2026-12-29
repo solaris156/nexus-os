@@ -603,7 +603,7 @@ Assisted-by: Claude:claude-opus-5
  	 * spinlock is used to synchronize access to same
 --- a/drivers/gpu/drm/sun4i/sunxi_engine.h
 +++ b/drivers/gpu/drm/sun4i/sunxi_engine.h
-@@ -1,1 +1,13 @@
+@@ -221,1 +221,13 @@
 +/*
 + * Engines that gate their clocks across system suspend register these with
 + * the DRM master, which suspends them after the TCONs and resumes them
