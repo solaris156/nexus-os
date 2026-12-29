@@ -65,6 +65,7 @@ The Rocknix `rocknix-dt-id` property is defined directly in the NEXUS RG40XX H b
 | 048-0316-bato-power-supply-axp20x-battery-set-the-axp717-termination-current.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0316-bato-power-supply-axp20x-battery-set-the-axp717-termination-current.patch` |
 | 049-0317-bato-power-supply-axp20x-battery-load-the-axp717-fuel-gauge-model.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0317-bato-power-supply-axp20x-battery-load-the-axp717-fuel-gauge-model.patch` |
 | 050-0318-bato-arm64-dts-rg35xx-2024-charge-at-the-vendor-current.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0318-bato-arm64-dts-rg35xx-2024-charge-at-the-vendor-current.patch` |
+| 050a-0900-arm64-dts-h700-label-rg35xx-leds-node.patch | `solaris156/rg40xxh-os` | `main` (source patch commit `40f91520dc917c7fca6b13c0caea8c0ea213ba6a`) | `board/anbernic/rg40xxh/patches/linux/0025-enable-rgb-leds.patch` (minimal label-only adaptation) |
 | 051-0901-dts-rg35xx-2024-fix-led-1-color.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/0901-dts-rg35xx-2024-fix-led-1-color.patch` |
 | 052-3000-bato-hid-playstation-add-rapture-cypher.patch | `batocera-linux/batocera.linux` | `9d095092efac5fcda7478e77b3becdba81a01006` | `board/batocera/allwinner/h700/linux_patches/3000-bato-hid-playstation-add-rapture-cypher.patch` |
 
@@ -72,5 +73,5 @@ The Rocknix `rocknix-dt-id` property is defined directly in the NEXUS RG40XX H b
 | 054-paperplane-2017-rgb-panel-orientation.patch | `PaperPlaneOS/paperplane` | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2017-drm-sun4i-rgb-set-the-panel-orientation-before-registration.patch` |
 | 055-paperplane-2023-mmc-pwrseq-scan.patch | `PaperPlaneOS/paperplane` | `0ea4e485c7ed91df84a8af4f9077f150ef0f0199` | `chips/h700/kernel/patches/2023-mmc-sunxi-mmc-leave-a-power-sequence-to-the-card-scan.patch` |
 
-Total: 50 active pinned upstream and trial patches (45 Batocera-derived + 5 PaperPlane-derived).
+Total: 53 active pinned upstream and trial patches (51 imported Batocera/PaperPlane patches + 2 NEXUS adaptations sourced from `solaris156/rg40xxh-os`).
 The suspend/display-clock patch (`025-0161`) is aligned with the pinned Linux 7.3.x TCON-top structure: its PM state fields follow the existing `tcon_map` member. Keep this context when rebasing the patch onto a different kernel version.
