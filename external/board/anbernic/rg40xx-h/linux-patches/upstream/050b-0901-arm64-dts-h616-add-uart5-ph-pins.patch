@@ -20,19 +20,15 @@ diff --git a/arch/arm64/boot/dts/allwinner/sun50i-h616.dtsi b/arch/arm64/boot/dt
 --- a/arch/arm64/boot/dts/allwinner/sun50i-h616.dtsi
 +++ b/arch/arm64/boot/dts/allwinner/sun50i-h616.dtsi
 @@ -417,4 +417,10 @@
- 			uart0_ph_pins: uart0-ph-pins {
- 				pins = "PH0", "PH1";
- 				function = "uart0";
- 			};
- 
-+			/omit-if-no-ref/
-+			uart5_ph_pins: uart5-ph-pins {
-+				pins = "PH2", "PH3";
-+				function = "uart5";
-+			};
+ 				uart0_ph_pins: uart0-ph-pins {
+ 					pins = "PH0", "PH1";
+ 					function = "uart0";
+ 				};
 +
- 			/omit-if-no-ref/
- 			uart1_pins: uart1-pins {
- 				pins = "PG6", "PG7";
++				/omit-if-no-ref/
++				uart5_ph_pins: uart5-ph-pins {
++					pins = "PH2", "PH3";
++					function = "uart5";
++				};
 -- 
 2.51.0
