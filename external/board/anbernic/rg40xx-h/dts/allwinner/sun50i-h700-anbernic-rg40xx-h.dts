@@ -59,16 +59,6 @@
 	pinctrl-0 = <&joy_mux_pin>, <&pwm3_pin>;
 };
 
-/* H616/H700 UART5 is muxed on PH2/PH3; the shared H616 DTSI
- * does not provide a uart5_ph_pins label, so define it for this board.
- */
-&pio {
-	uart5_ph_pins: uart5-ph-pins {
-		pins = "PH2", "PH3";
-		function = "uart5";
-	};
-};
-
 &uart5 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&uart5_ph_pins>;

@@ -169,6 +169,11 @@ def main():
         fail("ROCKNIX 1:1 RG40XX H DTS must resolve the upstream RG35XX Plus base from the sibling allwinner directory")
 
     base_dts = (BOARD / "dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts").read_text()
+    uart5_patch = (patch_dir / "050b-0901-arm64-dts-h616-add-uart5-ph-pins.patch").read_text()
+    if 'uart5_ph_pins: uart5-ph-pins' not in uart5_patch or 'pins = "PH2", "PH3";' not in uart5_patch or 'function = "uart5";' not in uart5_patch:
+        fail("shared H616 DTSI patch does not define the UART5 PH2/PH3 pin group")
+    if "uart5_ph_pins:" in base_dts:
+        fail("UART5 pin group must be defined once in the shared H616 DTSI, not duplicated in the board DTS")
     for token in (
         "mmc0 = &mmc0;",
         "mmc1 = &mmc2;",
@@ -209,11 +214,12 @@ def main():
     upstream_patches = sorted(patch_dir.glob("*.patch"))
     if (patch_dir / "018-0154-rocknix-dt-id.patch").exists():
         fail("Rocknix DT ID patch is not part of the RG40XX H build; its ID is defined by the board DTS")
-    if len(upstream_patches) != 53:
-        fail(f"expected 53 vendored upstream and trial patches, found {len(upstream_patches)}")
+    if len(upstream_patches) != 54:
+        fail(f"expected 54 vendored upstream and trial patches, found {len(upstream_patches)}")
     for patch in (
         "009-0140-arm64-dts-h700-add-rocknix-singleadc-joypad.patch",
         "050a-0900-arm64-dts-h700-label-rg35xx-leds-node.patch",
+        "050b-0901-arm64-dts-h616-add-uart5-ph-pins.patch",
         "053-paperplane-2009-mipi-panel-timing-logs.patch",
         "054-paperplane-2017-rgb-panel-orientation.patch",
         "055-paperplane-2023-mmc-pwrseq-scan.patch",

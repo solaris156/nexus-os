@@ -1,0 +1,40 @@
+From 7a3d8c6f3a5b4c2d1e0f9a8b7c6d5e4f3a2b1c0d Mon Sep 17 00:00:00 2001
+From: NEXUS OS contributors <nexus-os@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 14:00:00 +0100
+Subject: [PATCH] arm64: dts: allwinner: h616: define UART5 PH pin group
+
+The H616 DTSI enables UART5 consumers to reference uart5_ph_pins, but
+Linux 7.3.5 does not define that pinctrl group. ROCKNIX's RG40XX H
+Device Tree enables UART5 and references this SoC-level label.
+
+Define the PH2/PH3 UART5 mux group in the shared H616 pin controller,
+where the pin mapping belongs. This keeps the ROCKNIX 1:1 board DTS
+unchanged and makes the label available to every H616/H700 board DTS
+that uses UART5.
+
+The PH2/PH3 mapping follows the H616 pin multiplexing used for UART5.
+
+---
+ arch/arm64/boot/dts/allwinner/sun50i-h616.dtsi | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/allwinner/sun50i-h616.dtsi b/arch/arm64/boot/dts/allwinner/sun50i-h616.dtsi
+--- a/arch/arm64/boot/dts/allwinner/sun50i-h616.dtsi
++++ b/arch/arm64/boot/dts/allwinner/sun50i-h616.dtsi
+@@ -417,7 +417,13 @@
+ 			uart0_ph_pins: uart0-ph-pins {
+ 				pins = "PH0", "PH1";
+ 				function = "uart0";
+ 			};
+ 
++			/omit-if-no-ref/
++			uart5_ph_pins: uart5-ph-pins {
++				pins = "PH2", "PH3";
++				function = "uart5";
++			};
++
+ 			/omit-if-no-ref/
+ 			uart1_pins: uart1-pins {
+ 				pins = "PG6", "PG7";
+-- 
+2.51.0
