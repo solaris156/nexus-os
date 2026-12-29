@@ -49,7 +49,7 @@ but are not considered validated until they apply and compile against Linux
 The RG40XX H defconfig now references the NEXUS-local DE33 patch followed
 by the local directory
 `external/board/anbernic/rg40xx-h/linux-patches/upstream/`. The directory
-contains 54 patches: 51 imported from immutable Batocera and PaperPlane sources, plus three NEXUS adaptations. One adds the ROCKNIX joypad Device Tree node (based on `solaris156/rg40xxh-os` patch 0020); another exposes the inherited `leds` node label (based on `solaris156/rg40xxh-os` patch 0025); the third adds the missing H616 UART5 PH2/PH3 pinctrl group to the shared SoC DTSI for Linux 7.3.5. The UART5 group belongs in the shared H616 pin controller, not in an individual RG40XX H board DTS, so it also resolves the reference in the ROCKNIX 1:1 DTS.
+contains 53 patches: 51 imported from immutable Batocera and PaperPlane sources, plus two NEXUS adaptations. One adds the ROCKNIX joypad Device Tree node (based on `solaris156/rg40xxh-os` patch 0020); another exposes the inherited `leds` node label (based on `solaris156/rg40xxh-os` patch 0025). The UART5 PH2/PH3 pinctrl group is defined directly in the RG40XX H board DTS under `&pio`, following ROCKNIX H700 patch `0153-enable-rgb-leds.patch` (source commit `40f91520dc917c7fca6b13c0caea8c0ea213ba6a`). It is board-specific configuration and must not be added to the shared H616 SoC DTSI.
 Their original repository, commit and source path are recorded in the
 directory README. Numeric prefixes preserve the order from the original
 defconfig.
