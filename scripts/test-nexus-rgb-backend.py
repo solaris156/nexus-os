@@ -28,7 +28,7 @@ def main():
             "H700 GPIO backend was not preserved")
     require("serial@5001400" in daemon,
             "UART5 MCU discovery was not preserved")
-    require("nexus-rgbd --supported" in init,
+    require('DAEMON=/usr/sbin/nexus-rgbd' in init and '"$DAEMON" --supported' in init,
             "init script must check hardware qualification before starting")
     require("nexus-rgbd" in mk and "nexus-rgbctl" in mk,
             "Buildroot package must build and install both tools")
