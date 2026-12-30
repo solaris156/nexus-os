@@ -127,7 +127,7 @@ def main():
         if not blob[command_offset:].startswith(expected["first_command"]):
             fail(f"{variant}: panel initialization sequence differs")
 
-        dts_path = BOARD / "dts/allwinner" / (
+        dts_path = BOARD / "dts-overlay/allwinner" / (
             "sun50i-h700-anbernic-rg40xx-h.dts"
             if variant == "original"
             else "sun50i-h700-anbernic-rg40xx-h-v2-panel.dts"
@@ -168,7 +168,7 @@ def main():
     if '#include "../allwinner/sun50i-h700-anbernic-rg35xx-plus.dts"' not in rocknix_dts:
         fail("ROCKNIX 1:1 RG40XX H DTS must resolve the upstream RG35XX Plus base from the sibling allwinner directory")
 
-    base_dts = (BOARD / "dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts").read_text()
+    base_dts = (BOARD / "dts-overlay/allwinner/sun50i-h700-anbernic-rg40xx-h.dts").read_text()
     if '&pio {' not in base_dts or 'uart5_ph_pins: uart5-ph-pins' not in base_dts:
         fail("RG40XX H board DTS must define the UART5 PH2/PH3 pin group under &pio")
     if 'pins = "PH2", "PH3";' not in base_dts or 'function = "uart5";' not in base_dts:
@@ -195,13 +195,13 @@ def main():
     sd2_power_patch = (ROOT / "external/board/anbernic/rg40xx-h/linux-patches/upstream/023-0159-arm64-dts-rg35xx-2024-keep-the-second-sd-card-powered.patch").read_text()
     if "reg_vcc3v3_mmc2" not in sd2_patch or "+&mmc2 {" not in sd2_patch or "regulator-always-on;" not in sd2_power_patch:
         fail("upstream second SD slot patches are incomplete")
-    if '#include "sun50i-h700-pp-sd2.dtsi"' in (BOARD / "dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts").read_text():
+    if '#include "sun50i-h700-pp-sd2.dtsi"' in (BOARD / "dts-overlay/allwinner/sun50i-h700-anbernic-rg40xx-h.dts").read_text():
         fail("duplicate second-SD nodes would be defined in the final Device Tree")
 
     gpu_patch = (ROOT / "external/board/anbernic/rg40xx-h/linux-patches/upstream/001-0007-rg35xx-add-GPU-opp.patch").read_text()
     if "opp-648000000" not in gpu_patch or "opp-696000000" in gpu_patch:
         fail("Batocera H700 GPU OPP patch must stop at 648 MHz")
-    board_dts = (BOARD / "dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts").read_text()
+    board_dts = (BOARD / "dts-overlay/allwinner/sun50i-h700-anbernic-rg40xx-h.dts").read_text()
     if '#include "sun50i-h700-pp-gpu-opp.dtsi"' in board_dts:
         fail("duplicate GPU OPP include would redefine gpu_opp_table")
     if "regulator-min-microvolt = <900000>;" not in board_dts or "regulator-max-microvolt = <960000>;" not in board_dts:
