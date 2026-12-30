@@ -1,0 +1,126 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+/*
+ * Derived from the Anbernic RG40XX H device-tree work maintained by
+ * the Batocera and ROCKNIX communities.
+ * Copyright (C) 2024 Philippe Simons.
+ */
+
+#include "allwinner/sun50i-h700-anbernic-rg35xx-plus.dts"
+
+/ {
+	model = "Anbernic RG40XX H";
+	compatible = "anbernic,rg40xx-h", "allwinner,sun50i-h700";
+	rocknix-dt-id = "sun50i-h700-anbernic-rg40xx-h";
+
+	aliases {
+		mmc0 = &mmc0;
+		mmc1 = &mmc2;
+		mmc2 = &mmc1;
+		serial1 = &uart5;
+	};
+	reg_vcc3v8_usb: regulator-vcc3v8-usb {
+		compatible = "regulator-fixed";
+		enable-active-high;
+		gpio = <&pio 4 5 GPIO_ACTIVE_HIGH>; /* PE5 */
+		regulator-min-microvolt = <3800000>;
+		regulator-max-microvolt = <3800000>;
+		regulator-name = "vcc3v8-usb";
+	};
+
+	reg_vcc5v0_usb: regulator-vcc5v0-usb {
+		compatible = "regulator-fixed";
+		enable-active-high;
+		gpio = <&pio 8 7 GPIO_ACTIVE_HIGH>; /* PI7 */
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+		regulator-name = "vcc5v0-usb";
+		vin-supply = <&reg_vcc3v8_usb>;
+	};
+};
+
+&joypad {
+	invert-absrx;
+	invert-absry;
+	amux-count = <4>;
+	button-adc-scale = <2>;
+	button-adc-fuzz = <4>;
+	button-adc-flat = <0>;
+	stick-range = <2766>;
+	stick-deadzone = <45>;
+	abs_x-p-tuning = <100>;
+	abs_x-n-tuning = <100>;
+	abs_y-p-tuning = <100>;
+	abs_y-n-tuning = <100>;
+	abs_rx-p-tuning = <100>;
+	abs_rx-n-tuning = <100>;
+	abs_ry-p-tuning = <100>;
+	abs_ry-n-tuning = <100>;
+	pwms = <&pwm 3 1000000 0>;
+	pinctrl-0 = <&joy_mux_pin>, <&pwm3_pin>;
+};
+
+/* UART5 PH2/PH3 pinmux, matching ROCKNIX H700 patch 0153. */
+&pio {
+	/omit-if-no-ref/
+	uart5_ph_pins: uart5-ph-pins {
+		pins = "PH2", "PH3";
+		function = "uart5";
+	};
+};
+
+&uart5 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart5_ph_pins>;
+	status = "okay";
+
+	/* RTL8821CS Bluetooth uses the H5 three-wire UART protocol. */
+	bluetooth {
+		compatible = "realtek,rtl8723bs-bt";
+	};
+};
+
+&panel {
+	compatible = "anbernic,rg40xx-panel", "panel-mipi-dpi-spi";
+};
+
+
+&ehci1 {
+	status = "okay";
+};
+
+&ohci1 {
+	status = "okay";
+};
+
+/* PI7 controls the RG40XX H USB host VBUS regulator, not an RGB LED. */
+&usbphy {
+	usb1_vbus-supply = <&reg_vcc5v0_usb>;
+};
+
+/* Enable the H700 HDMI display pipeline and connector. */
+&hdmi {
+	status = "okay";
+};
+
+&{/connector} {
+	status = "okay";
+};
+
+/* HDMI audio nodes supplied by NEXUS's pinned Batocera 0204 patch. */
+&ahub_dam_plat {
+	status = "okay";
+};
+
+&ahub1_plat {
+	status = "okay";
+};
+
+&ahub1_mach_hdmi {
+	status = "okay";
+};
+
+/* Permit the GPU OPP table to select its documented 900-960 mV range. */
+&reg_dcdc2 {
+	regulator-min-microvolt = <900000>;
+	regulator-max-microvolt = <960000>;
+};
