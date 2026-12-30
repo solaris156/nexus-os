@@ -11,6 +11,7 @@ help:
 validate:
 	sh ./scripts/validate-tree.sh
 	python3 ./scripts/validate-repositories.py
+	python3 ./scripts/test-nexus-rgb-backend.py
 
 host-check:
 	sh ./scripts/check-host.sh
