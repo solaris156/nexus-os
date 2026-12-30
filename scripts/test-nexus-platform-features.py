@@ -14,10 +14,21 @@ def require(path, tokens):
             raise SystemExit(f"{path}: missing {token}")
 
 def main():
-    require("external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts", [
-        "serial1 = &uart5;",
-        'compatible = "realtek,rtl8723bs-bt";',
+    board_dts_path = "external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts"
+    board_dts = read(board_dts_path)
+    require(board_dts_path, [
+        '#include "allwinner/sun50i-h700-anbernic-rg35xx-plus.dts"',
+        "uart5_ph_pins: uart5-ph-pins",
+        'pins = "PH2", "PH3";',
+        'function = "uart5";',
+        "pinctrl-0 = <&uart5_ph_pins>;",
+        'status = "okay";',
     ])
+    if "serial1 = &uart5;" in board_dts:
+        raise SystemExit("UART5 must not be aliased as the Bluetooth UART")
+    uart5_block = board_dts.split("&uart5 {", 1)[1].split("&panel {", 1)[0]
+    if "bluetooth {" in uart5_block or "rtl8723bs-bt" in uart5_block or "rtl8821cs-bt" in uart5_block:
+        raise SystemExit("Bluetooth must remain on UART1 from the upstream H700 base DTS; UART5 is reserved for MCU/RGB")
     require("external/board/anbernic/rg40xx-h/linux-sun50i-h700.config", [
         "CONFIG_BT_HCIUART=y", "CONFIG_BT_HCIUART_3WIRE=y",
         "CONFIG_BT_HCIUART_RTL=y", "CONFIG_BT_HCIUART_SERDEV=y",
@@ -136,7 +147,7 @@ def main():
         "pp_panel=", "extlinux/panel-swap", "/dev/mmcblk0p1",
     ])
     # The current upstream RG40XX H DTS exposes discrete GPIO LEDs, not an RGB LED controller.
-    dts = read("external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts")
+    dts = board_dts
     if "ledc" in dts.lower() or "aw200" in dts.lower():
         raise SystemExit("Re-audit LED hardware: unexpected RGB controller node appeared")
     print("NEXUS H700 feature integration checks passed.")
