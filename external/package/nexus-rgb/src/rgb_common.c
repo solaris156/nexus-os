@@ -132,10 +132,12 @@ static int compatible_present(const char *wanted)
 /*
  * NEXUS safety gate.
  *
- * The upstream backend requests PE5 and PI7 as RGB power outputs. NEXUS
- * currently assigns those same lines to USB power regulators in the RG40XX-H
- * Device Tree. Do not expose this topology until a board revision has been
- * electrically qualified and explicitly opts in through this DT property.
+ * The upstream backend requests PE5 and PI7 as RGB power outputs. In the
+ * current NEXUS RG40XX-H DTS, PI7 is already assigned to the led-rgb node;
+ * PE5's electrical role has not been confirmed for the target PCB revision.
+ * Do not expose this topology until the complete power path and pin ownership
+ * have been electrically qualified and explicitly opted in through this DT
+ * property.
  */
 static int rgb_power_path_qualified(void)
 {
