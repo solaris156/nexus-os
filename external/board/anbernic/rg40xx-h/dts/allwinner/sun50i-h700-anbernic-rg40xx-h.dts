@@ -72,7 +72,9 @@
 	pinctrl-0 = <&uart5_ph_pins>;
 	status = "okay";
 
-	/* Keep UART5 available for the Anbernic MCU; Bluetooth is inherited from the base DTS. */
+	/* UART5 PH2/PH3 belongs to the Anbernic MCU/RGB controller.
+	 * Bluetooth is already defined on UART1 by the included upstream H700 DTS.
+	 */
 };
 
 &panel {
