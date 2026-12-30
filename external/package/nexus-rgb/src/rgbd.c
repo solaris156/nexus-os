@@ -276,9 +276,13 @@ static int backend_open(void)
 		return -1;
 
 	/*
-	 * Hardware-qualified H700 RGB power topology:
-	 *   PE5 -> RGB MCU
-	 *   PI7 -> LED rail
+	 * Candidate mapping copied from the upstream nuubOS backend, not
+	 * electrically qualified for this NEXUS board revision:
+	 *   PE5 -> presumed RGB MCU power
+	 *   PI7 -> presumed LED rail power
+	 *
+	 * This path must remain unreachable until the board-specific gate in
+	 * rgb_common.c has been qualified and the pin ownership is confirmed.
 	 */
 	if (set_power(hw.gpio_fd, 1, 0) < 0 ||
 	    set_power(hw.gpio_fd, 1, 1) < 0)
