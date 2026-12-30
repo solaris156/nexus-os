@@ -16,10 +16,10 @@ NEXUS changes:
 ## Why the gate is mandatory
 
 The upstream H700 backend requests GPIO offsets 133 (PE5) and 263 (PI7) as
-RGB power outputs. The current NEXUS RG40XX-H DTS assigns PE5 to the 3.8 V
-USB regulator and PI7 to the 5 V USB host VBUS regulator. Reusing the backend
-without resolving this conflict could interrupt USB power or contend with
-regulator ownership.
+RGB power outputs. The current `test/nexus-os-build` RG40XX-H DTS assigns PI7 to
+the `led-rgb` GPIO LED node. The exact PE5 electrical role is not yet
+qualified on this branch. Requesting these lines directly could contend with
+existing kernel ownership or drive an unrelated rail.
 
 Therefore this branch deliberately does NOT add
 `nexus,rgb-power-path-qualified` to the RG40XX-H DTS. The installed init
