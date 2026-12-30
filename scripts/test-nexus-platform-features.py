@@ -14,7 +14,7 @@ def require(path, tokens):
             raise SystemExit(f"{path}: missing {token}")
 
 def main():
-    require("external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts", [
+    require("external/board/anbernic/rg40xx-h/dts-overlay/allwinner/sun50i-h700-anbernic-rg40xx-h.dts", [
         "serial1 = &uart5;",
         'compatible = "realtek,rtl8723bs-bt";',
     ])
@@ -136,7 +136,7 @@ def main():
         "pp_panel=", "extlinux/panel-swap", "/dev/mmcblk0p1",
     ])
     # The current upstream RG40XX H DTS exposes discrete GPIO LEDs, not an RGB LED controller.
-    dts = read("external/board/anbernic/rg40xx-h/dts/allwinner/sun50i-h700-anbernic-rg40xx-h.dts")
+    dts = read("external/board/anbernic/rg40xx-h/dts-overlay/allwinner/sun50i-h700-anbernic-rg40xx-h.dts")
     if "ledc" in dts.lower() or "aw200" in dts.lower():
         raise SystemExit("Re-audit LED hardware: unexpected RGB controller node appeared")
     print("NEXUS H700 feature integration checks passed.")
