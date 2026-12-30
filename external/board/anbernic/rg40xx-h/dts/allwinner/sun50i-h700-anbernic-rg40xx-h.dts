@@ -16,7 +16,6 @@
 		mmc0 = &mmc0;
 		mmc1 = &mmc2;
 		mmc2 = &mmc1;
-		serial1 = &uart5;
 	};
 	reg_vcc3v8_usb: regulator-vcc3v8-usb {
 		compatible = "regulator-fixed";
@@ -73,10 +72,7 @@
 	pinctrl-0 = <&uart5_ph_pins>;
 	status = "okay";
 
-	/* RTL8821CS Bluetooth uses the H5 three-wire UART protocol. */
-	bluetooth {
-		compatible = "realtek,rtl8723bs-bt";
-	};
+	/* Keep UART5 available for the Anbernic MCU; Bluetooth is inherited from the base DTS. */
 };
 
 &panel {
