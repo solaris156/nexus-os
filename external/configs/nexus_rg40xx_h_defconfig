@@ -91,7 +91,7 @@ BR2_LINUX_KERNEL_DTS_SUPPORT=y
 BR2_LINUX_KERNEL_DTB_OVERLAY_SUPPORT=y
 BR2_LINUX_KERNEL_INSTALL_TARGET=y
 # Build only deployable DTS sources. The sibling upstream-rocknix-1to1 directory is a reference copy; Buildroot scans DTS directories recursively and flattens DTB basenames, so including both creates duplicate output names.
-BR2_LINUX_KERNEL_CUSTOM_DTS_DIR="$(BR2_EXTERNAL_NEXUS_PATH)/board/anbernic/rg40xx-h/dts/allwinner"
+BR2_LINUX_KERNEL_CUSTOM_DTS_DIR="$(BR2_EXTERNAL_NEXUS_PATH)/board/anbernic/rg40xx-h/dts-overlay"
 
 # Klient OpenSSH służy do zdalnych połączeń wychodzących.
 # Serwer SSH pozostaje wyłączony do czasu skonfigurowania kluczy i zasad dostępu.
