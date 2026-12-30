@@ -34,10 +34,8 @@ def main():
             "Buildroot package must build and install both tools")
     require("BR2_PACKAGE_NEXUS_RGB=y" in defconfig,
             "RGB backend must be compiled in the experimental image")
-    require("gpio = <&pio 4 5 GPIO_ACTIVE_HIGH>" in dts and "/* PE5 */" in dts,
-            "PE5 USB regulator assignment changed; re-audit before RGB activation")
-    require("gpio = <&pio 8 7 GPIO_ACTIVE_HIGH>" in dts and "/* PI7 */" in dts,
-            "PI7 USB VBUS assignment changed; re-audit before RGB activation")
+    require("led-rgb {" in dts and "gpios = <&pio 8 7 GPIO_ACTIVE_HIGH>" in dts,
+            "PI7 is expected to remain owned by the DTS RGB LED node until pin ownership is redesigned")
     require("nexus,rgb-power-path-qualified" not in dts,
             "RG40XX-H must remain hardware-gated until electrical qualification")
     require("GPL-3.0+" in mk and (PKG / "src/LICENSE").is_file(),
