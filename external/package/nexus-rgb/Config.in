@@ -1,0 +1,8 @@
+config BR2_PACKAGE_NEXUS_RGB
+	bool "NEXUS RGB hardware backend (qualification-gated)"
+	help
+	  Builds the NEXUS RGB frame daemon and diagnostic client for H700
+	  handhelds. Hardware access is disabled unless the Device Tree carries
+	  nexus,rgb-power-path-qualified. The RG40XX-H DTS intentionally does not
+	  set this property because PE5 and PI7 are currently assigned to USB
+	  power regulators and must be electrically re-qualified first.
