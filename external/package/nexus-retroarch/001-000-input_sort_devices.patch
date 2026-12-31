@@ -1,10 +1,9 @@
 diff --git a/input/drivers_joypad/udev_joypad.c b/input/drivers_joypad/udev_joypad.c
+index 229e68a..0000000 100644
 --- a/input/drivers_joypad/udev_joypad.c
 +++ b/input/drivers_joypad/udev_joypad.c
-@@
- static void udev_joypad_poll(void)
- {
-@@
+@@ -582,6 +582,60 @@ static void udev_joypad_poll(void)
+    }
  }
  
 +static int nexus_event_number(const char *devnode)
@@ -47,18 +46,16 @@ diff --git a/input/drivers_joypad/udev_joypad.c b/input/drivers_joypad/udev_joyp
  
  static void *udev_joypad_init(void *data)
  {
-@@
--   if (!devs)
-+   if (!devs)
+@@ -617,11 +671,35 @@ static void *udev_joypad_init(void *data)
+    if (!devs)
        RARCH_DBG("[udev]: Couldn't open any joypads. Are permissions set correctly for /dev/input/event* and /run/udev/?\n");
  
 -   udev_list_entry_foreach(item, devs)
--   {
++   for (item = devs; item; item = udev_list_entry_get_next(item))
+    {
 -      const char         *name = udev_list_entry_get_name(item);
 -      struct udev_device  *dev = udev_device_new_from_syspath(udev_joypad_fd, name);
 -      const char      *devnode = udev_device_get_devnode(dev);
-+   for (item = devs; item; item = udev_list_entry_get_next(item))
-+   {
 +      const char *name = udev_list_entry_get_name(item);
 +      struct udev_device *dev = udev_device_new_from_syspath(udev_joypad_fd, name);
 +      const char *devnode = dev ? udev_device_get_devnode(dev) : NULL;
@@ -85,10 +82,11 @@ diff --git a/input/drivers_joypad/udev_joypad.c b/input/drivers_joypad/udev_joyp
 +      {
 +         if (dev)
 +            udev_device_unref(dev);
++         free(sorted[i].devnode);
 +         continue;
 +      }
-@@
--   }
+@@ -700,6 +778,8 @@ static void *udev_joypad_init(void *data)
+       }
 +      udev_device_unref(dev);
 +      free(sorted[i].devnode);
-+   }
+    }
