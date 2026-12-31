@@ -31,10 +31,7 @@ index 229e68a..0000000 100644
 +   }
 +   return strcmp(a->devnode, b->devnode);
 +}
-@@ -624,23 +651,38 @@
-    if (!(devs = udev_enumerate_get_list_entry(enumerate)))
-       RARCH_DBG("[udev] Couldn't open any joypads. Are permissions set correctly for /dev/input/event* and /run/udev/?\n");
- 
+@@ -627,18 +654,33 @@
 -   udev_list_entry_foreach(item, devs)
 -   {
 -      const char         *name = udev_list_entry_get_name(item);
@@ -53,7 +50,6 @@ index 229e68a..0000000 100644
 -         udev_check_device(dev, devnode);
 -      udev_device_unref(dev);
 -   }
--
 +   for (item = devs; item; item = udev_list_entry_get_next(item))
 +   {
 +      const char         *name = udev_list_entry_get_name(item);
@@ -87,7 +83,3 @@ index 229e68a..0000000 100644
 +         udev_device_unref(dev);
 +      free((void*)sorted[i].devnode);
 +   }
-+
-    udev_enumerate_unref(enumerate);
- 
-    return (void*)-1;
