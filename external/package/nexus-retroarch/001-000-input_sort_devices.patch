@@ -2,91 +2,46 @@ diff --git a/input/drivers_joypad/udev_joypad.c b/input/drivers_joypad/udev_joyp
 index 229e68a..0000000 100644
 --- a/input/drivers_joypad/udev_joypad.c
 +++ b/input/drivers_joypad/udev_joypad.c
-@@ -582,6 +582,60 @@ static void udev_joypad_poll(void)
-    }
- }
- 
-+static int nexus_event_number(const char *devnode)
-+{
-+   const char *base;
-+   char *end;
-+   long value;
-+
-+   if (!devnode)
-+      return -1;
-+
-+   base = strrchr(devnode, '/');
-+   base = base ? base + 1 : devnode;
-+   if (strncmp(base, "event", 5) != 0 || base[5] == '\0')
-+      return -1;
-+
-+   value = strtol(base + 5, &end, 10);
-+   if (*end != '\0' || value < 0 || value > INT_MAX)
-+      return -1;
-+
-+   return (int)value;
-+}
-+
-+static int nexus_compare_devnodes(const void *a, const void *b)
-+{
-+   const struct joypad_udev_entry *aa = (const struct joypad_udev_entry*)a;
-+   const struct joypad_udev_entry *bb = (const struct joypad_udev_entry*)b;
-+   int an = nexus_event_number(aa->devnode);
-+   int bn = nexus_event_number(bb->devnode);
-+
-+   if (an >= 0 && bn >= 0)
-+      return (an > bn) - (an < bn);
-+   if (an >= 0)
-+      return -1;
-+   if (bn >= 0)
-+      return 1;
-+   return strcmp(aa->devnode, bb->devnode);
-+}
-+
- 
- static void *udev_joypad_init(void *data)
- {
-@@ -617,11 +671,35 @@ static void *udev_joypad_init(void *data)
+@@ -617,11 +617,37 @@ static void *udev_joypad_init(void *data)
     if (!devs)
-       RARCH_DBG("[udev]: Couldn't open any joypads. Are permissions set correctly for /dev/input/event* and /run/udev/?\n");
+       RARCH_DBG("[udev] Couldn't open any joypads. Are permissions set correctly for /dev/input/event* and /run/udev/?\n");
  
 -   udev_list_entry_foreach(item, devs)
 +   for (item = devs; item; item = udev_list_entry_get_next(item))
     {
--      const char         *name = udev_list_entry_get_name(item);
--      struct udev_device  *dev = udev_device_new_from_syspath(udev_joypad_fd, name);
+       const char         *name = udev_list_entry_get_name(item);
+       struct udev_device  *dev = udev_device_new_from_syspath(udev_joypad_fd, name);
 -      const char      *devnode = udev_device_get_devnode(dev);
-+      const char *name = udev_list_entry_get_name(item);
-+      struct udev_device *dev = udev_device_new_from_syspath(udev_joypad_fd, name);
-+      const char *devnode = dev ? udev_device_get_devnode(dev) : NULL;
++      const char      *devnode = dev ? udev_device_get_devnode(dev) : NULL;
 +
-+      if (devnode && sorted_count < ARRAY_SIZE(sorted))
++      if (devnode && sorted_count < MAX_USERS)
 +      {
-+         sorted[sorted_count].devnode = strdup(devnode);
-+         sorted[sorted_count].item = item;
-+         if (sorted[sorted_count].devnode)
-+            sorted_count++;
++         sorted[sorted_count].devnode = devnode;
++         sorted[sorted_count].item    = item;
++         sorted_count++;
 +      }
 +      if (dev)
 +         udev_device_unref(dev);
 +   }
 +
-+   qsort(sorted, sorted_count, sizeof(sorted[0]), nexus_compare_devnodes);
++   qsort(sorted, sorted_count, sizeof(sorted[0]), sort_devnodes);
 +
-+   for (i = 0; i < sorted_count; i++)
++   for (i = 0; i < (int)sorted_count; i++)
 +   {
 +      const char *name = udev_list_entry_get_name(sorted[i].item);
 +      struct udev_device *dev = udev_device_new_from_syspath(udev_joypad_fd, name);
 +      const char *devnode = dev ? udev_device_get_devnode(dev) : NULL;
-+      if (!dev || !devnode)
-+      {
-+         if (dev)
-+            udev_device_unref(dev);
-+         free(sorted[i].devnode);
-+         continue;
-+      }
-@@ -700,6 +778,8 @@ static void *udev_joypad_init(void *data)
-       }
-+      udev_device_unref(dev);
-+      free(sorted[i].devnode);
-    }
++      if (dev && devnode)
++         udev_check_device(dev, devnode);
++      if (dev)
++         udev_device_unref(dev);
++   }
+ 
+-      if (devnode)
+-         udev_check_device(dev, devnode);
+-      udev_device_unref(dev);
+-   }
+-
+    udev_enumerate_unref(enumerate);
+ 
+    return (void*)-1;
