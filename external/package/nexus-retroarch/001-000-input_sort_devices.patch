@@ -57,7 +57,7 @@ index 229e68a..0000000 100644
  {
     int i;
 @@ -617,11 +648,31 @@ static void *udev_joypad_init(void *data)
-    if (!devs)
+    if (!(devs = udev_enumerate_get_list_entry(enumerate)))
        RARCH_DBG("[udev] Couldn't open any joypads. Are permissions set correctly for /dev/input/event* and /run/udev/?\n");
  
 -   udev_list_entry_foreach(item, devs)
