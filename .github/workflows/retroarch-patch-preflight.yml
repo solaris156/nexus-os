@@ -1,0 +1,35 @@
+name: RetroArch patch preflight
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix/retroarch-udev-sort-safe-2026-12-31
+    paths:
+      - "external/package/nexus-retroarch/**"
+      - "scripts/test-retroarch-patches.py"
+      - ".github/workflows/retroarch-patch-preflight.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-retroarch-patch-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  patch-stack:
+    name: Apply pinned RetroArch patch stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout NEXUS OS
+        uses: actions/checkout@v4
+
+      - name: Install patch utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y patch
+
+      - name: Verify source hash and apply every numbered patch
+        run: python3 scripts/test-retroarch-patches.py
