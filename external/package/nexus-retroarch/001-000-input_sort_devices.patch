@@ -2,27 +2,16 @@ diff --git a/input/drivers_joypad/udev_joypad.c b/input/drivers_joypad/udev_joyp
 index 229e68a..0000000 100644
 --- a/input/drivers_joypad/udev_joypad.c
 +++ b/input/drivers_joypad/udev_joypad.c
-@@ -17,8 +17,9 @@
- #include <stdint.h>
- #include <unistd.h>
- #include <string.h>
- #include <limits.h>
- #include <fcntl.h>
+@@ -21,0 +22 @@
 +#include <stdlib.h>
- 
- #include <sys/types.h>
- #include <sys/stat.h>
-@@ -95,4 +96,5 @@ struct joypad_udev_entry
+@@ -95,5 +96,6 @@
+ struct joypad_udev_entry
  {
     const char *devnode;
     struct udev_list_entry *item;
 +   struct udev_device *dev;
  };
-@@ -592,5 +594,35 @@
-       }
-    }
- }
- 
+@@ -596,0 +598,30 @@
 +/* Sort event devices numerically (event2 before event10). Keep the udev
 + * device references alive until after udev_check_device() has used devnode. */
 +static int sort_devnodes(const void *left, const void *right)
@@ -52,10 +41,7 @@ index 229e68a..0000000 100644
 +
 +   return strcmp(a->devnode, b->devnode);
 +}
-+
- static void *udev_joypad_init(void *data)
- {
-@@ -624,25 +656,43 @@
+@@ -624,23 +656,41 @@
     if (!(devs = udev_enumerate_get_list_entry(enumerate)))
        RARCH_DBG("[udev] Couldn't open any joypads. Are permissions set correctly for /dev/input/event* and /run/udev/?\n");
  
