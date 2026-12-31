@@ -40,4 +40,12 @@ NEXUS_LIBRETRO_MGBA_CONF_OPTS = \
 	-DUSE_PNG=ON \
 	-DLIBRETRO_LIBDIR=lib/libretro
 
+# Upstream mGBA's CMake install rule resolves LIBRETRO_LIBDIR to an absolute
+# build-tree path in this Buildroot cross-build. Install the produced core
+# explicitly into the target's standard libretro directory instead.
+define NEXUS_LIBRETRO_MGBA_INSTALL_TARGET_CMDS
+	$(INSTALL) -D -m 0755 $(@D)/lib/libretro/mgba_libretro.so \
+		$(TARGET_DIR)/usr/lib/libretro/mgba_libretro.so
+endef
+
 $(eval $(cmake-package))
