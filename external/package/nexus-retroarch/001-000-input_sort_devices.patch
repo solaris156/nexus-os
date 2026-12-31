@@ -2,7 +2,8 @@ diff --git a/input/drivers_joypad/udev_joypad.c b/input/drivers_joypad/udev_joyp
 index 229e68a..0000000 100644
 --- a/input/drivers_joypad/udev_joypad.c
 +++ b/input/drivers_joypad/udev_joypad.c
-@@ -19,7 +19,8 @@
+@@ -17,8 +17,9 @@
+ #include <stdint.h>
  #include <unistd.h>
  #include <string.h>
  #include <limits.h>
@@ -11,15 +12,14 @@ index 229e68a..0000000 100644
  
  #include <sys/types.h>
  #include <sys/stat.h>
-@@ -90,6 +91,7 @@ struct joypad_udev_entry
+@@ -95,4 +96,5 @@ struct joypad_udev_entry
  {
     const char *devnode;
     struct udev_list_entry *item;
 +   struct udev_device *dev;
  };
- 
- /* TODO/FIXME - static globals */
-@@ -582,6 +584,35 @@ static void udev_joypad_poll(void)
+@@ -592,5 +594,35 @@
+       }
     }
  }
  
@@ -55,17 +55,33 @@ index 229e68a..0000000 100644
 +
  static void *udev_joypad_init(void *data)
  {
-    int i;
-@@ -617,11 +648,31 @@ static void *udev_joypad_init(void *data)
+@@ -624,23 +656,41 @@
     if (!(devs = udev_enumerate_get_list_entry(enumerate)))
        RARCH_DBG("[udev] Couldn't open any joypads. Are permissions set correctly for /dev/input/event* and /run/udev/?\n");
  
 -   udev_list_entry_foreach(item, devs)
-+   for (item = devs; item; item = udev_list_entry_get_next(item))
-    {
-       const char         *name = udev_list_entry_get_name(item);
-       struct udev_device  *dev = udev_device_new_from_syspath(udev_joypad_fd, name);
+-   {
+-      const char         *name = udev_list_entry_get_name(item);
+-      struct udev_device  *dev = udev_device_new_from_syspath(udev_joypad_fd, name);
 -      const char      *devnode = udev_device_get_devnode(dev);
+-#if defined(DEBUG)
+-      struct udev_list_entry *list_entry = NULL;
+-      RARCH_DBG("[udev] udev_joypad_init entry name=%s devnode=%s\n", name, devnode);
+-      udev_list_entry_foreach(list_entry, udev_device_get_properties_list_entry(dev))
+-         RARCH_DBG("[udev] udev_joypad_init property %s=%s\n",
+-                       udev_list_entry_get_name(list_entry),
+-                       udev_list_entry_get_value(list_entry));
+-#endif
+-
+-      if (devnode)
+-         udev_check_device(dev, devnode);
+-      udev_device_unref(dev);
+-   }
+-
++   for (item = devs; item; item = udev_list_entry_get_next(item))
++   {
++      const char         *name = udev_list_entry_get_name(item);
++      struct udev_device  *dev = udev_device_new_from_syspath(udev_joypad_fd, name);
 +      const char      *devnode = dev ? udev_device_get_devnode(dev) : NULL;
 +
 +      if (dev && devnode && sorted_count < MAX_USERS)
@@ -85,15 +101,20 @@ index 229e68a..0000000 100644
 +
 +   for (i = 0; i < (int)sorted_count; i++)
 +   {
++#if defined(DEBUG)
++      struct udev_list_entry *list_entry = NULL;
++      RARCH_DBG("[udev] udev_joypad_init entry name=%s devnode=%s\n",
++            udev_list_entry_get_name(sorted[i].item), sorted[i].devnode);
++      udev_list_entry_foreach(list_entry,
++            udev_device_get_properties_list_entry(sorted[i].dev))
++         RARCH_DBG("[udev] udev_joypad_init property %s=%s\n",
++               udev_list_entry_get_name(list_entry),
++               udev_list_entry_get_value(list_entry));
++#endif
 +      udev_check_device(sorted[i].dev, sorted[i].devnode);
 +      udev_device_unref(sorted[i].dev);
 +   }
- 
--      if (devnode)
--         udev_check_device(dev, devnode);
--      udev_device_unref(dev);
--   }
--
++
     udev_enumerate_unref(enumerate);
  
     return (void*)-1;
