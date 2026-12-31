@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - fix/retroarch-udev-sort-safe-2026-12-31
+      - test/retroarch-isolated-2027-01-01
     paths:
       - "external/package/nexus-retroarch/**"
       - "scripts/test-retroarch-patches.py"
