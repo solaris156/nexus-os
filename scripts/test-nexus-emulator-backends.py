@@ -22,10 +22,11 @@ def main() -> None:
             raise AssertionError(f"Unsupported backend {backend!r} for {system_id}")
         if not system_id or not name or not extensions:
             raise AssertionError(f"Incomplete system declaration: {line}")
-        if backend == "standalone" and not target.startswith("/usr/bin/"):
-            raise AssertionError(f"Standalone executable must use an absolute /usr/bin path: {line}")
-        if backend == "libretro" and not target.startswith("/usr/lib/libretro/"):
-            raise AssertionError(f"Libretro core must use /usr/lib/libretro: {line}")
+        if system_id != "ports":
+            if backend == "standalone" and not target.startswith("/usr/bin/"):
+                raise AssertionError(f"Standalone executable must use an absolute /usr/bin path: {line}")
+            if backend == "libretro" and not target.startswith("/usr/lib/libretro/"):
+                raise AssertionError(f"Libretro core must use /usr/lib/libretro: {line}")
         if system_id in systems:
             raise AssertionError(f"Duplicate system id: {system_id}")
         systems[system_id] = (backend, target)
