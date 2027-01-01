@@ -1,0 +1,27 @@
+name: NEXUS emulator backend checks
+
+on:
+  pull_request:
+    branches: [test/paperplane-rg40xxh-integration]
+    paths:
+      - "external/package/nexus-launcher/**"
+      - "scripts/test-nexus-emulator-backends.py"
+      - ".github/workflows/test-emulator-backends.yml"
+  push:
+    branches: [feature/standalone-emulator-backends]
+    paths:
+      - "external/package/nexus-launcher/**"
+      - "scripts/test-nexus-emulator-backends.py"
+      - ".github/workflows/test-emulator-backends.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  backend-contract:
+    name: Validate emulator backend declarations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate backend configuration and launcher dispatch
+        run: python3 scripts/test-nexus-emulator-backends.py
