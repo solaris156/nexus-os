@@ -1,212 +1,64 @@
-diff --git a/deps/libgo2/src/display.c b/deps/libgo2/src/display.c
-index 061200a..ca93528 100644
---- a/deps/libgo2/src/display.c
-+++ b/deps/libgo2/src/display.c
-@@ -99,6 +99,7 @@ typedef struct go2_presenter
- go2_display_t* go2_display_create()
- {
-     int i;
-+    int drmConn = -1;
- 
-     go2_display_t* result = malloc(sizeof(*result));
-     if (!result)
-@@ -126,11 +127,27 @@ go2_display_t* go2_display_create()
-         goto err_01;
-     }
- 
-+   // batocera
-+    {
-+     FILE* fdDrmConn;
-+     int drmConnRead;
-+     if((fdDrmConn = fopen("/var/run/drmConn", "r")) != NULL) {
-+       if(fscanf(fdDrmConn, "%i", &drmConnRead) == 1) {
-+    if(drmConnRead>=0 && drmConnRead<resources->count_connectors) {
-+      drmConn = drmConnRead;
-+    }
-+       }
-+       fclose(fdDrmConn);
-+     }
-+   }
-+   //
- 
-     // Find connector
-     drmModeConnector* connector;
-     for (i = 0; i < resources->count_connectors; i++)
-     {
-+        if(drmConn >= 0 && i != drmConn) continue;
-+
-         connector = drmModeGetConnector(result->fd, resources->connectors[i]);
-         if (connector->connection == DRM_MODE_CONNECTED) {
-             break;
-@@ -1227,7 +1243,7 @@ go2_context_t* go2_context_create(go2_display_t* display, int width, int height,
-     }
- 
- 
--    result->eglSurface = eglCreateWindowSurface(result->eglDisplay, eglConfig, (EGLNativeWindowType)result->gbmSurface, NULL);	
-+    result->eglSurface = eglCreateWindowSurface(result->eglDisplay, eglConfig, (EGLNativeWindowType)result->gbmSurface, NULL);
-     if (result->eglSurface == EGL_NO_SURFACE)
-     {
-         printf("eglCreateWindowSurface failed\n");
-diff --git a/deps/switchres/custom_video_drmkms.cpp b/deps/switchres/custom_video_drmkms.cpp
-index f71c49c..9301948 100755
---- a/deps/switchres/custom_video_drmkms.cpp
-+++ b/deps/switchres/custom_video_drmkms.cpp
-@@ -604,5 +604,32 @@ bool drmkms_timing::init()
- 		p_res = drmModeGetResources(m_drm_fd);
- 
-+		if (!p_res)
-+			continue;
-+
-+		/* Optional connector index override used by NEXUS. */
-+		int drmConn = -1;
-+		FILE *fdDrmConn = fopen("/var/run/drmConn", "r");
-+		if (fdDrmConn)
-+		{
-+			int drmConnRead;
-+			if (fscanf(fdDrmConn, "%d", &drmConnRead) == 1
-+					&& drmConnRead >= 0
-+					&& drmConnRead < p_res->count_connectors)
-+			{
-+				drmModeConnector *override = drmModeGetConnectorCurrent(
-+						m_drm_fd, p_res->connectors[drmConnRead]);
-+				if (override)
-+				{
-+					if (override->connection == DRM_MODE_CONNECTED)
-+						drmConn = drmConnRead;
-+					drmModeFreeConnector(override);
-+				}
-+			}
-+			fclose(fdDrmConn);
-+		}
-+
- 		for (int i = 0; i < p_res->count_connectors; i++)
- 		{
-+			if (drmConn >= 0 && i != drmConn)
-+				continue;
- 			p_connector = drmModeGetConnectorCurrent(m_drm_fd, p_res->connectors[i]);
 diff --git a/gfx/common/drm_common.c b/gfx/common/drm_common.c
 index 5759d82..e18214a 100644
 --- a/gfx/common/drm_common.c
 +++ b/gfx/common/drm_common.c
-@@ -68,6 +68,22 @@ bool drm_get_connector(int fd, unsigned monitor_index)
+@@ -16,5 +16,6 @@
+ #include <compat/strl.h>
+ 
++#include <stdio.h>
+ #include <retro_miscellaneous.h>
+ 
+ #include "../../verbosity.h"
+@@ -66,7 +67,31 @@ bool drm_get_connector(int fd, unsigned monitor_index)
+ bool drm_get_connector(int fd, unsigned monitor_index)
+ {
     unsigned i;
     unsigned monitor_index_count = 0;
     unsigned monitor       = MAX(monitor_index, 1);
 +   int drmConn = -1;
-+
-+   // batocera
++   FILE *fdDrmConn = fopen("/var/run/drmConn", "r");
++   if (fdDrmConn)
 +   {
-+     FILE* fdDrmConn;
-+     int drmConnRead;
-+     if((fdDrmConn = fopen("/var/run/drmConn", "r")) != NULL) {
-+       if(fscanf(fdDrmConn, "%i", &drmConnRead) == 1) {
-+    if(drmConnRead>=0 && drmConnRead<g_drm_resources->count_connectors) {
-+      drmConn = drmConnRead;
-+    }
-+       }
-+       fclose(fdDrmConn);
-+     }
++      int drmConnRead;
++      if (fscanf(fdDrmConn, "%d", &drmConnRead) == 1
++            && g_drm_resources
++            && drmConnRead >= 0
++            && drmConnRead < g_drm_resources->count_connectors)
++      {
++         drmModeConnectorPtr selected = drmModeGetConnector(
++               fd, g_drm_resources->connectors[drmConnRead]);
++         if (selected)
++         {
++            if (selected->connection == DRM_MODE_CONNECTED
++                  && selected->count_modes > 0)
++               drmConn = drmConnRead;
++            drmModeFreeConnector(selected);
++         }
++      }
++      fclose(fdDrmConn);
 +   }
-+   //
++   if (drmConn >= 0)
++      monitor = 1;
  
     /* Enumerate all connectors. */
- 
-@@ -75,7 +90,11 @@ bool drm_get_connector(int fd, unsigned monitor_index)
- 
+@@ -75,6 +90,11 @@
     for (i = 0; (int)i < g_drm_resources->count_connectors; i++)
     {
 -      drmModeConnectorPtr conn = drmModeGetConnector(
 +      drmModeConnectorPtr conn;
 +
-+      if(drmConn >= 0 && i != drmConn) continue;
++      if (drmConn >= 0 && i != (unsigned)drmConn)
++         continue;
 +
 +      conn = drmModeGetConnector(
              fd, g_drm_resources->connectors[i]);
  
        if (conn)
-@@ -96,6 +115,8 @@ bool drm_get_connector(int fd, unsigned monitor_index)
- 
+@@ -96,4 +115,7 @@
     for (i = 0; (int)i < g_drm_resources->count_connectors; i++)
     {
-+      if(drmConn >= 0 && i != drmConn) continue;
++      if (drmConn >= 0 && i != (unsigned)drmConn)
++         continue;
 +
        g_drm_connector = drmModeGetConnector(fd,
              g_drm_resources->connectors[i]);
- 
-diff --git a/gfx/drivers/drm_gfx.c b/gfx/drivers/drm_gfx.c
-index ac8d794..21c397a 100644
---- a/gfx/drivers/drm_gfx.c
-+++ b/gfx/drivers/drm_gfx.c
-@@ -600,6 +600,7 @@ static bool init_drm(void)
- {
-    uint i;
-    drmModeConnector *connector;
-+   int drmConn = -1;
- 
-    drm.fd = open("/dev/dri/card0", O_RDWR);
- 
-@@ -633,9 +634,26 @@ static bool init_drm(void)
-       return false;
-    }
- 
-+   // batocera
-+   {
-+     FILE* fdDrmConn;
-+     int drmConnRead;
-+     if((fdDrmConn = fopen("/var/run/drmConn", "r")) != NULL) {
-+       if(fscanf(fdDrmConn, "%i", &drmConnRead) == 1) {
-+    if(drmConnRead>=0 && drmConnRead<(uint)drm.resources->count_connectors) {
-+      drmConn = drmConnRead;
-+    }
-+       }
-+       fclose(fdDrmConn);
-+     }
-+   }
-+   //
-+
-    /* Find a connected connector. */
-    for (i = 0; i < (uint)drm.resources->count_connectors; i++)
-    {
-+      if(drmConn >= 0 && i != drmConn) continue;
-+
-       connector = drmModeGetConnector(drm.fd, drm.resources->connectors[i]);
-       /* It's connected, let's use it. */
-       if (connector->connection == DRM_MODE_CONNECTED)
-diff --git a/gfx/drivers/oga_gfx.c b/gfx/drivers/oga_gfx.c
-index 293a15a..b6593e1 100644
---- a/gfx/drivers/oga_gfx.c
-+++ b/gfx/drivers/oga_gfx.c
-@@ -111,6 +111,7 @@ static bool oga_create_display(oga_video_t* vid)
-    drmModeModeInfo *mode;
-    drmModeEncoder *encoder;
-    drmModeRes *resources;
-+   int drmConn = -1;
- 
-    vid->fd = open("/dev/dri/card0", O_RDWR);
-    if (vid->fd < 0)
-@@ -126,8 +127,25 @@ static bool oga_create_display(oga_video_t* vid)
-       goto err_01;
-    }
- 
-+   // batocera
-+   {
-+     FILE* fdDrmConn;
-+     int drmConnRead;
-+     if((fdDrmConn = fopen("/var/run/drmConn", "r")) != NULL) {
-+       if(fscanf(fdDrmConn, "%i", &drmConnRead) == 1) {
-+    if(drmConnRead>=0 && drmConnRead<resources->count_connectors) {
-+      drmConn = drmConnRead;
-+    }
-+       }
-+       fclose(fdDrmConn);
-+     }
-+   }
-+   //
-+
-    for (i = 0; i < resources->count_connectors; i++)
-    {
-+      if(drmConn >= 0 && i != drmConn) continue;
-+
-       connector = drmModeGetConnector(vid->fd, resources->connectors[i]);
-       if (connector->connection == DRM_MODE_CONNECTED)
-          break;
