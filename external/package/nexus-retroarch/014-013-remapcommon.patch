@@ -6,13 +6,13 @@ index d89059a..90e4bf0 100644
 +   char common_path[PATH_MAX_LENGTH];
 @@ -4901,0 +4903,1 @@
 +   common_path[0]      = '\0';
-@@ -4978,0 +4981,6 @@
+@@ -4978,0 +4981,5 @@
 +   fill_pathname_join_special_ext(common_path,
 +         directory_input_remapping, "common",
 +         "common",
 +         FILE_PATH_REMAP_EXTENSION,
 +         sizeof(common_path));
-@@ -4993,0 +5002,12 @@
+@@ -4993,0 +5001,11 @@
 +   /* Common remap file */
 +   if ((new_conf = config_file_new_from_path_to_string(common_path)))
 +   {
