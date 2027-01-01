@@ -41,7 +41,7 @@ index 5759d82..e18214a 100644
 +      monitor = 1;
  
     /* Enumerate all connectors. */
-@@ -75,6 +90,11 @@
+@@ -76,6 +101,11 @@
     for (i = 0; (int)i < g_drm_resources->count_connectors; i++)
     {
 -      drmModeConnectorPtr conn = drmModeGetConnector(
@@ -54,7 +54,7 @@ index 5759d82..e18214a 100644
              fd, g_drm_resources->connectors[i]);
  
        if (conn)
-@@ -96,4 +115,7 @@
+@@ -97,4 +127,7 @@
     for (i = 0; (int)i < g_drm_resources->count_connectors; i++)
     {
 +      if (drmConn >= 0 && i != (unsigned)drmConn)
