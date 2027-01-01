@@ -16,7 +16,7 @@ index 159d482..3c9d169 100644
 +   {
 +      switch (*p)
 +      {
-+         case '"':  fputs("\\\" ", stdout); break;
++         case '"':  fputs("\\\"", stdout); break;
 +         case '\\': fputs("\\\\", stdout); break;
 +         case '\b': fputs("\\b", stdout); break;
 +         case '\f': fputs("\\f", stdout); break;
@@ -65,7 +65,7 @@ index 159d482..3c9d169 100644
 +         strlcpy(core_name, base, sizeof(core_name));
 +         name_len = strlen(core_name);
 +         if (name_len >= STRLEN_CONST("_libretro.so"))
-+            core_name[name_len - STRLEN_CONST("_libretro.so")] = '\\0';
++            core_name[name_len - STRLEN_CONST("_libretro.so")] = '\0';
 +
 +         if (!first)
 +            puts(",");
