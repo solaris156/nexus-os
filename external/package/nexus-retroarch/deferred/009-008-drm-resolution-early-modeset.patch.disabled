@@ -1,0 +1,47 @@
+# DEFERRED: unsafe early modeset removed from the active KMS path.
+# drmModeSetCrtc() must run only after GBM has produced a valid scanout FB.
+# RetroArch already performs the modeset in gfx_ctx_drm_set_video_mode().
+# Original patch retained below for provenance.
+
+diff --git a/gfx/common/drm_common.c b/gfx/common/drm_common.c
+index a1bede5..8bc674a 100644
+--- a/gfx/common/drm_common.c
++++ b/gfx/common/drm_common.c
+@@ -17,5 +17,6 @@
+ #include <compat/strl.h>
+ 
++#include <stdio.h>
+ #include <retro_miscellaneous.h>
+ 
+ #include "../../verbosity.h"
+@@ -166,6 +167,30 @@ bool drm_get_encoder(int fd)
+             g_drm_connector->modes[i].vdisplay,
+             drm_calc_refresh_rate(&g_drm_connector->modes[i]));
+    }
+ 
++   /* NEXUS: optionally select a mode by its connector mode index. */
++   {
++      FILE *fdDrmMode = fopen("/var/run/drmMode", "r");
++      int drmMode;
++      if (fdDrmMode)
++      {
++         if (fscanf(fdDrmMode, "%d", &drmMode) == 1
++               && drmMode >= 0
++               && drmMode < g_drm_connector->count_modes)
++         {
++            drmModeCrtc *pcrtc = drmModeGetCrtc(fd, g_drm_encoder->crtc_id);
++            if (pcrtc)
++            {
++               if (drmModeSetCrtc(fd, pcrtc->crtc_id, pcrtc->buffer_id,
++                        0, 0, &g_drm_connector->connector_id, 1,
++                        &g_drm_connector->modes[drmMode]) != 0)
++                  RARCH_WARN("[DRM] Failed to apply selected display mode.\n");
++               drmModeFreeCrtc(pcrtc);
++            }
++         }
++         fclose(fdDrmMode);
++      }
++   }
++
+    return true;
+ }
