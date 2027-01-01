@@ -51,7 +51,7 @@ diff --git a/deps/switchres/custom_video_drmkms.cpp b/deps/switchres/custom_vide
 index f71c49c..9301948 100755
 --- a/deps/switchres/custom_video_drmkms.cpp
 +++ b/deps/switchres/custom_video_drmkms.cpp
-@@ -578,6 +578,22 @@ bool drmkms_timing::init()
+@@ -578,6 +578,21 @@ bool drmkms_timing::init()
  
  		p_res = drmModeGetResources(m_drm_fd);
  
