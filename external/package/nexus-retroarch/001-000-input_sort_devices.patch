@@ -2,7 +2,7 @@ diff --git a/input/drivers_joypad/udev_joypad.c b/input/drivers_joypad/udev_joyp
 index 229e68a..d26826f 100644
 --- a/input/drivers_joypad/udev_joypad.c
 +++ b/input/drivers_joypad/udev_joypad.c
-@@ -17,6 +17,7 @@
+@@ -17,5 +17,6 @@
  #include <stdint.h>
  #include <unistd.h>
  #include <string.h>
