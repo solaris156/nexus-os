@@ -30,7 +30,7 @@ index a1bede5..8bc674a 100644
 +               if (drmModeSetCrtc(fd, pcrtc->crtc_id, pcrtc->buffer_id,
 +                        0, 0, &g_drm_connector->connector_id, 1,
 +                        &g_drm_connector->modes[drmMode]) != 0)
-+                  RARCH_WARN("[DRM] Failed to apply selected display mode.\\n");
++                  RARCH_WARN("[DRM] Failed to apply selected display mode.\n");
 +               drmModeFreeCrtc(pcrtc);
 +            }
 +         }
