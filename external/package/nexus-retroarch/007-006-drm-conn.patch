@@ -9,7 +9,7 @@ index 5759d82..e18214a 100644
  #include <retro_miscellaneous.h>
  
  #include "../../verbosity.h"
-@@ -68,5 +69,29 @@
+@@ -68,3 +69,27 @@
     unsigned i;
     unsigned monitor_index_count = 0;
     unsigned monitor       = MAX(monitor_index, 1);
@@ -37,8 +37,6 @@ index 5759d82..e18214a 100644
 +   }
 +   if (drmConn >= 0)
 +      monitor = 1;
- 
-    /* Enumerate all connectors. */
 @@ -76,6 +101,11 @@
     for (i = 0; (int)i < g_drm_resources->count_connectors; i++)
     {
