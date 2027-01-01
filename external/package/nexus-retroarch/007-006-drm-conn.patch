@@ -9,8 +9,7 @@ index 5759d82..e18214a 100644
  #include <retro_miscellaneous.h>
  
  #include "../../verbosity.h"
-@@ -70,1 +71,25 @@
-    unsigned monitor       = MAX(monitor_index, 1);
+@@ -70,0 +71,24 @@
 +   int drmConn = -1;
 +   FILE *fdDrmConn = fopen("/var/run/drmConn", "r");
 +   if (fdDrmConn)
