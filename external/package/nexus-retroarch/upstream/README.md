@@ -1,6 +1,6 @@
 # Vendored RetroArch patch series
 
-The RetroArch package uses this exact 29-patch series from the pinned
+The RetroArch package currently contains 26 upstream patches from the pinned
 Batocera commit below. Numeric prefixes preserve the original application
 order. The files are kept in the repository so the build does not download
 each patch from raw.githubusercontent.com.
@@ -14,14 +14,11 @@ each patch from raw.githubusercontent.com.
 | 005-004-cheevos-sounds.patch | batocera-linux/batocera.linux | 9d095092efac5fcda7478e77b3becdba81a01006 | package/batocera/emulators/retroarch/retroarch/004-cheevos-sounds.patch |
 | 006-005-extend-udev-buttons.patch | batocera-linux/batocera.linux | 9d095092efac5fcda7478e77b3becdba81a01006 | package/batocera/emulators/retroarch/retroarch/005-extend-udev-buttons.patch |
 | 007-006-drm-conn.patch | batocera-linux/batocera.linux | 9d095092efac5fcda7478e77b3becdba81a01006 | package/batocera/emulators/retroarch/retroarch/006-drm-conn.patch |
-| 008-007-drm-libgo-resolution.patch | batocera-linux/batocera.linux | 9d095092efac5fcda7478e77b3becdba81a01006 | package/batocera/emulators/retroarch/retroarch/007-drm-libgo-resolution.patch |
-| 009-008-drm-resolution.patch | batocera-linux/batocera.linux | 9d095092efac5fcda7478e77b3becdba81a01006 | package/batocera/emulators/retroarch/retroarch/008-drm-resolution.patch |
 | 010-009-disable-drm-resolution-adaptation.patch | batocera-linux/batocera.linux | 9d095092efac5fcda7478e77b3becdba81a01006 | package/batocera/emulators/retroarch/retroarch/009-disable-drm-resolution-adaptation.patch |
 | 011-010-pad-lots-buttons.patch | batocera-linux/batocera.linux | 9d095092efac5fcda7478e77b3becdba81a01006 | package/batocera/emulators/retroarch/retroarch/010-pad-lots-buttons.patch |
 | 012-011-include_rga.patch | batocera-linux/batocera.linux | 9d095092efac5fcda7478e77b3becdba81a01006 | package/batocera/emulators/retroarch/retroarch/011-include_rga.patch |
 | 013-012-cheevos-screenshot-filename.patch | batocera-linux/batocera.linux | 9d095092efac5fcda7478e77b3becdba81a01006 | package/batocera/emulators/retroarch/retroarch/012-cheevos-screenshot-filename.patch |
 | 014-013-remapcommon.patch | batocera-linux/batocera.linux | 9d095092efac5fcda7478e77b3becdba81a01006 | package/batocera/emulators/retroarch/retroarch/013-remapcommon.patch |
-| 015-014-input_sort_devices.patch | batocera-linux/batocera.linux | 9d095092efac5fcda7478e77b3becdba81a01006 | package/batocera/emulators/retroarch/retroarch/014-input_sort_devices.patch |
 | 016-015-mousebuttons.patch | batocera-linux/batocera.linux | 9d095092efac5fcda7478e77b3becdba81a01006 | package/batocera/emulators/retroarch/retroarch/015-mousebuttons.patch |
 | 017-016-mouse-can-have-key.patch | batocera-linux/batocera.linux | 9d095092efac5fcda7478e77b3becdba81a01006 | package/batocera/emulators/retroarch/retroarch/016-mouse-can-have-key.patch |
 | 018-018-disable-draw-splash-screen.patch | batocera-linux/batocera.linux | 9d095092efac5fcda7478e77b3becdba81a01006 | package/batocera/emulators/retroarch/retroarch/018-disable-draw-splash-screen.patch |
@@ -40,4 +37,6 @@ each patch from raw.githubusercontent.com.
 After this series, NEXUS applies its local patch that binds the RetroArch
 network command interface to 127.0.0.1 only.
 
-Total: 29 pinned upstream patches.
+Total currently present: 26 pinned upstream patches, plus the NEXUS-local `030-nci-bind-loopback.patch` (27 patch files in the package directory).
+
+The previously listed files `008-007-drm-libgo-resolution.patch`, `009-008-drm-resolution.patch` and `015-014-input_sort_devices.patch` are not present in the package directory and are intentionally not counted here. Do not restore them without checking the pinned source and patch applicability.
