@@ -140,6 +140,7 @@ fi
 sh -n scripts/check-host.sh
 sh -n scripts/validate-tree.sh
 sh -n external/package/nexus-base/src/nexus-diagnostics
+sh -n external/package/nexus-retroarch/nexus-retroarch-graphics-info
 sh -n external/package/nexus-base/S02nexus-data
 sh -n external/package/nexus-portmaster/S03nexus-portmaster
 sh -n external/package/nexus-portmaster/nexus-portmaster
