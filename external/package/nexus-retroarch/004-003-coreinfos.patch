@@ -2,7 +2,7 @@ diff --git a/retroarch.c b/retroarch.c
 index 159d482..3c9d169 100644
 --- a/retroarch.c
 +++ b/retroarch.c
-@@ -145,6 +145,28 @@
+@@ -145,4 +145,33 @@
  #include "accessibility.h"
  
 +/* Print a string as a JSON string, escaping characters that would otherwise
@@ -36,7 +36,7 @@ index 159d482..3c9d169 100644
 +
  /**
   * retroarch_parse_input_and_config:
-@@ -7035,6 +7057,44 @@ static bool retroarch_parse_input_and_config(
+@@ -7035,5 +7064,51 @@ static bool retroarch_parse_input_and_config(
        { NULL, 0, NULL, 0 }
     };
  
