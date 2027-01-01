@@ -1,0 +1,87 @@
+diff --git a/retroarch.c b/retroarch.c
+index 159d482..3c9d169 100644
+--- a/retroarch.c
++++ b/retroarch.c
+@@ -210,3 +210,31 @@
+ #include "accessibility.h"
+
++/* Print a string as a JSON string, escaping characters that would otherwise
++ * make the core metadata output invalid JSON. */
++static void nexus_json_print_string(const char *value)
++{
++   const unsigned char *p = (const unsigned char *)(value ? value : "");
++
++   putchar('"');
++   for (; *p; p++)
++   {
++      switch (*p)
++      {
++         case '"':  fputs("\\\"", stdout); break;
++         case '\\': fputs("\\\\", stdout); break;
++         case '\b': fputs("\\b", stdout); break;
++         case '\f': fputs("\\f", stdout); break;
++         case '\n': fputs("\\n", stdout); break;
++         case '\r': fputs("\\r", stdout); break;
++         case '\t': fputs("\\t", stdout); break;
++         default:
++            if (*p < 0x20)
++               printf("\\u%04x", (unsigned)*p);
++            else
++               putchar(*p);
++            break;
++      }
++   }
++   putchar('"');
++}
+ #ifdef HAVE_GAME_AI
+@@ -7016,5 +7044,51 @@
+       { NULL, 0, NULL, 0 }
+    };
+ 
++   /* NEXUS core metadata export: retroarch -x <core.so> [...]. */
++   if (argc >= 2 && string_is_equal(argv[1], "-x"))
++   {
++      bool first = true;
++
++      puts("{");
++      for (i = 2; i < (unsigned)argc; i++)
++      {
++         struct retro_system_info info;
++         bool load_no_content = false;
++         const char *base;
++         char core_name[PATH_MAX_LENGTH];
++         size_t name_len;
++
++         if (!string_ends_with_size(argv[i], "_libretro.so",
++                  strlen(argv[i]), STRLEN_CONST("_libretro.so")))
++            continue;
++
++         if (!libretro_get_system_info(argv[i], &info, &load_no_content))
++            continue;
++
++         base = path_basename(argv[i]);
++         strlcpy(core_name, base, sizeof(core_name));
++         name_len = strlen(core_name);
++         if (name_len >= STRLEN_CONST("_libretro.so"))
++            core_name[name_len - STRLEN_CONST("_libretro.so")] = '\0';
++
++         if (!first)
++            puts(",");
++         printf("  ");
++         nexus_json_print_string(core_name);
++         puts(": {");
++         printf("    \"name\": ");
++         nexus_json_print_string(info.library_name);
++         printf(",\n    \"version\": ");
++         nexus_json_print_string(info.library_version);
++         printf(",\n    \"extensions\": ");
++         nexus_json_print_string(info.valid_extensions);
++         puts("\n  }");
++         first = false;
++         libretro_free_system_info(&info);
++      }
++      puts("}");
++      exit(EXIT_SUCCESS);
++   }
++
+     if (first_run)
