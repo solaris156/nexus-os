@@ -2,9 +2,10 @@ diff --git a/retroarch.c b/retroarch.c
 index 159d482..3c9d169 100644
 --- a/retroarch.c
 +++ b/retroarch.c
-@@ -145,4 +145,33 @@
+@@ -210,3 +210,32 @@
  #include "accessibility.h"
  
++#ifdef HAVE_GAME_AI
 +/* Print a string as a JSON string, escaping characters that would otherwise
 + * make the core metadata output invalid JSON. */
 +static void nexus_json_print_string(const char *value)
@@ -34,9 +35,11 @@ index 159d482..3c9d169 100644
 +   putchar('"');
 +}
 +
- /**
-  * retroarch_parse_input_and_config:
-@@ -7035,5 +7064,51 @@ static bool retroarch_parse_input_and_config(
++#endif
+  /**
+   * retroarch_parse_input_and_config:
+   * @argc                 : Count of (commandline) arguments.
+@@ -7016,5 +7045,51 @@
        { NULL, 0, NULL, 0 }
     };
  
@@ -74,11 +77,11 @@ index 159d482..3c9d169 100644
 +         puts(": {");
 +         printf("    \"name\": ");
 +         nexus_json_print_string(info.library_name);
-+         printf(",\n    \"version\": ");
++         printf(",\\n    \"version\": ");
 +         nexus_json_print_string(info.library_version);
-+         printf(",\n    \"extensions\": ");
++         printf(",\\n    \"extensions\": ");
 +         nexus_json_print_string(info.valid_extensions);
-+         puts("\n  }");
++         puts("\\n  }");
 +         first = false;
 +         libretro_free_system_info(&info);
 +      }
