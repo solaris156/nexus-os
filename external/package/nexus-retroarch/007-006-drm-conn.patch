@@ -51,10 +51,17 @@ diff --git a/deps/switchres/custom_video_drmkms.cpp b/deps/switchres/custom_vide
 index f71c49c..9301948 100755
 --- a/deps/switchres/custom_video_drmkms.cpp
 +++ b/deps/switchres/custom_video_drmkms.cpp
-@@ -578,6 +578,21 @@ bool drmkms_timing::init()
+@@ -598,12 +598,33 @@ bool drmkms_timing::init()
+ 		if (!check_dumb)
+ 		{
+ 			log_error("DRM/KMS: <%d> (init) [ERROR] dumb buffer not supported\\n", m_id);
+ 			continue;
+ 		}
  
  		p_res = drmModeGetResources(m_drm_fd);
- 
++		if (!p_res)
++			continue;
++
 +		/* Optional connector index override used by NEXUS. */
 +		int drmConn = -1;
 +		FILE *fdDrmConn = fopen("/var/run/drmConn", "r");
@@ -62,12 +69,21 @@ index f71c49c..9301948 100755
 +		{
 +			int drmConnRead;
 +			if (fscanf(fdDrmConn, "%d", &drmConnRead) == 1
-+					&& drmConnRead >= 0 && p_res
++					&& drmConnRead >= 0
 +					&& drmConnRead < p_res->count_connectors)
-+				drmConn = drmConnRead;
++			{
++				drmModeConnector *override = drmModeGetConnectorCurrent(
++						m_drm_fd, p_res->connectors[drmConnRead]);
++				if (override)
++				{
++					if (override->connection == DRM_MODE_CONNECTED)
++						drmConn = drmConnRead;
++					drmModeFreeConnector(override);
++				}
++			}
 +			fclose(fdDrmConn);
 +		}
-+
+ 
  		for (int i = 0; i < p_res->count_connectors; i++)
  		{
 +			if (drmConn >= 0 && i != drmConn)
