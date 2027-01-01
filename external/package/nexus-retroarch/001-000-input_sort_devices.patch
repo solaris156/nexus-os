@@ -4,7 +4,7 @@ index 229e68a..d26826f 100644
 +++ b/input/drivers_joypad/udev_joypad.c
 @@ -21,0 +22 @@
 +#include <stdlib.h>
-@@ -596,0 +597,26 @@
+@@ -595,0 +596,26 @@
 +/* Sort event devices numerically (event2 before event10). */
 +static int sort_devnodes(const void *left, const void *right)
 +{
