@@ -25,6 +25,8 @@ struct SystemEntry {
     std::string core;
     std::vector<std::string> extensions;
     std::vector<fs::path> roms;
+    // "libretro" launches RetroArch with core; "standalone" launches core as executable.
+    std::string backend = "libretro";
 };
 
 static const SDL_Color C_BG{13, 18, 27, 255};
@@ -72,12 +74,14 @@ static std::vector<SystemEntry> loadSystems() {
         line = trim(line);
         if (line.empty() || line[0] == '#') continue;
         auto fields = split(line, '|');
-        if (fields.size() != 4) continue;
+        if (fields.size() != 4 && fields.size() != 5) continue;
         SystemEntry item;
         item.id = fields[0];
         item.name = fields[1];
         item.core = fields[2];
         item.extensions = split(fields[3], ',');
+        if (fields.size() == 5 && !fields[4].empty()) item.backend = lower(fields[4]);
+        if (item.backend != "libretro" && item.backend != "standalone") continue;
         systems.push_back(std::move(item));
     }
     SystemEntry resume;
@@ -289,8 +293,8 @@ static bool restoreDisplay(SDL_Window *&window, SDL_Renderer *&renderer, std::st
 static bool launchGame(const SystemEntry &system, const fs::path &rom, std::string &message,
                         SDL_Window *&window, SDL_Renderer *&renderer) {
     const bool portScript = system.id == "ports";
-    const bool standalonePsp = system.id == "psp";
-    const char *executable = standalonePsp ? "/usr/bin/PPSSPPSDL" : "/usr/bin/retroarch";
+    const bool standalone = system.backend == "standalone";
+    const std::string executable = standalone ? system.core : "/usr/bin/retroarch";
     if (portScript) {
         std::error_code ec;
         const fs::path portRoot = fs::canonical("/userdata/roms/ports", ec);
@@ -305,11 +309,12 @@ static bool launchGame(const SystemEntry &system, const fs::path &rom, std::stri
             return true;
         }
     } else {
-        if (!fs::exists(executable)) {
-            message = standalonePsp ? "Brak emulatora PPSSPP." : "RetroArch nie jest jeszcze zainstalowany.";
+        if (executable.empty() || !fs::is_regular_file(executable)) {
+            message = standalone ? "Brak emulatora standalone: " + executable
+                                 : "RetroArch nie jest jeszcze zainstalowany.";
             return true;
         }
-        if (!standalonePsp && !fs::exists(system.core)) {
+        if (!standalone && !fs::is_regular_file(system.core)) {
             message = "Brak rdzenia emulatora: " + system.core;
             return true;
         }
@@ -335,10 +340,11 @@ static bool launchGame(const SystemEntry &system, const fs::path &rom, std::stri
             setenv("SDL_GAMECONTROLLERCONFIG_FILE", "/userdata/system/PortMaster/gamecontrollerdb.txt", 1);
             if (chdir("/userdata/roms/ports") != 0) _exit(126);
             execl("/bin/sh", "sh", scriptName.c_str(), static_cast<char *>(nullptr));
-        } else if (standalonePsp) {
-            execl(executable, "PPSSPPSDL", rom.c_str(), static_cast<char *>(nullptr));
+        } else if (standalone) {
+            const std::string argv0 = fs::path(executable).filename().string();
+            execl(executable.c_str(), argv0.c_str(), rom.c_str(), static_cast<char *>(nullptr));
         } else {
-            execl(executable, "retroarch", "--config",
+            execl(executable.c_str(), "retroarch", "--config",
                   "/etc/nexus/retroarch.cfg", "-L", system.core.c_str(),
                   rom.c_str(), static_cast<char *>(nullptr));
         }

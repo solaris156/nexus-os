@@ -1,0 +1,35 @@
+name: NEXUS emulator backend checks
+
+on:
+  pull_request:
+    branches: [test/paperplane-rg40xxh-integration]
+    paths:
+      - "external/package/nexus-launcher/**"
+      - "scripts/test-nexus-emulator-backends.py"
+      - ".github/workflows/test-emulator-backends.yml"
+  push:
+    branches: [feature/standalone-emulator-backends]
+    paths:
+      - "external/package/nexus-launcher/**"
+      - "scripts/test-nexus-emulator-backends.py"
+      - ".github/workflows/test-emulator-backends.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  backend-contract:
+    name: Validate emulator backend declarations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate backend configuration and launcher dispatch
+        run: python3 scripts/test-nexus-emulator-backends.py
+      - name: Install launcher build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ pkg-config libsdl2-dev libsdl2-ttf-dev
+      - name: Compile NEXUS launcher
+        run: |
+          cmake -S external/package/nexus-launcher/src -B /tmp/nexus-launcher-build
+          cmake --build /tmp/nexus-launcher-build --parallel 2
