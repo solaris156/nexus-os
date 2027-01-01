@@ -1,0 +1,10 @@
+diff --git a/qb/qb.comp.sh b/qb/qb.comp.sh
+index f09754a..0000000 100644
+--- a/qb/qb.comp.sh
++++ b/qb/qb.comp.sh
+@@ -127,7 +127,7 @@
+-PKG_CONF_PATH="none"
++PKG_CONF_PATH="${PKG_CONF_PATH:-none}"
+ for p in $(exists "${CROSS_COMPILE}pkg-config") ''; do
+ [ -n "$p" ] && {
+ 	PKG_CONF_PATH=$p;
