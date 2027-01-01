@@ -21,8 +21,8 @@ def fail(message: str) -> None:
 
 
 patches = sorted(PACKAGE.glob("[0-9][0-9][0-9]-*.patch"))
-if len(patches) != 30:
-    fail(f"expected 30 numbered patches, found {len(patches)}")
+if len(patches) != 29:
+    fail(f"expected 29 active numbered patches (coreinfos is deferred), found {len(patches)}")
 
 print(f"Downloading official stable RetroArch {TAG} ({VERSION})", flush=True)
 with tempfile.TemporaryDirectory(prefix="nexus-retroarch-1.22.2-") as temp_name:
@@ -51,7 +51,7 @@ with tempfile.TemporaryDirectory(prefix="nexus-retroarch-1.22.2-") as temp_name:
         fail(f"expected one RetroArch source directory, found {len(candidates)}")
     source_dir = candidates[0]
 
-    print(f"Applying {len(patches)} NEXUS patches in Buildroot order.", flush=True)
+    print(f"Applying {len(patches)} active NEXUS patches in Buildroot order.", flush=True)
     for index, patch_file in enumerate(patches, start=1):
         print(f"[{index:02d}/{len(patches):02d}] {patch_file.name}", flush=True)
         result = subprocess.run(
@@ -67,4 +67,4 @@ with tempfile.TemporaryDirectory(prefix="nexus-retroarch-1.22.2-") as temp_name:
         if result.stdout.strip():
             print(result.stdout.rstrip(), flush=True)
 
-print(f"PASS: all {len(patches)} NEXUS patches apply cleanly to RetroArch {TAG}.")
+print(f"PASS: all {len(patches)} active NEXUS patches apply cleanly to RetroArch {TAG}.")
