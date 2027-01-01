@@ -51,7 +51,7 @@ diff --git a/deps/switchres/custom_video_drmkms.cpp b/deps/switchres/custom_vide
 index f71c49c..9301948 100755
 --- a/deps/switchres/custom_video_drmkms.cpp
 +++ b/deps/switchres/custom_video_drmkms.cpp
-@@ -598,12 +598,33 @@ bool drmkms_timing::init()
+@@ -598,12 +598,36 @@ bool drmkms_timing::init()
  		if (!check_dumb)
  		{
  			log_error("DRM/KMS: <%d> (init) [ERROR] dumb buffer not supported\n", m_id);
