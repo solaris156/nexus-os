@@ -1,5 +1,4 @@
 diff --git a/command.c b/command.c
-index 0000000..0000000 100644
 --- a/command.c
 +++ b/command.c
 @@ -239,7 +239,7 @@ command_t* command_network_new(uint16_t port)
