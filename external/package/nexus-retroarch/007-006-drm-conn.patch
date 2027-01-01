@@ -9,9 +9,7 @@ index 5759d82..e18214a 100644
  #include <retro_miscellaneous.h>
  
  #include "../../verbosity.h"
-@@ -66,7 +67,31 @@ bool drm_get_connector(int fd, unsigned monitor_index)
- bool drm_get_connector(int fd, unsigned monitor_index)
- {
+@@ -68,3 +69,27 @@
     unsigned i;
     unsigned monitor_index_count = 0;
     unsigned monitor       = MAX(monitor_index, 1);
