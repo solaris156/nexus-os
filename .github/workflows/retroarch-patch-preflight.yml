@@ -6,9 +6,11 @@ on:
     branches:
       - fix/retroarch-udev-sort-safe-2026-12-31
       - test/retroarch-isolated-2027-01-01
+      - test/retroarch-1.22.2-stable-2027-01-01
     paths:
       - "external/package/nexus-retroarch/**"
       - "scripts/test-retroarch-patches.py"
+      - "scripts/test-retroarch-stable-1.22.2.py"
       - ".github/workflows/retroarch-patch-preflight.yml"
 
 permissions:
@@ -20,9 +22,9 @@ concurrency:
 
 jobs:
   patch-stack:
-    name: Apply pinned RetroArch patch stack
+    name: Apply NEXUS RetroArch patch stack
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout NEXUS OS
         uses: actions/checkout@v4
@@ -32,5 +34,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y patch
 
-      - name: Verify source hash and apply every numbered patch
-        run: python3 scripts/test-retroarch-patches.py
+      - name: Download stable source and apply every numbered patch
+        run: |
+          if [ "${GITHUB_REF_NAME}" = "test/retroarch-1.22.2-stable-2027-01-01" ]; then
+            python3 scripts/test-retroarch-stable-1.22.2.py
+          else
+            python3 scripts/test-retroarch-patches.py
+          fi
