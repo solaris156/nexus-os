@@ -1,0 +1,94 @@
+name: RetroArch H700 validation
+
+on:
+  push:
+    branches:
+      - feature/retroarch-nexus-enhancements
+    paths:
+      - "external/package/nexus-retroarch/**"
+      - "external/configs/nexus_rg40xx_h_defconfig"
+      - "external/Config.in"
+      - ".github/workflows/retroarch-h700.yml"
+  pull_request:
+    paths:
+      - "external/package/nexus-retroarch/**"
+      - "external/configs/nexus_rg40xx_h_defconfig"
+      - "external/Config.in"
+      - ".github/workflows/retroarch-h700.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: retroarch-h700-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-retroarch:
+    name: Apply patches and cross-compile RetroArch for H700
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout NEXUS OS
+        uses: actions/checkout@v4
+
+      - name: Install Buildroot host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bc cpio file rsync unzip wget             git libncurses-dev python3 python3-distutils python3-setuptools             python3-pip perl patch tar gzip bzip2 xz-utils libssl-dev             libelf-dev flex bison
+
+      - name: Cache Buildroot downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/nexus-work/dl
+          key: buildroot-2026.11-downloads-v1
+          restore-keys: |
+            buildroot-2026.11-downloads-
+
+      - name: Configure NEXUS Buildroot
+        env:
+          NEXUS_WORKDIR: ${{ runner.temp }}/nexus-work
+        run: |
+          set -euxo pipefail
+          mkdir -p "$NEXUS_WORKDIR/src" "$NEXUS_WORKDIR/dl" "$NEXUS_WORKDIR/output"
+          git clone --depth 1 --branch 2026.11 https://gitlab.com/buildroot.org/buildroot.git "$NEXUS_WORKDIR/src/buildroot-2026.11"
+          make -C "$NEXUS_WORKDIR/src/buildroot-2026.11" \
+            O="$NEXUS_WORKDIR/output/retroarch-h700" \
+            BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
+            BR2_DL_DIR="$NEXUS_WORKDIR/dl" \
+            nexus_rg40xx_h_defconfig
+
+      - name: Cross-compile RetroArch and dependencies
+        env:
+          NEXUS_WORKDIR: ${{ runner.temp }}/nexus-work
+        run: |
+          set -o pipefail
+          make -C "$NEXUS_WORKDIR/src/buildroot-2026.11" \
+            O="$NEXUS_WORKDIR/output/retroarch-h700" \
+            BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
+            BR2_DL_DIR="$NEXUS_WORKDIR/dl" \
+            -j2 nexus-retroarch 2>&1 | tee "$NEXUS_WORKDIR/retroarch-build.log"
+
+      - name: Verify installed RetroArch output
+        env:
+          NEXUS_WORKDIR: ${{ runner.temp }}/nexus-work
+        run: |
+          set -euxo pipefail
+          TARGET="$NEXUS_WORKDIR/output/retroarch-h700/target"
+          test -x "$TARGET/usr/bin/retroarch"
+          test -f "$TARGET/etc/nexus/retroarch.cfg"
+          file "$TARGET/usr/bin/retroarch"
+          "$NEXUS_WORKDIR/output/retroarch-h700/host/bin/aarch64-linux-gnu-readelf" \
+            -h "$TARGET/usr/bin/retroarch" | grep -E 'Class:|Machine:'
+
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: retroarch-h700-build-diagnostics
+          path: |
+            ${{ runner.temp }}/nexus-work/retroarch-build.log
+            ${{ runner.temp }}/nexus-work/output/retroarch-h700/build/nexus-retroarch-*/config.log
+          if-no-files-found: warn
+          retention-days: 14
