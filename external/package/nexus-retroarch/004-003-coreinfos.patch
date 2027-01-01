@@ -2,9 +2,9 @@ diff --git a/retroarch.c b/retroarch.c
 index 159d482..3c9d169 100644
 --- a/retroarch.c
 +++ b/retroarch.c
-@@ -210,3 +210,32 @@
+@@ -210,3 +210,31 @@
  #include "accessibility.h"
- 
+
 +/* Print a string as a JSON string, escaping characters that would otherwise
 + * make the core metadata output invalid JSON. */
 +static void nexus_json_print_string(const char *value)
@@ -33,12 +33,8 @@ index 159d482..3c9d169 100644
 +   }
 +   putchar('"');
 +}
-+
  #ifdef HAVE_GAME_AI
-  /**
-   * retroarch_parse_input_and_config:
-   * @argc                 : Count of (commandline) arguments.
-@@ -7016,5 +7045,51 @@
+@@ -7016,5 +7044,51 @@
        { NULL, 0, NULL, 0 }
     };
  
@@ -88,4 +84,4 @@ index 159d482..3c9d169 100644
 +      exit(EXIT_SUCCESS);
 +   }
 +
-    if (first_run)
+     if (first_run)
