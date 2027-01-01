@@ -51,14 +51,9 @@ diff --git a/deps/switchres/custom_video_drmkms.cpp b/deps/switchres/custom_vide
 index f71c49c..9301948 100755
 --- a/deps/switchres/custom_video_drmkms.cpp
 +++ b/deps/switchres/custom_video_drmkms.cpp
-@@ -598,11 +598,37 @@ bool drmkms_timing::init()
- 		if (!check_dumb)
- 		{
- 			log_error("DRM/KMS: <%d> (init) [ERROR] dumb buffer not supported\n", m_id);
- 			continue;
- 		}
- 
+@@ -0,3 +0,29 @@ bool drmkms_timing::init()
  		p_res = drmModeGetResources(m_drm_fd);
+ 
 +		if (!p_res)
 +			continue;
 +
@@ -83,7 +78,7 @@ index f71c49c..9301948 100755
 +			}
 +			fclose(fdDrmConn);
 +		}
- 
++
  		for (int i = 0; i < p_res->count_connectors; i++)
  		{
 +			if (drmConn >= 0 && i != drmConn)
