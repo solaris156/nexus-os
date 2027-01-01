@@ -54,7 +54,7 @@ index f71c49c..9301948 100755
 @@ -598,12 +598,33 @@ bool drmkms_timing::init()
  		if (!check_dumb)
  		{
- 			log_error("DRM/KMS: <%d> (init) [ERROR] dumb buffer not supported\\n", m_id);
+ 			log_error("DRM/KMS: <%d> (init) [ERROR] dumb buffer not supported\n", m_id);
  			continue;
  		}
  
