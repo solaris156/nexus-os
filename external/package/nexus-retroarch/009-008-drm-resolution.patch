@@ -2,14 +2,14 @@ diff --git a/gfx/common/drm_common.c b/gfx/common/drm_common.c
 index a1bede5..8bc674a 100644
 --- a/gfx/common/drm_common.c
 +++ b/gfx/common/drm_common.c
-@@ -17,6 +17,7 @@
+@@ -17,5 +17,6 @@
  #include <compat/strl.h>
  
 +#include <stdio.h>
  #include <retro_miscellaneous.h>
  
  #include "../../verbosity.h"
-@@ -166,7 +167,28 @@ bool drm_get_encoder(int fd)
+@@ -166,6 +167,30 @@ bool drm_get_encoder(int fd)
              g_drm_connector->modes[i].vdisplay,
              drm_calc_refresh_rate(&g_drm_connector->modes[i]));
     }
