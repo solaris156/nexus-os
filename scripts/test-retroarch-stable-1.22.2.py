@@ -21,8 +21,8 @@ def fail(message: str) -> None:
 
 
 patches = sorted(PACKAGE.glob("[0-9][0-9][0-9]-*.patch"))
-if len(patches) != 27:
-    fail(f"expected 27 active numbered patches (coreinfos, libgo2 and early-modeset patches are deferred), found {len(patches)}")
+if len(patches) != 26:
+    fail(f"expected 26 active numbered patches (coreinfos, libgo2, early-modeset and keyboard/mouse sorting patches are deferred), found {len(patches)}")
 
 print(f"Downloading official stable RetroArch {TAG} ({VERSION})", flush=True)
 with tempfile.TemporaryDirectory(prefix="nexus-retroarch-1.22.2-") as temp_name:
