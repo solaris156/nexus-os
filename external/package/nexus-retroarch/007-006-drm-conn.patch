@@ -10,7 +10,7 @@ index 061200a..ca93528 100644
  
      go2_display_t* result = malloc(sizeof(*result));
      if (!result)
-@@ -126,11 +127,26 @@ go2_display_t* go2_display_create()
+@@ -126,11 +127,27 @@ go2_display_t* go2_display_create()
          goto err_01;
      }
  
@@ -24,6 +24,7 @@ index 061200a..ca93528 100644
 +      drmConn = drmConnRead;
 +    }
 +       }
++       fclose(fdDrmConn);
 +     }
 +   }
 +   //
@@ -76,7 +77,7 @@ diff --git a/gfx/common/drm_common.c b/gfx/common/drm_common.c
 index 5759d82..e18214a 100644
 --- a/gfx/common/drm_common.c
 +++ b/gfx/common/drm_common.c
-@@ -68,6 +68,21 @@ bool drm_get_connector(int fd, unsigned monitor_index)
+@@ -68,6 +68,22 @@ bool drm_get_connector(int fd, unsigned monitor_index)
     unsigned i;
     unsigned monitor_index_count = 0;
     unsigned monitor       = MAX(monitor_index, 1);
@@ -92,6 +93,7 @@ index 5759d82..e18214a 100644
 +      drmConn = drmConnRead;
 +    }
 +       }
++       fclose(fdDrmConn);
 +     }
 +   }
 +   //
@@ -132,7 +134,7 @@ index ac8d794..21c397a 100644
  
     drm.fd = open("/dev/dri/card0", O_RDWR);
  
-@@ -633,9 +634,25 @@ static bool init_drm(void)
+@@ -633,9 +634,26 @@ static bool init_drm(void)
        return false;
     }
  
@@ -146,6 +148,7 @@ index ac8d794..21c397a 100644
 +      drmConn = drmConnRead;
 +    }
 +       }
++       fclose(fdDrmConn);
 +     }
 +   }
 +   //
@@ -170,7 +173,7 @@ index 293a15a..b6593e1 100644
  
     vid->fd = open("/dev/dri/card0", O_RDWR);
     if (vid->fd < 0)
-@@ -126,8 +127,24 @@ static bool oga_create_display(oga_video_t* vid)
+@@ -126,8 +127,25 @@ static bool oga_create_display(oga_video_t* vid)
        goto err_01;
     }
  
@@ -184,6 +187,7 @@ index 293a15a..b6593e1 100644
 +      drmConn = drmConnRead;
 +    }
 +       }
++       fclose(fdDrmConn);
 +     }
 +   }
 +   //
