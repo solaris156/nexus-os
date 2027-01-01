@@ -9,7 +9,7 @@ index 5759d82..e18214a 100644
  #include <retro_miscellaneous.h>
  
  #include "../../verbosity.h"
-@@ -68,3 +69,27 @@
+@@ -68,5 +69,29 @@
     unsigned i;
     unsigned monitor_index_count = 0;
     unsigned monitor       = MAX(monitor_index, 1);
