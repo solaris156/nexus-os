@@ -12,7 +12,7 @@ index d89059a..90e4bf0 100644
 +         "common",
 +         FILE_PATH_REMAP_EXTENSION,
 +         sizeof(common_path));
-@@ -4993,0 +5001,11 @@
+@@ -4993,0 +5001,10 @@
 +   /* Common remap file */
 +   if ((new_conf = config_file_new_from_path_to_string(common_path)))
 +   {
