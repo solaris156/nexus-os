@@ -1,0 +1,35 @@
+name: RetroArch 1.22.2 stable preflight
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - test/retroarch-1.22.2-stable-2027-01-01
+    paths:
+      - "external/package/nexus-retroarch/**"
+      - "scripts/test-retroarch-stable-1.22.2.py"
+      - ".github/workflows/retroarch-stable-1.22.2.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-retroarch-1.22.2-stable-preflight
+  cancel-in-progress: true
+
+jobs:
+  stable-source:
+    name: Download stable source and apply NEXUS patch stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout NEXUS OS
+        uses: actions/checkout@v4
+
+      - name: Install patch utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y patch
+
+      - name: Download RetroArch 1.22.2 and test all NEXUS patches
+        run: python3 scripts/test-retroarch-stable-1.22.2.py
