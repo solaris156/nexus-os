@@ -17,7 +17,9 @@ NEXUS_RETROARCH_CONF_OPTS = --prefix=/usr --disable-oss --disable-qt --disable-p
 	--enable-kms --enable-sdl2 --disable-wayland --disable-x11 --disable-vulkan \
 	--disable-opengl --enable-opengles --enable-opengles3 --enable-egl --enable-neon
 
-NEXUS_RETROARCH_TARGET_CFLAGS = -DEGL_NO_X11
+# RetroArch's qb check_header() tests headers with CFLAGS (not CPPFLAGS).
+# Pass Buildroot's target staging include path there so EGL headers are visible.
+NEXUS_RETROARCH_TARGET_CFLAGS = -DEGL_NO_X11 -I$(STAGING_DIR)/usr/include
 
 define NEXUS_RETROARCH_CONFIGURE_CMDS
 	(cd $(@D); rm -rf config.cache; \
