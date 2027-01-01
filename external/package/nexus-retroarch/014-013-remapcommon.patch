@@ -5,7 +5,7 @@ index d89059a..90e4bf0 100644
 @@ -4876,0 +4877,1 @@
 +   char common_path[PATH_MAX_LENGTH];
 @@ -4901,0 +4903,1 @@
-+   common_path[0]      = '\\0';
++   common_path[0]      = '\0';
 @@ -4978,0 +4981,6 @@
 +   fill_pathname_join_special_ext(common_path,
 +         directory_input_remapping, "common",
@@ -19,7 +19,7 @@ index d89059a..90e4bf0 100644
 +      bool ret = input_remapping_load_file(new_conf, common_path);
 +      config_file_free(new_conf);
 +      new_conf = NULL;
-+      RARCH_LOG("[Remap] Common remap found at \"%s\".\\n", common_path);
++      RARCH_LOG("[Remap] Common remap found at \"%s\".\n", common_path);
 +      if (ret)
 +         goto success;
 +   }
