@@ -43,6 +43,7 @@ define NEXUS_RETROARCH_INSTALL_TARGET_CMDS
 	cp $(@D)/libretro-common/audio/dsp_filters/*.so $(TARGET_DIR)/usr/share/audio_filters/
 	cp $(@D)/libretro-common/audio/dsp_filters/*.dsp $(TARGET_DIR)/usr/share/audio_filters/
 	$(INSTALL) -D -m 0644 $(NEXUS_RETROARCH_PKGDIR)/retroarch.cfg $(TARGET_DIR)/etc/nexus/retroarch.cfg
+	$(INSTALL) -D -m 0755 $(NEXUS_RETROARCH_PKGDIR)/nexus-retroarch-graphics-info $(TARGET_DIR)/usr/bin/nexus-retroarch-graphics-info
 endef
 
 $(eval $(generic-package))
