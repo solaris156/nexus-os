@@ -28,7 +28,11 @@ define NEXUS_RETROARCH_CONFIGURE_CMDS
 		CPPFLAGS="$(TARGET_CPPFLAGS) -I$(STAGING_DIR)/usr/include" \
 		CFLAGS="$(TARGET_CFLAGS) $(NEXUS_RETROARCH_TARGET_CFLAGS)" \
 		LDFLAGS="$(TARGET_LDFLAGS) -lc" \
-		./configure $(NEXUS_RETROARCH_CONF_OPTS))
+		./configure $(NEXUS_RETROARCH_CONF_OPTS) || { \
+			echo "=== NEXUS RetroArch configure.log ==="; \
+			cat config.log; \
+			exit 1; \
+		})
 endef
 
 define NEXUS_RETROARCH_BUILD_CMDS
