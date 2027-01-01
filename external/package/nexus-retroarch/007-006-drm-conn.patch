@@ -11,6 +11,7 @@ index 5759d82..e18214a 100644
  #include "../../verbosity.h"
 @@ -70,0 +71,24 @@
 +   int drmConn = -1;
++   /* NEXUS: use the configured connector only after validating it. */
 +   FILE *fdDrmConn = fopen("/var/run/drmConn", "r");
 +   if (fdDrmConn)
 +   {
