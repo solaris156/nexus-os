@@ -1,0 +1,100 @@
+#!/bin/sh
+# Read-only graphics stack probe for NEXUS OS on Anbernic H700 devices.
+set -u
+
+section() {
+    printf '\n==== %s ====\n' "$1"
+}
+
+show_node() {
+    node="$1"
+    if [ -e "$node" ]; then
+        ls -l "$node" 2>/dev/null || printf '%s: present\n' "$node"
+    else
+        printf '%s: absent\n' "$node"
+    fi
+}
+
+section "DEVICE"
+printf 'Kernel: '
+uname -r 2>/dev/null || true
+if [ -r /proc/device-tree/model ]; then
+    printf 'Model: '
+    tr -d '\000' < /proc/device-tree/model 2>/dev/null || true
+    printf '\n'
+fi
+if [ -r /proc/device-tree/compatible ]; then
+    printf 'Compatible: '
+    tr '\000' ' ' < /proc/device-tree/compatible 2>/dev/null || true
+    printf '\n'
+fi
+
+section "DISPLAY NODES"
+for node in /dev/dri/card* /dev/dri/renderD* /dev/fb* /dev/disp; do
+    [ -e "$node" ] || continue
+    show_node "$node"
+done
+for node in /dev/dri/card0 /dev/fb0 /dev/disp; do
+    [ -e "$node" ] || printf '%s: absent\n' "$node"
+done
+
+section "DRM DEVICES AND DRIVERS"
+if [ -d /sys/class/drm ]; then
+    for device in /sys/class/drm/card[0-9]*; do
+        [ -e "$device" ] || continue
+        name=${device##*/}
+        case "$name" in
+            card[0-9]*) ;;
+            *) continue ;;
+        esac
+        printf '%s\n' "$name"
+        if [ -e "$device/device/driver" ]; then
+            printf '  driver: '
+            readlink -f "$device/device/driver" 2>/dev/null || true
+        fi
+        if [ -r "$device/device/uevent" ]; then
+            sed -n '1,8p' "$device/device/uevent" 2>/dev/null
+        fi
+    done
+
+    for connector in /sys/class/drm/card*-*; do
+        [ -r "$connector/status" ] || continue
+        printf '%s: ' "${connector##*/}"
+        cat "$connector/status"
+        if [ -r "$connector/modes" ]; then
+            sed 's/^/  mode: /' "$connector/modes"
+        fi
+    done
+else
+    printf '/sys/class/drm: absent\n'
+fi
+
+section "FRAMEBUFFER"
+for fb in /sys/class/graphics/fb*; do
+    [ -e "$fb" ] || continue
+    printf '%s\n' "${fb##*/}"
+    for field in name virtual_size bits_per_pixel; do
+        if [ -r "$fb/$field" ]; then
+            printf '  %s: ' "$field"
+            cat "$fb/$field"
+        fi
+    done
+done
+
+section "OPTIONAL DIAGNOSTIC TOOLS"
+for tool in modetest kmsprint eglinfo glxinfo retroarch; do
+    if command -v "$tool" >/dev/null 2>&1; then
+        printf '%s: %s\n' "$tool" "$(command -v "$tool")"
+    else
+        printf '%s: unavailable\n' "$tool"
+    fi
+done
+
+section "RETROARCH CONFIG"
+if [ -r /etc/nexus/retroarch.cfg ]; then
+    grep -E '^(video_driver|video_context_driver|video_fullscreen|video_vsync)' /etc/nexus/retroarch.cfg || true
+else
+    printf '/etc/nexus/retroarch.cfg: absent\n'
+fi
+
+printf '\nThis report is read-only. It does not change display modes or DRM state.\n'
