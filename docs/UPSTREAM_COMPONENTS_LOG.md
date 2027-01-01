@@ -179,3 +179,15 @@ Każdy następny komponent z Batocera, ROCKNIX, KNULLI, PaperPlane lub innego pr
 - Cel: zachować sprawdzoną konfigurację RG40XX H dla joypada, UART5, RGB LED i wariantów panelu jako dokładny punkt odniesienia do aktywnych DTS NEXUS.
 - Integracja: nie podmieniono aktywnych plików, ponieważ zawierają dodatkowe ustawienia NEXUS (m.in. parametry wejścia analogowego, aliasy, Bluetooth i HDMI). Kopie ROCKNIX pozostają nieaktywne i nie są jeszcze częścią builda.
 - Build: brak testu kompilacji dla tego archiwalnego importu; nie oznaczono jako `INTEGRATED`, `BUILD-PASSED` ani `DEVICE-TESTED`.
+
+## Wpis 007 — Audyt i zawężenie grafiki RetroArch dla H700 mainline
+
+- Status: `INTEGRATED` — dokumentacja profilu graficznego, diagnostyka tylko do odczytu i zawężone poprawki znajdują się w gałęzi testowej; brak jeszcze potwierdzenia pełnego builda i testu urządzenia.
+- Cel: dopasować RetroArch v1.22.2 do faktycznego stosu NEXUS: Linux mainline 7.3.5, DRM/KMS, Mesa/Panfrost, GBM/EGL i GLES.
+- Analiza porównawcza: ROCKNIX jest wzorcem mainline/Panfrost; KNULLI i muOS dokumentują starszy Allwinner BSP 4.9.170/Mali oraz interfejsy framebuffer/disp; Batocera pozostaje źródłem historycznej logiki wyboru złącza DRM.
+- Zmiana NEXUS: aktywny `007-006-drm-conn.patch` został ograniczony do `gfx/common/drm_common.c`, czyli wspólnej ścieżki DRM/KMS. Wybór złącza jest walidowany pod kątem zakresu, stanu CONNECTED i dostępnych trybów; niepoprawny wybór wraca do automatycznego wykrywania.
+- Zmiana NEXUS: wcześniejszy patch libgo2 przeniesiono do `deferred/`, ponieważ nie należy do wybranego backendu GL/KMS. Patch wykonujący `drmModeSetCrtc()` podczas `drm_get_encoder()` wycofano z aktywnego stosu; właściwy modeset następuje dopiero po utworzeniu GBM scanout buffer.
+- Zmiana NEXUS: aktywny patch rozdzielczości zachowuje upstreamowy algorytm doboru trybu i dodaje jedynie opcjonalny, walidowany indeks z `/var/run/drmMode`.
+- Diagnostyka: `nexus-retroarch-graphics-info` raportuje urządzenia DRM, framebuffer, sterowniki, złącza i tryby. Skrypt nie zmienia konfiguracji ani stanu ekranu.
+- Dokumentacja: `docs/RETROARCH_GRAPHICS.md` oraz odnośnik w `docs/HARDWARE_STACK.md`.
+- Test: oczekuje się przejścia preflight wszystkich 27 aktywnych patchy na czystym źródle RetroArch v1.22.2. Kompilacja AArch64 i test na fizycznym RG40XX H pozostają wymagane; wpis nie ma statusu `BUILD-PASSED` ani `DEVICE-TESTED`.
