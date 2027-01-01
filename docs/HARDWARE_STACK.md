@@ -81,3 +81,12 @@ See [UPSTREAM_INTEGRATION.md](UPSTREAM_INTEGRATION.md) for the adoption matrix c
 - Bluetooth RTL8821CS przez serdev/H5, BlueZ i PipeWire.
 - Wznowienie ostatniej gry i menu przełączania RetroArch.
 - Sterowanie dostępnymi LED; pełne RGB nie jest opisane w aktualnym DTS.
+
+## RetroArch graphics profile
+
+The RetroArch package is configured for the NEXUS mainline graphics stack:
+DRM/KMS + Mesa/Panfrost + GBM/EGL + OpenGL ES. Its runtime configuration
+uses the GL video driver with the KMS context. The selected display connector
+and mode remain automatic by default; optional runtime overrides are validated
+before use. See [RETROARCH_GRAPHICS.md](RETROARCH_GRAPHICS.md) for the
+comparison with ROCKNIX, Batocera, KNULLI and muOS and the hardware test plan.
