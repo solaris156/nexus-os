@@ -1,0 +1,26 @@
+diff --git a/gfx/drivers_context/drm_ctx.c b/gfx/drivers_context/drm_ctx.c
+index 5b59e4c..6ecaa72 100644
+--- a/gfx/drivers_context/drm_ctx.c
++++ b/gfx/drivers_context/drm_ctx.c
+@@ -21,0 +22,1 @@
++#include <stdio.h>
+@@ -808,0 +810,5 @@
++   if (!g_drm_connector || g_drm_connector->count_modes <= 0)
++   {
++      RARCH_ERR("[KMS] Selected DRM connector has no display modes.\n");
++      goto error;
++   }
+@@ -875,0 +882,13 @@
++   /* NEXUS: optional mode index; preserve upstream automatic selection. */
++   {
++      FILE *fdDrmMode = fopen("/var/run/drmMode", "r");
++      int drmMode;
++      if (fdDrmMode)
++      {
++         if (fscanf(fdDrmMode, "%d", &drmMode) == 1
++               && drmMode >= 0
++               && drmMode < g_drm_connector->count_modes)
++            g_drm_mode = &g_drm_connector->modes[drmMode];
++         fclose(fdDrmMode);
++      }
++   }

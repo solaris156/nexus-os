@@ -34,6 +34,23 @@ make -C "$SRC_DIR" O="$OUT_DIR" \
   BR2_DL_DIR="$DL_DIR" \
   nexus_rg40xx_h_defconfig
 
+# Extract Linux before the full build so the panel tables can be embedded as
+# CONFIG_EXTRA_FIRMWARE. They must be present before the kernel is configured.
+make -C "$SRC_DIR" O="$OUT_DIR" \
+  BR2_EXTERNAL="$ROOT_DIR/external" \
+  BR2_DL_DIR="$DL_DIR" \
+  linux-extract
+
+python3 "$ROOT_DIR/scripts/install-kernel-panel-firmware.py" \
+  "$OUT_DIR/build/linux-7.3.5"
+
+# Force kernel configuration after the firmware files are staged. This also
+# applies the pinned kernel patch series before the main parallel build.
+make -C "$SRC_DIR" O="$OUT_DIR" \
+  BR2_EXTERNAL="$ROOT_DIR/external" \
+  BR2_DL_DIR="$DL_DIR" \
+  linux-reconfigure
+
 make -C "$SRC_DIR" O="$OUT_DIR" \
   BR2_EXTERNAL="$ROOT_DIR/external" \
   BR2_DL_DIR="$DL_DIR" \
@@ -44,5 +61,5 @@ bash "$ROOT_DIR/scripts/make-sd-images.sh" "$OUT_DIR"
 echo
 echo "NEXUS kernel, root filesystem and experimental SD image build finished."
 echo "Artifacts are in: $OUT_DIR/images"
-echo "SD image candidates: nexus-os-rg40xx-h-lpddr3.img and nexus-os-rg40xx-h-lpddr4.img"
+echo "Universal A/B SD image: nexus-os-rg40xx-h-universal-ab.img"
 echo "WARNING: candidates are not tested on physical hardware. Select the matching DRAM and panel variant before use."

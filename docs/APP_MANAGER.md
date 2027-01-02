@@ -30,7 +30,7 @@ Oficjalny indeks NEXUS pozostaje pusty do czasu przygotowania i przetestowania p
 - nexus-ports status
 - nexus-ports gui
 - nexus-ports refresh
-- nexus-ports list
+- nexus-ports list (katalog JSON HarbourMaster przekształcony do formatu interfejsu)
 - nexus-ports runtimes
 - nexus-ports install 2048
 - nexus-ports remove 2048
@@ -46,6 +46,14 @@ Oficjalny indeks NEXUS pozostaje pusty do czasu przygotowania i przetestowania p
 - nexus-apps list
 - nexus-apps run <id>
 - nexus-apps remove-app <id>
+
+## Interfejs graficzny
+
+Operacje odświeżania katalogów i instalacji są wykonywane w tle, aby nie blokować rysowania ekranu. Przełączanie między katalogiem NEXUS i PortMaster:
+- klawiatura: **T**;
+- kontroler: **L1**.
+
+W katalogu PortMaster można instalować porty i potrzebne im środowiska uruchomieniowe. Oryginalny interfejs Pugwash uruchamia **P** lub **Y**. Przed jego uruchomieniem NEXUS zwalnia SDL/KMS, a po zamknięciu odtwarza własne okno.
 
 ## Środowiska uruchomieniowe i miejsce na dane
 

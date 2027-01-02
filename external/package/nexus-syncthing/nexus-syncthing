@@ -1,0 +1,69 @@
+#!/bin/sh
+# Optional Syncthing control. It never starts automatically.
+set -u
+BIN="${NEXUS_SYNCTHING_BIN:-/usr/bin/syncthing}"
+HOME_DIR="${NEXUS_SYNCTHING_HOME:-/userdata/system/syncthing}"
+PID_FILE="$HOME_DIR/syncthing.pid"
+LOG_FILE="$HOME_DIR/syncthing.log"
+ENABLED="$HOME_DIR/scan-on-game-exit"
+CONFIG_FILE="$HOME_DIR/config.xml"
+GUI="${NEXUS_SYNCTHING_GUI:-http://127.0.0.1:8384}"
+WGET="${NEXUS_SYNCTHING_WGET:-wget}"
+PIDOF="${NEXUS_SYNCTHING_PIDOF:-pidof}"
+
+is_running() {
+  command -v "$PIDOF" >/dev/null 2>&1 && "$PIDOF" syncthing >/dev/null 2>&1
+}
+
+start_sync() {
+  [ -x "$BIN" ] || { echo "Syncthing nie jest zainstalowany."; return 1; }
+  is_running && { echo "Syncthing już działa."; return 0; }
+  mkdir -p "$HOME_DIR"
+  "$BIN" serve --home="$HOME_DIR" --gui-address=127.0.0.1:8384 \
+    --no-browser --no-port-probing --no-upgrade >>"$LOG_FILE" 2>&1 &
+  echo "$!" >"$PID_FILE"
+  echo "Uruchomiono Syncthing. Panel lokalny: $GUI"
+}
+
+stop_sync() {
+  if [ -s "$PID_FILE" ]; then
+    pid="$(cat "$PID_FILE")"
+    case "$pid" in *[!0-9]*|'') echo "Nieprawidłowy PID Syncthing."; return 1 ;; esac
+    kill -TERM "$pid" 2>/dev/null || true
+    n=0
+    while kill -0 "$pid" 2>/dev/null && [ "$n" -lt 10 ]; do
+      sleep 1
+      n=$((n + 1))
+    done
+    kill -KILL "$pid" 2>/dev/null || true
+    rm -f "$PID_FILE"
+  fi
+  echo "Zatrzymano Syncthing."
+}
+
+scan_folders() {
+  [ -f "$ENABLED" ] || exit 0
+  is_running || exit 0
+  [ -r "$CONFIG_FILE" ] || exit 0
+  api_key="$(sed -n 's|^[[:space:]]*<apikey>\([^<]*\)</apikey>.*$|\1|p' "$CONFIG_FILE" | head -n 1)"
+  [ -n "$api_key" ] || exit 0
+  "$WGET" -q -T 10 -O /dev/null \
+    --header="X-API-Key: $api_key" --post-data="" "$GUI/rest/db/scan"
+}
+
+case "${1:-}" in
+  start) start_sync ;;
+  stop) stop_sync ;;
+  restart) stop_sync; start_sync ;;
+  scan) scan_folders ;;
+  scan-on-exit)
+    case "${2:-}" in
+      on) mkdir -p "$HOME_DIR"; : >"$ENABLED"; echo "Skan po wyjściu z gry: włączony." ;;
+      off) rm -f "$ENABLED"; echo "Skan po wyjściu z gry: wyłączony." ;;
+      *) echo "Użycie: nexus-syncthing scan-on-exit {on|off}" >&2; exit 2 ;;
+    esac ;;
+  status)
+    if is_running; then echo "Syncthing: działa"; else echo "Syncthing: zatrzymany"; fi
+    if [ -f "$ENABLED" ]; then echo "Skan po grze: włączony"; else echo "Skan po grze: wyłączony"; fi ;;
+  *) echo "Użycie: nexus-syncthing {start|stop|restart|status|scan|scan-on-exit on|off}" >&2; exit 2 ;;
+esac

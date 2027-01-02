@@ -9,6 +9,12 @@
 #include <string>
 #include <sys/wait.h>
 #include <vector>
+#include <atomic>
+#include <cstring>
+#include <exception>
+#include <functional>
+#include <mutex>
+#include <thread>
 
 struct Package {
     std::string id;
@@ -52,6 +58,29 @@ static void drawText(SDL_Renderer *renderer, TTF_Font *font, const std::string &
     SDL_FreeSurface(surface);
 }
 
+static std::string fitUtf8(TTF_Font *font, const std::string &value, int maxWidth) {
+    if (!font || value.empty()) return value;
+    std::string result = value;
+    int width = 0, height = 0;
+    while (!result.empty() && TTF_SizeUTF8(font, result.c_str(), &width, &height) == 0 && width > maxWidth) {
+        std::size_t cut = result.size() - 1;
+        while (cut > 0 && (static_cast<unsigned char>(result[cut]) & 0xC0) == 0x80) --cut;
+        result.resize(cut);
+    }
+    if (result != value && !result.empty()) {
+        const std::string ellipsis = "...";
+        while (!result.empty()) {
+            const std::string candidate = result + ellipsis;
+            if (TTF_SizeUTF8(font, candidate.c_str(), &width, &height) == 0 && width <= maxWidth) return candidate;
+            std::size_t cut = result.size() - 1;
+            while (cut > 0 && (static_cast<unsigned char>(result[cut]) & 0xC0) == 0x80) --cut;
+            result.resize(cut);
+        }
+        return ellipsis;
+    }
+    return result;
+}
+
 static void fill(SDL_Renderer *renderer, int x, int y, int w, int h, SDL_Color color) {
     SDL_Rect rect{x, y, w, h};
     SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
@@ -63,10 +92,53 @@ static std::string runCommand(const std::string &command) {
     FILE *pipe = popen((command + " 2>&1").c_str(), "r");
     if (!pipe) return "Nie można uruchomić nexus-apps.";
     char buffer[512];
-    while (fgets(buffer, sizeof(buffer), pipe)) output += buffer;
+    while (fgets(buffer, sizeof(buffer), pipe)) {
+        const std::size_t used = output.size();
+        if (used < 256 * 1024) {
+            output.append(buffer, std::min<std::size_t>(std::strlen(buffer), 256 * 1024 - used));
+        }
+    }
     int status = pclose(pipe);
-    if (status != 0 && output.empty()) output = "Polecenie zakończyło się błędem.";
+    if (status == -1) {
+        output += "\nNie można odczytać statusu zakończenia polecenia.";
+    } else if (WIFEXITED(status) && WEXITSTATUS(status) != 0) {
+        output += "\nPolecenie zakończyło się kodem " + std::to_string(WEXITSTATUS(status)) + ".";
+    } else if (WIFSIGNALED(status)) {
+        output += "\nPolecenie przerwane sygnałem " + std::to_string(WTERMSIG(status)) + ".";
+    }
     return output;
+}
+
+static bool restoreVideo(SDL_Window *&window, SDL_Renderer *&renderer) {
+    if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) return false;
+    window = SDL_CreateWindow("NEXUS — Menedżer aplikacji", SDL_WINDOWPOS_UNDEFINED,
+        SDL_WINDOWPOS_UNDEFINED, 640, 480, SDL_WINDOW_FULLSCREEN);
+    if (!window) {
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+        return false;
+    }
+    renderer = SDL_CreateRenderer(window, -1,
+        SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    if (!renderer) renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
+    if (!renderer) {
+        SDL_DestroyWindow(window);
+        window = nullptr;
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+        return false;
+    }
+    return true;
+}
+
+static std::string runPortMasterGui(SDL_Window *&window, SDL_Renderer *&renderer) {
+    SDL_DestroyRenderer(renderer);
+    renderer = nullptr;
+    SDL_DestroyWindow(window);
+    window = nullptr;
+    SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    const std::string output = runCommand("nexus-ports gui");
+    if (!restoreVideo(window, renderer))
+        return "PortMaster zakończył działanie, ale nie można odtworzyć ekranu NEXUS.";
+    return output.empty() ? "Powrót do menedżera aplikacji." : output;
 }
 
 static bool safeId(const std::string &id) {
@@ -152,8 +224,55 @@ static std::vector<Package> refreshPackages(std::string &message) {
     } else {
         message = "Katalog odświeżony. Pakietów: " + std::to_string(packages.size());
     }
-    if (refresh.find("Błąd") != std::string::npos) message += " (sprawdź komunikat repozytorium)";
+    if (refresh.find("Polecenie zakończyło się kodem") != std::string::npos)
+        message += " (część repozytoriów jest niedostępna; pozostałe zostały sprawdzone)";
     return packages;
+}
+
+static std::thread taskThread;
+static std::mutex taskMutex;
+static std::atomic<bool> busy{false};
+static bool taskReady = false;
+static std::vector<Package> taskPackages;
+static std::string taskMessage;
+
+static void startTask(std::function<std::vector<Package>(std::string &)> work) {
+    if (busy.load()) return;
+    if (taskThread.joinable()) taskThread.join();
+    {
+        std::lock_guard<std::mutex> lock(taskMutex);
+        taskReady = false;
+    }
+    busy.store(true);
+    taskThread = std::thread([work = std::move(work)]() mutable {
+        std::string resultMessage;
+        std::vector<Package> resultPackages;
+        try {
+            resultPackages = work(resultMessage);
+        } catch (const std::exception &error) {
+            resultMessage = std::string("Operacja nie powiodła się: ") + error.what();
+        } catch (...) {
+            resultMessage = "Operacja nie powiodła się z nieznanym błędem.";
+        }
+        {
+            std::lock_guard<std::mutex> lock(taskMutex);
+            taskPackages = std::move(resultPackages);
+            taskMessage = std::move(resultMessage);
+            taskReady = true;
+        }
+        busy.store(false);
+    });
+}
+
+static void collectTask(std::vector<Package> &packages, std::string &message, int &selected) {
+    if (busy.load()) return;
+    if (taskThread.joinable()) taskThread.join();
+    std::lock_guard<std::mutex> lock(taskMutex);
+    if (!taskReady) return;
+    packages = std::move(taskPackages);
+    message = std::move(taskMessage);
+    taskReady = false;
+    selected = 0;
 }
 
 int main() {
@@ -183,6 +302,16 @@ int main() {
     TTF_Font *font = openFont(16);
     TTF_Font *small = openFont(12);
     TTF_Font *large = openFont(24);
+    if (!font || !small || !large) {
+        if (font) TTF_CloseFont(font);
+        if (small) TTF_CloseFont(small);
+        if (large) TTF_CloseFont(large);
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        TTF_Quit();
+        SDL_Quit();
+        return 1;
+    }
     SDL_GameController *controller = nullptr;
     for (int i = 0; i < SDL_NumJoysticks(); ++i) {
         if (SDL_IsGameController(i)) {
@@ -193,77 +322,121 @@ int main() {
 
     bool portMode = false;
     std::string message = "Pobieranie katalogu aplikacji...";
-    std::vector<Package> packages = refreshPackages(message);
+    std::vector<Package> packages;
     int selected = 0;
     bool running = true;
-    bool busy = false;
+    startTask([](std::string &result) { return refreshPackages(result); });
 
     while (running) {
+        collectTask(packages, message, selected);
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_QUIT) running = false;
+            if (busy.load() && event.type != SDL_QUIT) continue;
             if (event.type == SDL_KEYDOWN) {
                 const auto key = event.key.keysym.sym;
                 if (key == SDLK_ESCAPE || key == SDLK_BACKSPACE) running = false;
+                else if (key == SDLK_t) {
+                    portMode = !portMode;
+                    message = portMode ? "Pobieranie katalogu PortMaster..." : "Pobieranie katalogu NEXUS...";
+                    const bool usePorts = portMode;
+                    startTask([usePorts](std::string &result) {
+                        if (usePorts) return refreshPortPackages(result);
+                        return refreshPackages(result);
+                    });
+                }
                 else if (key == SDLK_p) {
                     message = "Uruchamiam oficjalny interfejs PortMaster...";
-                    runCommand("nexus-ports gui");
-                    message = "Powrót do menedżera aplikacji.";
+                    message = runPortMasterGui(window, renderer);
                 }
                 else if (key == SDLK_UP && selected > 0) --selected;
                 else if (key == SDLK_DOWN && selected + 1 < static_cast<int>(packages.size())) ++selected;
                 else if (key == SDLK_r) {
-                    message = "Odświeżanie katalogów aplikacji...";
-                    if (portMode) runCommand("nexus-ports refresh");
-                    packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
-                    selected = 0;
+                    message = "Odświeżanie katalogów...";
+                    const bool usePorts = portMode;
+                    startTask([usePorts](std::string &result) {
+                        if (usePorts) {
+                            runCommand("nexus-ports refresh");
+                            return refreshPortPackages(result);
+                        }
+                        return refreshPackages(result);
+                    });
                 } else if (key == SDLK_l && portMode && !packages.empty()) {
                     const auto runtime = packages[selected].runtime;
-                    if (safeId(runtime)) message = runCommand("nexus-ports runtime-install " + runtime).substr(0, 110);
-                    else message = "Ten port nie wymaga osobnego środowiska uruchomieniowego.";
+                    if (safeId(runtime)) {
+                        message = "Instalowanie środowiska " + runtime + "...";
+                        const auto currentPackages = packages;
+                        startTask([runtime, currentPackages](std::string &result) {
+                            result = runCommand("nexus-ports runtime-install " + runtime);
+                            return currentPackages;
+                        });
+                    } else message = "Ten port nie wymaga osobnego środowiska uruchomieniowego.";
                 } else if (key == SDLK_RETURN && !packages.empty()) {
                     const auto id = packages[selected].id;
                     if (safeId(id)) {
-                        busy = true;
                         message = "Instalowanie " + id + "...";
-                        const std::string result = portMode
-                            ? runCommand("nexus-ports install " + id)
-                            : runCommand("nexus-apps install " + id);
-                        message = result.substr(0, 110);
-                        busy = false;
+                        const bool usePorts = portMode;
+                        const auto currentPackages = packages;
+                        startTask([usePorts, id, currentPackages](std::string &result) {
+                            result = usePorts
+                                ? runCommand("nexus-ports install " + id)
+                                : runCommand("nexus-apps install " + id);
+                            return currentPackages;
+                        });
                     }
                 }
             }
             if (event.type == SDL_CONTROLLERBUTTONDOWN) {
                 const auto button = event.cbutton.button;
                 if (button == SDL_CONTROLLER_BUTTON_B) running = false;
+                else if (button == SDL_CONTROLLER_BUTTON_LEFTSHOULDER) {
+                    portMode = !portMode;
+                    message = portMode ? "Pobieranie katalogu PortMaster..." : "Pobieranie katalogu NEXUS...";
+                    const bool usePorts = portMode;
+                    startTask([usePorts](std::string &result) {
+                        if (usePorts) return refreshPortPackages(result);
+                        return refreshPackages(result);
+                    });
+                }
                 else if (button == SDL_CONTROLLER_BUTTON_Y) {
                     message = "Uruchamiam oficjalny interfejs PortMaster...";
-                    runCommand("nexus-ports gui");
-                    message = "Powrót do menedżera aplikacji.";
+                    message = runPortMasterGui(window, renderer);
                 }
                 else if (button == SDL_CONTROLLER_BUTTON_START && portMode && !packages.empty()) {
                     const auto runtime = packages[selected].runtime;
-                    if (safeId(runtime)) message = runCommand("nexus-ports runtime-install " + runtime).substr(0, 110);
-                    else message = "Ten port nie wymaga osobnego środowiska uruchomieniowego.";
+                    if (safeId(runtime)) {
+                        message = "Instalowanie środowiska " + runtime + "...";
+                        const auto currentPackages = packages;
+                        startTask([runtime, currentPackages](std::string &result) {
+                            result = runCommand("nexus-ports runtime-install " + runtime);
+                            return currentPackages;
+                        });
+                    } else message = "Ten port nie wymaga osobnego środowiska uruchomieniowego.";
                 }
                 else if (button == SDL_CONTROLLER_BUTTON_DPAD_UP && selected > 0) --selected;
                 else if (button == SDL_CONTROLLER_BUTTON_DPAD_DOWN && selected + 1 < static_cast<int>(packages.size())) ++selected;
                 else if (button == SDL_CONTROLLER_BUTTON_X) {
-                    message = "Odświeżanie katalogów aplikacji...";
-                    if (portMode) runCommand("nexus-ports refresh");
-                    packages = portMode ? refreshPortPackages(message) : refreshPackages(message);
-                    selected = 0;
+                    message = "Odświeżanie katalogów...";
+                    const bool usePorts = portMode;
+                    startTask([usePorts](std::string &result) {
+                        if (usePorts) {
+                            runCommand("nexus-ports refresh");
+                            return refreshPortPackages(result);
+                        }
+                        return refreshPackages(result);
+                    });
                 } else if (button == SDL_CONTROLLER_BUTTON_A && !packages.empty()) {
                     const auto id = packages[selected].id;
                     if (safeId(id)) {
-                        busy = true;
                         message = "Instalowanie " + id + "...";
-                        const std::string result = portMode
-                            ? runCommand("nexus-ports install " + id)
-                            : runCommand("nexus-apps install " + id);
-                        message = result.substr(0, 110);
-                        busy = false;
+                        const bool usePorts = portMode;
+                        const auto currentPackages = packages;
+                        startTask([usePorts, id, currentPackages](std::string &result) {
+                            result = usePorts
+                                ? runCommand("nexus-ports install " + id)
+                                : runCommand("nexus-apps install " + id);
+                            return currentPackages;
+                        });
                     }
                 }
             }
@@ -293,12 +466,13 @@ int main() {
             }
         }
         fill(renderer, 0, 416, 640, 24, PANEL);
-        drawText(renderer, small, message, 14, 421, WARN);
-        drawText(renderer, small, "A / ENTER: instaluj   START / L: środowisko uruchomieniowe   X / R: odśwież   P / Y: PortMaster   B / ESC: wróć", 18, 448, MUTED);
+        drawText(renderer, small, fitUtf8(small, message, 610), 14, 421, WARN);
+        drawText(renderer, small, fitUtf8(small, "A: instaluj   START / L: runtime   X / R: odśwież   T / L1: zmień katalog   P / Y: PortMaster GUI   B / ESC: wróć", 610), 18, 448, MUTED);
         SDL_RenderPresent(renderer);
-        if (!busy) SDL_Delay(16);
+        SDL_Delay(16);
     }
 
+    if (taskThread.joinable()) taskThread.join();
     if (controller) SDL_GameControllerClose(controller);
     if (font) TTF_CloseFont(font);
     if (small) TTF_CloseFont(small);

@@ -1,0 +1,26 @@
+#!/bin/sh
+# Control a running RetroArch instance through its local UDP command interface.
+set -eu
+case "${1:-}" in
+  menu)
+    exec retroarch --config /etc/nexus/retroarch.cfg --command "MENU_TOGGLE"
+    ;;
+  load)
+    [ $# -eq 4 ] || { echo "Użycie: nexus-game-switcher load <system-id> <core.so> <rom>" >&2; exit 2; }
+    case "$2$3$4" in *'|'*) echo "Argumenty nie mogą zawierać znaku |." >&2; exit 2 ;; esac
+    [ -f "$3" ] || { echo "Nie znaleziono rdzenia: $3" >&2; exit 1; }
+    [ -f "$4" ] || { echo "Nie znaleziono gry: $4" >&2; exit 1; }
+    mkdir -p /userdata/system
+    printf '%s\n%s\n%s\n' "$2" "$3" "$4" >/userdata/system/last-game
+    retroarch --config /etc/nexus/retroarch.cfg --command "SAVE_STATE"
+    sleep 1
+    exec retroarch --config /etc/nexus/retroarch.cfg --command "LOAD_CONTENT $3|$4"
+    ;;
+  status)
+    exec retroarch --config /etc/nexus/retroarch.cfg --command "GET_STATUS"
+    ;;
+  *)
+    echo "Użycie: nexus-game-switcher {menu|status|load <system-id> <core.so> <rom>}" >&2
+    exit 2
+    ;;
+esac

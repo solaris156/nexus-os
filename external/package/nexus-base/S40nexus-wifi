@@ -31,8 +31,17 @@ case "$1" in
       chmod 0600 /etc/wpa_supplicant.conf
     fi
     /usr/sbin/wpa_supplicant -B -i "$iface" -c /etc/wpa_supplicant.conf -P "/run/wpa_supplicant.$iface.pid"
-    sleep 4
-    if wpa_cli -i "$iface" status 2>/dev/null | grep -q '^wpa_state=COMPLETED'; then
+    connected=0
+    n=0
+    while [ "$n" -lt 15 ]; do
+      if wpa_cli -i "$iface" status 2>/dev/null | grep -q '^wpa_state=COMPLETED'; then
+        connected=1
+        break
+      fi
+      sleep 1
+      n=$((n + 1))
+    done
+    if [ "$connected" -eq 1 ]; then
       udhcpc -b -i "$iface" -p "/run/udhcpc.$iface.pid" 2>/dev/null || true
     fi
     ;;

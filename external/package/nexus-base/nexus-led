@@ -1,0 +1,47 @@
+#!/bin/sh
+# Control the single-channel LEDs exposed by the RG40XX H Device Tree.
+set -eu
+show() {
+  for led in /sys/class/leds/*; do
+    [ -d "$led" ] || continue
+    name="$(basename "$led")"
+    brightness="$(cat "$led/brightness" 2>/dev/null || echo '?')"
+    trigger="$(cat "$led/trigger" 2>/dev/null || echo '?')"
+    echo "$name brightness=$brightness trigger=$trigger"
+  done
+}
+set_led() {
+  pattern="$1"
+  value="$2"
+  found=0
+  for led in /sys/class/leds/*; do
+    [ -d "$led" ] || continue
+    name="$(basename "$led")"
+    case "$name" in
+      *power*|*status*|*keyboard*|*led-rgb*)
+        [ -w "$led/brightness" ] || continue
+        max="$(cat "$led/max_brightness" 2>/dev/null || echo 1)"
+        if [ "$value" = "on" ]; then echo "$max" >"$led/brightness"
+        else echo 0 >"$led/brightness"; fi
+        if [ -w "$led/trigger" ]; then echo none >"$led/trigger" 2>/dev/null || true; fi
+        found=1
+        ;;
+    esac
+  done
+  [ "$found" -eq 1 ] || { echo "Nie znaleziono obsługiwanych LED." >&2; return 1; }
+}
+case "${1:-status}" in
+  status) show ;;
+  on) set_led all on ;;
+  off) set_led all off ;;
+  heartbeat)
+    found=0
+    for led in /sys/class/leds/*; do
+      [ -w "$led/trigger" ] || continue
+      name="$(basename "$led")"
+      case "$name" in *status*|*led-rgb*) echo heartbeat >"$led/trigger" 2>/dev/null && found=1 ;; esac
+    done
+    [ "$found" -eq 1 ] || { echo "Brak LED z obsługą heartbeat." >&2; exit 1; }
+    ;;
+  *) echo "Użycie: nexus-led {status|on|off|heartbeat}" >&2; exit 2 ;;
+esac

@@ -1,0 +1,76 @@
+#!/bin/sh
+# RTL8821CS Bluetooth is attached by the kernel serdev/H5 driver.
+set -eu
+RUNTIME=/run/user/0
+DISABLED=/userdata/system/bluetooth-audio.disabled
+PIDDIR=/run/nexus-bluetooth
+LOGDIR=/var/log
+start_stack() {
+  [ ! -e "$DISABLED" ] || { echo "Bluetooth wyłączony przez użytkownika."; return 0; }
+  mkdir -p /run/dbus "$RUNTIME" "$PIDDIR" "$LOGDIR"
+  chmod 0700 "$RUNTIME"
+  if [ ! -S /run/dbus/system_bus_socket ]; then
+    dbus-daemon --system --fork
+  fi
+  if ! pidof bluetoothd >/dev/null 2>&1; then
+    bluetoothd -n >>"$LOGDIR/nexus-bluetoothd.log" 2>&1 &
+    echo "$!" >"$PIDDIR/bluetoothd.pid"
+  fi
+  n=0
+  while [ ! -d /sys/class/bluetooth/hci0 ] && [ "$n" -lt 12 ]; do
+    sleep 1
+    n=$((n + 1))
+  done
+  if [ ! -d /sys/class/bluetooth/hci0 ]; then
+    echo "Nie wykryto hci0. Sprawdź UART5, serdev i firmware RTL8821CS." >&2
+    return 1
+  fi
+  export XDG_RUNTIME_DIR="$RUNTIME"
+  export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
+  if ! pidof pipewire >/dev/null 2>&1; then
+    pipewire >>"$LOGDIR/nexus-pipewire.log" 2>&1 &
+    echo "$!" >"$PIDDIR/pipewire.pid"
+  fi
+  sleep 1
+  if ! pidof wireplumber >/dev/null 2>&1; then
+    wireplumber >>"$LOGDIR/nexus-wireplumber.log" 2>&1 &
+    echo "$!" >"$PIDDIR/wireplumber.pid"
+  fi
+  bluetoothctl power on >/dev/null 2>&1 || true
+  echo "Bluetooth i PipeWire uruchomione."
+}
+stop_stack() {
+  for name in wireplumber pipewire bluetoothd; do
+    if pidof "$name" >/dev/null 2>&1; then
+      killall "$name" 2>/dev/null || true
+    fi
+  done
+}
+case "${1:-status}" in
+  start) start_stack ;;
+  stop) stop_stack ;;
+  enable) rm -f "$DISABLED"; start_stack ;;
+  disable) mkdir -p "$(dirname "$DISABLED")"; : >"$DISABLED"; stop_stack ;;
+  restart) stop_stack; start_stack ;;
+  pair|scan)
+    start_stack
+    exec bluetoothctl ;;
+  connect)
+    start_stack
+    [ $# -eq 2 ] || { echo "Użycie: nexus-bluetooth connect AA:BB:CC:DD:EE:FF" >&2; exit 2; }
+    bluetoothctl connect "$2" ;;
+  disconnect)
+    start_stack
+    [ $# -eq 2 ] || { echo "Użycie: nexus-bluetooth disconnect AA:BB:CC:DD:EE:FF" >&2; exit 2; }
+    bluetoothctl disconnect "$2" ;;
+  status)
+    if pidof bluetoothd >/dev/null 2>&1; then echo "Bluetooth daemon: działa"; else echo "Bluetooth daemon: zatrzymany"; fi
+    if [ -d /sys/class/bluetooth/hci0 ]; then echo "Adapter HCI: wykryty"; else echo "Adapter HCI: brak"; fi
+    if pidof pipewire >/dev/null 2>&1; then echo "PipeWire: działa"; else echo "PipeWire: zatrzymany"; fi
+    ;;
+  audio)
+    export XDG_RUNTIME_DIR="$RUNTIME"
+    export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
+    wpctl status ;;
+  *) echo "Użycie: nexus-bluetooth {start|stop|enable|disable|restart|pair|scan|connect MAC|disconnect MAC|status|audio}" >&2; exit 2 ;;
+esac

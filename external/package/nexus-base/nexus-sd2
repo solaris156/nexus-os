@@ -1,0 +1,63 @@
+#!/bin/sh
+# Mount a games partition from the second microSD slot without modifying it.
+set -u
+DEVICE_PREFIX="${NEXUS_SD2_DEVICE_PREFIX:-/dev/mmcblk1p}"
+MOUNT_POINT="${NEXUS_SD2_MOUNT_POINT:-/mnt/nexus-sd2}"
+PROC_MOUNTS="${NEXUS_SD2_PROC_MOUNTS:-/proc/mounts}"
+MOUNT_BIN="${NEXUS_SD2_MOUNT_BIN:-mount}"
+UMOUNT_BIN="${NEXUS_SD2_UMOUNT_BIN:-umount}"
+TEST_MODE="${NEXUS_SD2_TEST_MODE:-0}"
+mounted_source() { awk -v mp="$MOUNT_POINT" '$2 == mp { print $1; exit }' "$PROC_MOUNTS" 2>/dev/null; }
+is_device() { if [ "$TEST_MODE" = 1 ]; then [ -e "$1" ]; else [ -b "$1" ]; fi; }
+has_game_tree() {
+  [ -d "$MOUNT_POINT/Roms" ] || [ -d "$MOUNT_POINT/roms" ] ||
+  [ -d "$MOUNT_POINT/ROMS" ] || [ -d "$MOUNT_POINT/Games" ] ||
+  [ -d "$MOUNT_POINT/games" ]
+}
+do_scan() {
+  mkdir -p "$MOUNT_POINT"
+  current="$(mounted_source)"
+  if [ -n "$current" ]; then
+    case "$current" in
+      "${DEVICE_PREFIX}"*) echo "NEXUS SD2: already mounted read-only from $current"; return 0 ;;
+      *) echo "NEXUS SD2: mount point is occupied by $current; leaving it untouched" >&2; return 1 ;;
+    esac
+  fi
+  found=0
+  for dev in "${DEVICE_PREFIX}"[1-8]; do
+    is_device "$dev" || continue
+    for fs in vfat exfat ext4 ntfs3; do
+      opts=ro,nosuid,nodev,noexec
+      [ "$fs" = ext4 ] && opts=ro,nosuid,nodev,noexec,noload
+      if "$MOUNT_BIN" -t "$fs" -o "$opts" "$dev" "$MOUNT_POINT" >/dev/null 2>&1; then
+        if has_game_tree; then
+          echo "NEXUS SD2: games partition mounted read-only from $dev ($fs)"
+          found=1
+          break 2
+        fi
+        "$UMOUNT_BIN" "$MOUNT_POINT" >/dev/null 2>&1 || true
+      fi
+    done
+  done
+  [ "$found" -eq 1 ] || echo "NEXUS SD2: no supported ROM folder found on the second card"
+  return 0
+}
+case "${1:-}" in
+  start|scan) do_scan ;;
+  stop)
+    current="$(mounted_source)"
+    case "$current" in
+      "${DEVICE_PREFIX}"*) "$UMOUNT_BIN" "$MOUNT_POINT" ;;
+      "") exit 0 ;;
+      *) echo "NEXUS SD2: refusing to unmount unrelated source $current" >&2; exit 1 ;;
+    esac ;;
+  status)
+    current="$(mounted_source)"
+    if [ -n "$current" ]; then
+      echo "mounted=$current"
+      grep " $MOUNT_POINT " "$PROC_MOUNTS" || true
+    else
+      echo "mounted=no"
+    fi ;;
+  *) echo "Usage: nexus-sd2 {start|scan|stop|status}" >&2; exit 2 ;;
+esac

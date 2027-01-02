@@ -19,7 +19,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path, PurePosixPath
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 DEFAULT_INDEX = "https://raw.githubusercontent.com/solaris156/nexus-os/main/repository/index.json"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 SHA_RE = re.compile(r"^[a-fA-F0-9]{64}$")
@@ -27,6 +27,9 @@ MAX_DOWNLOAD = 256 * 1024 * 1024
 MAX_FILES = 10000
 MAX_EXPANDED = 512 * 1024 * 1024
 TIMEOUT = 30
+MAX_REPOSITORIES = 32
+MAX_PACKAGE_NAME = 128
+MAX_PACKAGE_VERSION = 64
 
 
 class AppError(Exception):
@@ -34,7 +37,8 @@ class AppError(Exception):
 
 
 def data_root() -> Path:
-    return Path(os.environ.get("NEXUS_DATA_ROOT", "/userdata")).resolve()
+    root = Path(os.environ.get("NEXUS_DATA_ROOT", "/userdata")).expanduser()
+    return root.absolute()
 
 
 def state_dir() -> Path:
@@ -51,6 +55,10 @@ def repo_file() -> Path:
 
 def ensure_state() -> None:
     root = data_root()
+    if root.is_symlink():
+        raise AppError(f"Odmowa użycia dowiązania symbolicznego jako katalogu danych: {root}")
+    if "NEXUS_DATA_ROOT" not in os.environ and not os.path.ismount(root):
+        raise AppError("Partycja /userdata nie jest zamontowana; odmowa zapisu danych na partycji systemowej.")
     system_dir = root / "system"
     nexus_dir = system_dir / "nexus"
     app_root = root / "apps"
@@ -85,6 +93,11 @@ def save_json_atomic(path: Path, value) -> None:
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temp_name, path)
+        dir_fd = os.open(str(path.parent), os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        try:
+            os.fsync(dir_fd)
+        finally:
+            os.close(dir_fd)
     except Exception:
         try:
             os.unlink(temp_name)
@@ -98,6 +111,8 @@ def load_repos():
     data = load_json(repo_file(), [])
     if not isinstance(data, list):
         raise AppError("Plik repozytoriów ma nieprawidłowy format.")
+    if len(data) > MAX_REPOSITORIES:
+        raise AppError(f"Przekroczono limit {MAX_REPOSITORIES} repozytoriów.")
     return data
 
 
@@ -186,6 +201,8 @@ def validate_package_record(item) -> None:
             raise AppError(f"Pole {field} musi być niepustym tekstem.")
     if not ID_RE.fullmatch(item["id"]):
         raise AppError("Nieprawidłowy identyfikator pakietu.")
+    if len(item["name"]) > MAX_PACKAGE_NAME or len(item["version"]) > MAX_PACKAGE_VERSION:
+        raise AppError("Nazwa lub wersja pakietu przekracza dozwoloną długość.")
     if item["arch"] not in ("aarch64", "all"):
         raise AppError(f"Pakiet {item['id']} ma nieobsługiwaną architekturę: {item['arch']}")
     require_https(item["url"])
@@ -233,24 +250,38 @@ def cmd_repo(args):
             raise AppError("ID repozytorium musi zawierać małe litery, cyfry, kropki, myślniki lub podkreślenia.")
         if any(repo["id"] == args.id for repo in repos):
             raise AppError("Repozytorium o takim ID już istnieje.")
+        if len(repos) >= MAX_REPOSITORIES:
+            raise AppError(f"Można dodać maksymalnie {MAX_REPOSITORIES} repozytoriów.")
         repos.append({"id": args.id, "name": args.name, "index": args.url, "enabled": True, "trust": "user-added"})
         save_repos(repos)
         print(f"Dodano repozytorium {args.name}. Źródło pozostaje niezaufane do czasu sprawdzenia.")
     elif args.repo_action == "remove":
-        updated = [repo for repo in repos if repo["id"] != args.id or repo["id"] == "nexus-official"]
+        updated = [repo for repo in repos if not (repo["id"] == args.id and repo["id"] != "nexus-official")]
         if len(updated) == len(repos):
             raise AppError("Nie znaleziono repozytorium lub jest to repozytorium chronione.")
         save_repos(updated)
         print(f"Usunięto repozytorium {args.id}. Zainstalowane aplikacje nie zostały usunięte.")
     elif args.repo_action == "refresh":
         count = 0
+        errors = []
+        enabled_count = 0
         for repo in repos:
             if not repo.get("enabled", True):
                 continue
-            packages = load_index(repo)
-            count += len(packages)
-            print(f"{repo['name']}: {len(packages)} pakietów")
+            enabled_count += 1
+            try:
+                packages = load_index(repo)
+                count += len(packages)
+                print(f"{repo['name']}: {len(packages)} pakietów")
+            except AppError as exc:
+                label = repo.get("name", repo.get("id", "nieznane repozytorium"))
+                errors.append(f"{label}: {exc}")
+                print(f"OSTRZEŻENIE: {errors[-1]}", file=sys.stderr)
         print(f"Łącznie: {count} wpisów katalogu.")
+        if errors:
+            print(f"Nie udało się odświeżyć {len(errors)} z {enabled_count} aktywnych repozytoriów.", file=sys.stderr)
+            return 1
+        return 0
 
 
 def cmd_search(args):
@@ -313,7 +344,8 @@ def verify_manifest(manifest, record):
 
 
 def install_package(repo, record):
-    with tempfile.TemporaryDirectory(prefix="nexus-app-") as temp:
+    apps_dir().mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".nexus-install-", dir=str(apps_dir())) as temp:
         temp_path = Path(temp)
         archive_path = temp_path / "package.nexus"
         download_to_file(record["url"], archive_path, MAX_DOWNLOAD)
@@ -367,9 +399,12 @@ def install_package(repo, record):
                     source = tar.extractfile(member)
                     if source is None:
                         raise AppError(f"Nie można odczytać {member.name}.")
-                    with source, destination.open("wb") as out:
-                        shutil.copyfileobj(source, out)
-                    destination.chmod(0o755 if member.mode & 0o111 else 0o644)
+                    try:
+                        with source, destination.open("wb") as out:
+                            shutil.copyfileobj(source, out)
+                        destination.chmod(0o755 if member.mode & 0o111 else 0o644)
+                    except OSError as exc:
+                        raise AppError(f"Nie można zapisać pliku {rel}: {exc}") from exc
 
             manifest_members = [m for m in members if m.name == "manifest.json"]
             if len(manifest_members) != 1:
@@ -500,7 +535,7 @@ def main():
     try:
         ensure_state()
         if args.command == "repo":
-            cmd_repo(args)
+            return cmd_repo(args) or 0
         elif args.command == "search":
             cmd_search(args)
         elif args.command == "list":

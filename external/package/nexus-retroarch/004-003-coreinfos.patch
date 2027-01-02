@@ -1,0 +1,34 @@
+diff --git a/retroarch.c b/retroarch.c
+index 159d482..3c9d169 100644
+--- a/retroarch.c
++++ b/retroarch.c
+@@ -7039,0 +7040,29 @@
++   if (argc >= 2 && string_is_equal(argv[1], "-x"))
++   {
++      bool first = true;
++      int arg_index;
++      printf("{\n");
++      for (arg_index = 2; arg_index < argc; arg_index++)
++      {
++         struct retro_system_info info;
++         bool load_no_content = false;
++         const char *path = argv[arg_index];
++         const char *base = path_basename(path);
++         size_t base_len = strlen(base);
++         if (base_len < 12 ||
++               !string_is_equal(base + base_len - 12, "_libretro.so"))
++            continue;
++         if (!libretro_get_system_info(path, &info, &load_no_content))
++            continue;
++         if (!first)
++            printf(",\n");
++         printf("  \"%.*s\": {\n", (int)(base_len - 12), base);
++         printf("    \"name\": \"%s\",\n", info.library_name ? info.library_name : "");
++         printf("    \"version\": \"%s\",\n", info.library_version ? info.library_version : "");
++         printf("    \"extensions\": \"%s\"\n", info.valid_extensions ? info.valid_extensions : "");
++         printf("  }");
++         first = false;
++      }
++      printf("\n}\n");
++      exit(0);
++   }

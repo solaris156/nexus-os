@@ -1,0 +1,31 @@
+#!/bin/sh
+# Persist the PE6 panel choice requested with Volume Down at power-on.
+set -eu
+BOOT_DEV=/dev/mmcblk0p1
+BOOT_MNT=/run/nexus-boot
+MARKER=extlinux/panel-swap
+cmdline="$(cat /proc/cmdline)"
+case " $cmdline " in
+  *" pp_panel="*) panel="${cmdline#* pp_panel=}"; panel="${panel%% *}" ;;
+  *) exit 0 ;;
+esac
+case "$panel" in
+  *,flag=0,swap=1) action=create ;;
+  *,flag=1,swap=0) action=remove ;;
+  *) exit 0 ;;
+esac
+[ -b "$BOOT_DEV" ] || { echo "Brak partycji BOOT: $BOOT_DEV" >&2; exit 1; }
+mkdir -p "$BOOT_MNT"
+if grep -q " $BOOT_MNT " /proc/mounts; then
+  mount -o remount,rw "$BOOT_MNT"
+else
+  mount -t vfat -o rw,noatime "$BOOT_DEV" "$BOOT_MNT"
+fi
+mkdir -p "$BOOT_MNT/extlinux"
+case "$action" in
+  create) [ -f "$BOOT_MNT/$MARKER" ] || : >"$BOOT_MNT/$MARKER" ;;
+  remove) rm -f "$BOOT_MNT/$MARKER" ;;
+esac
+sync
+umount "$BOOT_MNT"
+echo "Zapisano wybór panelu: $action."

@@ -2,8 +2,15 @@ name: Build NEXUS OS experimental SD images
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [test/nexus-os-build]
+    paths:
+      - "external/**"
+      - "scripts/**"
+      - "docs/RG40XXH_PAPERPLANE_PORT.md"
+      - ".github/workflows/buildroot-rootfs.yml"
   push:
-    branches: [main]
+    branches: [main, test/paperplane-rg40xxh-integration]
     paths:
       - "external/**"
       - "scripts/build-rootfs.sh"
@@ -14,12 +21,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: nexus-os-build-v2-${{ github.ref }}
+  group: nexus-os-build-v3-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   rootfs:
-    name: AArch64 kernel + rootfs + H700 bootloader candidates
+    name: AArch64 kernel + rootfs + universal H700 A/B image
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -31,6 +38,22 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison build-essential cpio file flex g++ gcc git \
             libncurses-dev libssl-dev make patch perl python3 rsync unzip wget xz-utils
+
+      - name: Run RG40XX H panel integration checks
+        run: python3 scripts/test-rg40xxh-panels.py
+      - name: Test second SD card discovery
+        run: python3 scripts/test-nexus-sd2.py
+
+      - name: Test reversible CPU/GPU performance profiles
+        run: python3 scripts/test-nexus-performance.py
+      - name: Test opt-in Syncthing scan-on-exit
+        run: python3 scripts/test-nexus-syncthing.py
+      - name: Test A/B boot control and updater safeguards
+        run: python3 scripts/test-nexus-ota.py
+      - name: Test power, Bluetooth, resume and A/B integration
+        run: python3 scripts/test-nexus-platform-features.py
+      - name: Test Buildroot package installation and extraction
+        run: python3 scripts/test-buildroot-package-install.py
 
       - name: Fetch pinned Buildroot
         run: |
@@ -44,42 +67,64 @@ jobs:
             BR2_DL_DIR="$GITHUB_WORKSPACE/dl" \
             nexus_rg40xx_h_defconfig
 
+      - name: Extract Linux and stage built-in LCD firmware
+        run: |
+          make -C buildroot O="$GITHUB_WORKSPACE/out" \
+            BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
+            BR2_DL_DIR="$GITHUB_WORKSPACE/dl" linux-extract
+          python3 scripts/test-upstream-mmc1.py "$GITHUB_WORKSPACE/out/build/linux-7.3.5"
+          python3 scripts/install-kernel-panel-firmware.py "$GITHUB_WORKSPACE/out/build/linux-7.3.5"
+          make -C buildroot O="$GITHUB_WORKSPACE/out" \
+            BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
+            BR2_DL_DIR="$GITHUB_WORKSPACE/dl" linux-reconfigure
+
       - name: Build root filesystem
         run: |
           make -C buildroot O="$GITHUB_WORKSPACE/out" \
             BR2_EXTERNAL="$GITHUB_WORKSPACE/external" \
             BR2_DL_DIR="$GITHUB_WORKSPACE/dl" -j2
 
-      - name: Assemble LPDDR3 and LPDDR4 SD image candidates
+      - name: Assemble universal LPDDR3/LPDDR4 and dual-panel A/B SD image
         run: |
           bash scripts/make-sd-images.sh "$GITHUB_WORKSPACE/out"
 
       - name: Verify kernel, bootloader and SD image outputs
         run: |
-          test -s out/images/nexus-os-rg40xx-h-lpddr3.img
-          test -s out/images/nexus-os-rg40xx-h-lpddr4.img
+          test -s out/images/nexus-os-rg40xx-h-universal-ab.img
           test -s out/images/NEXUS-SD-IMAGES-SHA256SUMS
           test -s out/images/Image
           test -s out/images/rootfs.tar
           test -s out/images/rootfs.ext4
+          test -x out/target/usr/bin/nexus-launcher
+          test -x out/target/usr/bin/nexus-app-manager-ui
+          test -x out/target/usr/bin/nexus-apps
+          test -x out/target/usr/bin/nexus-ports
+          test -x out/target/usr/share/nexus-portmaster/PortMaster/pugwash
+          test -x out/target/usr/share/nexus-portmaster/PortMaster/harbourmaster
+          test -s out/target/lib/firmware/panels/anbernic,rg40xx-panel.panel
+          test -s out/target/lib/firmware/panels/anbernic,rg40xx-v2-panel.panel
           test -s out/images/sun50i-h700-anbernic-rg40xx-h.dtb
           test -s out/images/sun50i-h700-anbernic-rg40xx-h-v2-panel.dtb
+          test -s out/images/sun50i-h700-anbernic-rg40xx-h-pe6-high-lpddr3.dtb
+          test -s out/images/sun50i-h700-anbernic-rg40xx-h-pe6-high-lpddr4.dtb
+          test -s out/images/sun50i-h700-anbernic-rg40xx-h-pe6-low-lpddr3.dtb
+          test -s out/images/sun50i-h700-anbernic-rg40xx-h-pe6-low-lpddr4.dtb
+          test -s out/images/nexus-extlinux.conf
           test -s out/images/anbernic_rg35xx_h700/u-boot-sunxi-with-spl.bin
-          test -s out/images/anbernic_rg35xx_h700_lpddr3/u-boot-sunxi-with-spl.bin
           test -s out/images/boot.scr
           test -s out/images/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo
-          sha256sum out/images/Image out/images/*.dtb out/images/*/u-boot-sunxi-with-spl.bin out/images/boot.scr out/images/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo out/images/rootfs.tar out/images/rootfs.ext4 | tee out/images/SHA256SUMS
+          sha256sum out/images/Image out/images/*.dtb out/images/anbernic_rg35xx_h700/u-boot-sunxi-with-spl.bin out/images/boot.scr out/images/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo out/images/rootfs.tar out/images/rootfs.ext4 | tee out/images/SHA256SUMS
 
       - name: Upload experimental SD image candidates
         uses: actions/upload-artifact@v4
         with:
           name: nexus-os-experimental-sd-images-not-hardware-validated
           path: |
-            out/images/nexus-os-rg40xx-h-lpddr3.img
-            out/images/nexus-os-rg40xx-h-lpddr4.img
+            out/images/nexus-os-rg40xx-h-universal-ab.img
             out/images/NEXUS-SD-IMAGES-SHA256SUMS
             out/images/Image
             out/images/*.dtb
+            out/images/nexus-extlinux.conf
             out/images/*/u-boot-sunxi-with-spl.bin
             out/images/boot.scr
             out/images/sun50i-h700-anbernic-rg35xx-2024-ddr3.dtbo

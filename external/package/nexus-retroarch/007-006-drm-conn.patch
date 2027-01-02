@@ -1,0 +1,57 @@
+diff --git a/gfx/common/drm_common.c b/gfx/common/drm_common.c
+index 5759d82..e18214a 100644
+--- a/gfx/common/drm_common.c
++++ b/gfx/common/drm_common.c
+@@ -16,5 +16,6 @@
+ #include <compat/strl.h>
+ 
++#include <stdio.h>
+ #include <retro_miscellaneous.h>
+ 
+ #include "../../verbosity.h"
+@@ -70,0 +71,24 @@
++   int drmConn = -1;
++   FILE *fdDrmConn = fopen("/var/run/drmConn", "r");
++   if (fdDrmConn)
++   {
++      int drmConnRead;
++      if (fscanf(fdDrmConn, "%d", &drmConnRead) == 1
++            && g_drm_resources
++            && drmConnRead >= 0
++            && drmConnRead < g_drm_resources->count_connectors)
++      {
++         drmModeConnectorPtr selected = drmModeGetConnector(
++               fd, g_drm_resources->connectors[drmConnRead]);
++         if (selected)
++         {
++            if (selected->connection == DRM_MODE_CONNECTED
++                  && selected->count_modes > 0)
++               drmConn = drmConnRead;
++            drmModeFreeConnector(selected);
++         }
++      }
++      fclose(fdDrmConn);
++   }
++   if (drmConn >= 0)
++      monitor = 1;
+@@ -76,6 +101,11 @@
+    for (i = 0; (int)i < g_drm_resources->count_connectors; i++)
+    {
+-      drmModeConnectorPtr conn = drmModeGetConnector(
++      drmModeConnectorPtr conn;
++
++      if (drmConn >= 0 && i != (unsigned)drmConn)
++         continue;
++
++      conn = drmModeGetConnector(
+             fd, g_drm_resources->connectors[i]);
+ 
+       if (conn)
+@@ -97,4 +127,7 @@
+    for (i = 0; (int)i < g_drm_resources->count_connectors; i++)
+    {
++      if (drmConn >= 0 && i != (unsigned)drmConn)
++         continue;
++
+       g_drm_connector = drmModeGetConnector(fd,
+             g_drm_resources->connectors[i]);

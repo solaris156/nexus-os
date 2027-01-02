@@ -1,0 +1,7 @@
+config BR2_PACKAGE_NEXUS_AB_BOOT_FILES
+	bool "nexus-ab-boot-files"
+	depends on BR2_aarch64
+	help
+	  Install the kernel, four auto-selected H700 DTBs and extlinux configuration
+	  into each A/B root filesystem image. This keeps kernel and rootfs updates
+	  atomic at the slot level.

@@ -1,0 +1,60 @@
+#!/bin/sh
+# Reversible CPU/GPU governor selection while a game runs; no frequency or voltage is forced.
+set -u
+CPU_ROOT="${NEXUS_CPUFREQ_ROOT:-/sys/devices/system/cpu/cpufreq}"
+GPU_ROOT="${NEXUS_DEVFREQ_ROOT:-/sys/class/devfreq}"
+STATE_DIR="${NEXUS_PERF_STATE_DIR:-/run/nexus-performance}"
+STATE_FILE="$STATE_DIR/original-governors"
+TAB="$(printf '\t')"
+available() {
+  file="$1"; wanted="$2"
+  [ -r "$file" ] || return 1
+  for value in $(cat "$file" 2>/dev/null); do [ "$value" = "$wanted" ] && return 0; done
+  return 1
+}
+apply_game_policy() {
+  [ -e "$STATE_FILE" ] && return 0
+  mkdir -p "$STATE_DIR"
+  tmp="$STATE_FILE.tmp.$$"
+  : >"$tmp"
+  for gov in "$CPU_ROOT"/policy*/scaling_governor; do
+    [ -r "$gov" ] || continue
+    old="$(cat "$gov" 2>/dev/null)" || continue
+    new=""
+    if available "${gov%/*}/scaling_available_governors" schedutil; then new=schedutil
+    elif available "${gov%/*}/scaling_available_governors" performance; then new=performance; fi
+    [ -n "$new" ] && [ "$old" != "$new" ] || continue
+    printf '%s\t%s\t%s\n' "$gov" "$old" "$new" >>"$tmp"
+  done
+  for gov in "$GPU_ROOT"/*gpu*/governor; do
+    [ -r "$gov" ] || continue
+    old="$(cat "$gov" 2>/dev/null)" || continue
+    new=""
+    if available "${gov%/*}/available_governors" simple_ondemand; then new=simple_ondemand
+    elif available "${gov%/*}/available_governors" performance; then new=performance; fi
+    [ -n "$new" ] && [ "$old" != "$new" ] || continue
+    printf '%s\t%s\t%s\n' "$gov" "$old" "$new" >>"$tmp"
+  done
+  mv "$tmp" "$STATE_FILE"
+  while IFS="$TAB" read -r gov old new; do
+    [ -w "$gov" ] && printf '%s\n' "$new" >"$gov" || true
+  done <"$STATE_FILE"
+}
+restore_policy() {
+  [ -f "$STATE_FILE" ] || return 0
+  while IFS="$TAB" read -r gov old new; do
+    [ -w "$gov" ] && printf '%s\n' "$old" >"$gov" || true
+  done <"$STATE_FILE"
+  rm -f "$STATE_FILE"
+  rmdir "$STATE_DIR" 2>/dev/null || true
+}
+case "${1:-}" in
+  game-start) apply_game_policy ;;
+  game-stop|restore) restore_policy ;;
+  status)
+    for gov in "$CPU_ROOT"/policy*/scaling_governor "$GPU_ROOT"/*gpu*/governor; do
+      [ -r "$gov" ] || continue
+      printf '%s=%s\n' "$gov" "$(cat "$gov" 2>/dev/null)"
+    done ;;
+  *) echo "Usage: nexus-performance {game-start|game-stop|restore|status}" >&2; exit 2 ;;
+esac

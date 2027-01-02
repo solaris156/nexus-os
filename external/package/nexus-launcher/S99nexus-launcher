@@ -1,15 +1,27 @@
 #!/bin/sh
 #
-# Start the NEXUS SDL2 launcher on the handheld display.
+# Supervise the NEXUS SDL2 launcher on the handheld display.
 #
+
+PIDFILE=/run/nexus-launcher.pid
+STOPFILE=/run/nexus-launcher.stop
+LOGFILE=/var/log/nexus-launcher.log
 
 case "$1" in
   start)
     [ -x /usr/bin/nexus-launcher ] || exit 0
+    if ! grep -q ' /userdata ' /proc/mounts; then
+      echo "NEXUS: partycja /userdata nie jest zamontowana; nie uruchamiam launchera." >&2
+      exit 1
+    fi
     [ -e /dev/dri/card0 ] || {
       echo "NEXUS: ekran graficzny nie jest jeszcze gotowy; pomijam automatyczne uruchomienie menu"
       exit 0
     }
+    if [ -s "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+      exit 0
+    fi
+    rm -f "$STOPFILE"
     export LANG=pl_PL.UTF-8
     export LANGUAGE=pl_PL:pl
     export LC_ALL=pl_PL.UTF-8
@@ -17,17 +29,40 @@ case "$1" in
     export SDL_AUDIODRIVER=alsa
     export SDL_RENDER_DRIVER=opengles2
     mkdir -p /var/log /run
-    /usr/bin/nexus-launcher >/var/log/nexus-launcher.log 2>&1 &
-    echo $! >/run/nexus-launcher.pid
+    (
+      child=""
+      stop_child() {
+        if [ -n "$child" ]; then
+          kill "$child" 2>/dev/null || true
+          wait "$child" 2>/dev/null || true
+        fi
+        exit 0
+      }
+      trap stop_child HUP INT TERM
+      while [ ! -e "$STOPFILE" ]; do
+        /usr/bin/nexus-launcher >>"$LOGFILE" 2>&1 &
+        child=$!
+        wait "$child"
+        status=$?
+        child=""
+        [ -e "$STOPFILE" ] && break
+        echo "NEXUS: launcher zakończył działanie (kod $status); ponawiam za 2 sekundy" >>"$LOGFILE"
+        sleep 2
+      done
+    ) &
+    echo $! >"$PIDFILE"
     ;;
   stop)
-    if [ -s /run/nexus-launcher.pid ]; then
-      kill "$(cat /run/nexus-launcher.pid)" 2>/dev/null || true
-      rm -f /run/nexus-launcher.pid
+    touch "$STOPFILE"
+    if [ -s "$PIDFILE" ]; then
+      supervisor="$(cat "$PIDFILE")"
+      kill "$supervisor" 2>/dev/null || true
+      rm -f "$PIDFILE"
     fi
     ;;
   restart)
     "$0" stop
+    sleep 1
     "$0" start
     ;;
   *)

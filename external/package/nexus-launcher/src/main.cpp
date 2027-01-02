@@ -8,7 +8,9 @@
 #include <fstream>
 #include <iostream>
 #include <cstdint>
+#include <cerrno>
 #include <string>
+#include <set>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -78,6 +80,10 @@ static std::vector<SystemEntry> loadSystems() {
         item.extensions = split(fields[3], ',');
         systems.push_back(std::move(item));
     }
+    SystemEntry resume;
+    resume.id = "resume";
+    resume.name = "Wznów ostatnią grę";
+    systems.push_back(std::move(resume));
     SystemEntry appManager;
     appManager.id = "apps";
     appManager.name = "Aplikacje";
@@ -89,19 +95,101 @@ static std::vector<SystemEntry> loadSystems() {
     return systems;
 }
 
+static std::string upper(std::string s) {
+    std::transform(s.begin(), s.end(), s.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+    return s;
+}
+
+static std::string normalizeFolderName(const std::string &value) {
+    std::string normalized;
+    for (unsigned char c : value) {
+        if (std::isalnum(c)) normalized.push_back(static_cast<char>(std::tolower(c)));
+    }
+    return normalized;
+}
+
+static std::vector<std::string> folderAliases(const std::string &systemId) {
+    std::vector<std::string> aliases{systemId, upper(systemId)};
+    if (systemId == "gb") aliases.insert(aliases.end(), {"gbc", "GBC", "gameboy", "gameboycolor"});
+    if (systemId == "gba") aliases.insert(aliases.end(), {"gameboyadvance", "Game Boy Advance"});
+    if (systemId == "nes") aliases.insert(aliases.end(), {"fc", "famicom", "Nintendo Entertainment System"});
+    if (systemId == "psp") aliases.insert(aliases.end(), {"playstationportable", "PlayStation Portable"});
+
+    for (const char *configPath : {"/etc/nexus/sd2-folders.conf", "/userdata/system/sd2-folders.conf"}) {
+        std::ifstream config(configPath);
+        std::string line;
+        while (std::getline(config, line)) {
+            line = trim(line);
+            if (line.empty() || line[0] == '#') continue;
+            const auto separator = line.find('|');
+            if (separator == std::string::npos) continue;
+            if (trim(line.substr(0, separator)) == systemId) {
+                const auto alias = trim(line.substr(separator + 1));
+                if (!alias.empty()) aliases.push_back(alias);
+            }
+        }
+    }
+
+    std::set<std::string> unique;
+    std::vector<std::string> normalized;
+    for (const auto &alias : aliases) {
+        const auto key = normalizeFolderName(alias);
+        if (!key.empty() && unique.insert(key).second) normalized.push_back(key);
+    }
+    return normalized;
+}
+
 static void scanRoms(SystemEntry &system) {
     system.roms.clear();
-    const fs::path dir = fs::path("/userdata/roms") / system.id;
+    if (system.id == "resume" || system.id == "apps" || system.id == "portmaster") return;
     std::error_code ec;
-    fs::create_directories(dir, ec);
-    if (!fs::exists(dir, ec)) return;
-    for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
-        if (!it->is_regular_file(ec)) continue;
-        const std::string ext = lower(it->path().extension().string());
-        if (std::find(system.extensions.begin(), system.extensions.end(), ext) != system.extensions.end())
-            system.roms.push_back(it->path());
+    if (!fs::is_directory("/userdata/system")) return;
+    const fs::path userDir = fs::path("/userdata/roms") / system.id;
+    fs::create_directories(userDir, ec);
+
+    const auto aliases = folderAliases(system.id);
+    std::vector<fs::path> directories{userDir};
+    if (system.id != "ports") {
+    for (const char *folder : {"Roms", "roms", "ROMS"}) {
+        const fs::path root = fs::path("/mnt/nexus-sd2") / folder;
+        if (!fs::is_directory(root, ec)) { ec.clear(); continue; }
+        for (fs::directory_iterator it(root, ec), end; !ec && it != end; it.increment(ec)) {
+            if (!it->is_directory(ec)) continue;
+            const auto key = normalizeFolderName(it->path().filename().string());
+            if (std::find(aliases.begin(), aliases.end(), key) != aliases.end())
+                directories.push_back(it->path());
+        }
+        ec.clear();
+    }
+    }
+
+    std::set<std::string> seen;
+    for (const auto &dir : directories) {
+        if (!fs::is_directory(dir, ec)) { ec.clear(); continue; }
+        for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
+            if (it->is_symlink(ec)) { ec.clear(); continue; }
+            if (!it->is_regular_file(ec)) continue;
+            const std::string ext = lower(it->path().extension().string());
+            const std::string key = it->path().lexically_normal().string();
+            if (std::find(system.extensions.begin(), system.extensions.end(), ext) != system.extensions.end() &&
+                seen.insert(key).second)
+                system.roms.push_back(it->path());
+        }
+        ec.clear();
     }
     std::sort(system.roms.begin(), system.roms.end());
+}
+
+static void refreshLibrary(std::vector<SystemEntry> &systems, std::string &message) {
+    std::system("/usr/bin/nexus-sd2 scan >/dev/null 2>&1");
+    std::size_t total = 0;
+    for (auto &system : systems) {
+        if (system.id == "apps" || system.id == "portmaster") continue;
+        scanRoms(system);
+        total += system.roms.size();
+    }
+    message = "Biblioteka odświeżona. Znaleziono " + std::to_string(total) + " gier.";
 }
 
 static TTF_Font *openFont(int size) {
@@ -163,20 +251,91 @@ static std::string batteryStatus() {
     return "Bateria: --";
 }
 
-static void launchGame(const SystemEntry &system, const fs::path &rom, std::string &message) {
+static void releaseDisplay(SDL_Window *&window, SDL_Renderer *&renderer) {
+    if (renderer) SDL_DestroyRenderer(renderer);
+    renderer = nullptr;
+    if (window) SDL_DestroyWindow(window);
+    window = nullptr;
+    SDL_QuitSubSystem(SDL_INIT_VIDEO);
+}
+
+static bool restoreDisplay(SDL_Window *&window, SDL_Renderer *&renderer, std::string &message) {
+    if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) {
+        message = std::string("Nie można ponownie uruchomić obrazu SDL: ") + SDL_GetError();
+        return false;
+    }
+    SDL_SetHint(SDL_HINT_RENDER_DRIVER, "opengles2");
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
+    window = SDL_CreateWindow("NEXUS OS", SDL_WINDOWPOS_UNDEFINED,
+        SDL_WINDOWPOS_UNDEFINED, 640, 480, SDL_WINDOW_FULLSCREEN);
+    if (!window) {
+        message = std::string("Nie można odtworzyć okna NEXUS: ") + SDL_GetError();
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+        return false;
+    }
+    renderer = SDL_CreateRenderer(window, -1,
+        SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    if (!renderer) renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
+    if (!renderer) {
+        message = std::string("Nie można odtworzyć renderera NEXUS: ") + SDL_GetError();
+        SDL_DestroyWindow(window);
+        window = nullptr;
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
+        return false;
+    }
+    return true;
+}
+
+static bool launchGame(const SystemEntry &system, const fs::path &rom, std::string &message,
+                        SDL_Window *&window, SDL_Renderer *&renderer) {
+    const bool portScript = system.id == "ports";
     const bool standalonePsp = system.id == "psp";
     const char *executable = standalonePsp ? "/usr/bin/PPSSPPSDL" : "/usr/bin/retroarch";
-    if (!fs::exists(executable)) {
-        message = standalonePsp ? "Brak emulatora PPSSPP." : "RetroArch nie jest jeszcze zainstalowany.";
-        return;
+    if (portScript) {
+        std::error_code ec;
+        const fs::path portRoot = fs::canonical("/userdata/roms/ports", ec);
+        if (ec || fs::is_symlink(rom, ec)) {
+            message = "Nieprawidłowy katalog lub plik portu.";
+            return true;
+        }
+        const fs::path script = fs::canonical(rom, ec);
+        if (ec || !fs::is_regular_file(script, ec) || script.parent_path() != portRoot ||
+            lower(script.extension().string()) != ".sh") {
+            message = "Port musi być zwykłym skryptem .sh w /userdata/roms/ports.";
+            return true;
+        }
+    } else {
+        if (!fs::exists(executable)) {
+            message = standalonePsp ? "Brak emulatora PPSSPP." : "RetroArch nie jest jeszcze zainstalowany.";
+            return true;
+        }
+        if (!standalonePsp && !fs::exists(system.core)) {
+            message = "Brak rdzenia emulatora: " + system.core;
+            return true;
+        }
     }
-    if (!standalonePsp && !fs::exists(system.core)) {
-        message = "Brak rdzenia emulatora: " + system.core;
-        return;
+    fs::create_directories("/userdata/system");
+    {
+        std::ofstream last("/userdata/system/last-game");
+        if (last) last << system.id << "\n" << (portScript ? "portmaster" : system.core) << "\n" << rom.string() << "\n";
     }
+    std::system("/usr/bin/nexus-performance game-start >/dev/null 2>&1");
+    releaseDisplay(window, renderer);
     pid_t pid = fork();
     if (pid == 0) {
-        if (standalonePsp) {
+        if (portScript) {
+            const std::string scriptName = rom.filename().string();
+            setenv("XDG_DATA_HOME", "/userdata/system", 1);
+            setenv("HM_TOOLS_DIR", "/userdata/system", 1);
+            setenv("HM_PORTS_DIR", "/userdata/roms/ports", 1);
+            setenv("HM_SCRIPTS_DIR", "/userdata/roms/ports", 1);
+            setenv("SDL_VIDEODRIVER", "kmsdrm", 1);
+            setenv("SDL_AUDIODRIVER", "alsa", 1);
+            setenv("SDL_RENDER_DRIVER", "opengles2", 1);
+            setenv("SDL_GAMECONTROLLERCONFIG_FILE", "/userdata/system/PortMaster/gamecontrollerdb.txt", 1);
+            if (chdir("/userdata/roms/ports") != 0) _exit(126);
+            execl("/bin/sh", "sh", scriptName.c_str(), static_cast<char *>(nullptr));
+        } else if (standalonePsp) {
             execl(executable, "PPSSPPSDL", rom.c_str(), static_cast<char *>(nullptr));
         } else {
             execl(executable, "retroarch", "--config",
@@ -186,20 +345,58 @@ static void launchGame(const SystemEntry &system, const fs::path &rom, std::stri
         _exit(127);
     }
     if (pid < 0) {
+        std::system("/usr/bin/nexus-performance game-stop >/dev/null 2>&1");
         message = "Nie można uruchomić emulatora.";
-        return;
+        return restoreDisplay(window, renderer, message);
     }
     int status = 0;
-    waitpid(pid, &status, 0);
-    message = "Powrót do NEXUS OS.";
+    pid_t waited;
+    do {
+        waited = waitpid(pid, &status, 0);
+    } while (waited < 0 && errno == EINTR);
+    std::system("/usr/bin/nexus-performance game-stop >/dev/null 2>&1");
+    std::system("/usr/bin/nexus-syncthing scan >/dev/null 2>&1");
+    if (waited < 0 || (WIFEXITED(status) && WEXITSTATUS(status) == 127)) {
+        message = "Nie udało się uruchomić programu.";
+    } else if (WIFEXITED(status) && WEXITSTATUS(status) != 0) {
+        message = "Program zakończył działanie z kodem " + std::to_string(WEXITSTATUS(status)) + ".";
+    } else if (WIFSIGNALED(status)) {
+        message = "Program zakończył działanie po sygnale.";
+    } else {
+        message = "Powrót do NEXUS OS.";
+    }
+    return restoreDisplay(window, renderer, message);
 }
 
-static void launchAppManager(std::string &message) {
+static bool resumeLastGame(const std::vector<SystemEntry> &systems, std::string &message,
+                            SDL_Window *&window, SDL_Renderer *&renderer) {
+    std::ifstream last("/userdata/system/last-game");
+    std::string id, core, path;
+    if (!std::getline(last, id) || !std::getline(last, core) ||
+        !std::getline(last, path) || id.empty() || core.empty() || path.empty()) {
+        message = "Nie zapisano jeszcze ostatniej gry.";
+        return true;
+    }
+    const auto system = std::find_if(systems.begin(), systems.end(),
+        [&](const SystemEntry &item) { return item.id == id; });
+    const bool portScript = id == "ports" && core == "portmaster";
+    if (system == systems.end() || !fs::is_regular_file(path) ||
+        (!portScript && !fs::is_regular_file(core))) {
+        message = "Ostatnia gra lub jej rdzeń nie jest już dostępny.";
+        return true;
+    }
+    SystemEntry resume = *system;
+    resume.core = core;
+    return launchGame(resume, fs::path(path), message, window, renderer);
+}
+
+static bool launchAppManager(std::string &message, SDL_Window *&window, SDL_Renderer *&renderer) {
     const char *executable = "/usr/bin/nexus-app-manager-ui";
     if (!fs::exists(executable)) {
         message = "Menedżer aplikacji nie jest zainstalowany.";
-        return;
+        return true;
     }
+    releaseDisplay(window, renderer);
     pid_t pid = fork();
     if (pid == 0) {
         execl(executable, "nexus-app-manager-ui", static_cast<char *>(nullptr));
@@ -207,19 +404,27 @@ static void launchAppManager(std::string &message) {
     }
     if (pid < 0) {
         message = "Nie można uruchomić menedżera aplikacji.";
-        return;
+        return restoreDisplay(window, renderer, message);
     }
     int status = 0;
-    waitpid(pid, &status, 0);
-    message = "Powrót do NEXUS OS.";
+    pid_t waited;
+    do { waited = waitpid(pid, &status, 0); } while (waited < 0 && errno == EINTR);
+    if (waited < 0 || (WIFEXITED(status) && WEXITSTATUS(status) == 127))
+        message = "Nie udało się uruchomić menedżera aplikacji.";
+    else if (WIFEXITED(status) && WEXITSTATUS(status) != 0)
+        message = "Menedżer aplikacji zakończył działanie z kodem " + std::to_string(WEXITSTATUS(status)) + ".";
+    else
+        message = "Powrót do NEXUS OS.";
+    return restoreDisplay(window, renderer, message);
 }
 
-static void launchPortMaster(std::string &message) {
+static bool launchPortMaster(std::string &message, SDL_Window *&window, SDL_Renderer *&renderer) {
     const char *executable = "/usr/bin/nexus-portmaster";
     if (!fs::exists(executable)) {
         message = "PortMaster nie jest zainstalowany.";
-        return;
+        return true;
     }
+    releaseDisplay(window, renderer);
     pid_t pid = fork();
     if (pid == 0) {
         execl(executable, "nexus-portmaster", static_cast<char *>(nullptr));
@@ -227,11 +432,18 @@ static void launchPortMaster(std::string &message) {
     }
     if (pid < 0) {
         message = "Nie można uruchomić PortMaster.";
-        return;
+        return restoreDisplay(window, renderer, message);
     }
     int status = 0;
-    waitpid(pid, &status, 0);
-    message = "Powrót do NEXUS OS.";
+    pid_t waited;
+    do { waited = waitpid(pid, &status, 0); } while (waited < 0 && errno == EINTR);
+    if (waited < 0 || (WIFEXITED(status) && WEXITSTATUS(status) == 127))
+        message = "Nie udało się uruchomić PortMaster.";
+    else if (WIFEXITED(status) && WEXITSTATUS(status) != 0)
+        message = "PortMaster zakończył działanie z kodem " + std::to_string(WEXITSTATUS(status)) + ".";
+    else
+        message = "Powrót do NEXUS OS.";
+    return restoreDisplay(window, renderer, message);
 }
 
 int main() {
@@ -270,6 +482,7 @@ int main() {
     TTF_Font *small = openFont(12);
     TTF_Font *large = openFont(25);
     std::vector<SystemEntry> systems = loadSystems();
+    std::system("/usr/bin/nexus-sd2 scan >/dev/null 2>&1");
     for (auto &system : systems) scanRoms(system);
 
     SDL_GameController *controller = nullptr;
@@ -283,12 +496,14 @@ int main() {
     bool running = true;
     bool inGames = false;
     bool powerConfirm = false;
+    bool sleepConfirm = false;
     int selectedSystem = 0;
     int selectedGame = 0;
     std::string message = "Witaj w NEXUS OS. Wybierz system.";
     const int columns = 3;
     std::string battery = batteryStatus();
     Uint32 lastBatteryCheck = SDL_GetTicks();
+    bool bootMarked = false;
 
     while (running) {
         const Uint32 now = SDL_GetTicks();
@@ -304,28 +519,44 @@ int main() {
                 if (powerConfirm) {
                     if (key == SDLK_y || key == SDLK_RETURN) std::system("poweroff");
                     if (key == SDLK_n || key == SDLK_ESCAPE) powerConfirm = false;
+                } else if (sleepConfirm) {
+                    if (key == SDLK_y || key == SDLK_RETURN) {
+                        sleepConfirm = false;
+                        std::system("/usr/bin/nexus-suspend");
+                    }
+                    if (key == SDLK_n || key == SDLK_ESCAPE) sleepConfirm = false;
+                } else if (key == SDLK_s) {
+                    sleepConfirm = true;
                 } else if (key == SDLK_p) {
                     powerConfirm = true;
                 } else if (inGames) {
                     if (key == SDLK_ESCAPE || key == SDLK_BACKSPACE) inGames = false;
+                    else if (key == SDLK_r) {
+                        refreshLibrary(systems, message);
+                        selectedGame = 0;
+                    }
                     else if (key == SDLK_UP && selectedGame > 0) --selectedGame;
                     else if (key == SDLK_DOWN && selectedSystem >= 0 &&
                              selectedGame + 1 < static_cast<int>(systems[selectedSystem].roms.size())) ++selectedGame;
                     else if (key == SDLK_RETURN && selectedSystem >= 0 &&
                              selectedGame < static_cast<int>(systems[selectedSystem].roms.size())) {
-                        launchGame(systems[selectedSystem], systems[selectedSystem].roms[selectedGame], message);
-                        scanRoms(systems[selectedSystem]);
+                        if (!launchGame(systems[selectedSystem], systems[selectedSystem].roms[selectedGame],
+                                        message, window, renderer)) running = false;
+                        if (running) scanRoms(systems[selectedSystem]);
                     }
                 } else {
-                    if (key == SDLK_LEFT && selectedSystem > 0) --selectedSystem;
+                    if (key == SDLK_r) refreshLibrary(systems, message);
+                    else if (key == SDLK_LEFT && selectedSystem > 0) --selectedSystem;
                     else if (key == SDLK_RIGHT && selectedSystem + 1 < static_cast<int>(systems.size())) ++selectedSystem;
                     else if (key == SDLK_UP && selectedSystem >= columns) selectedSystem -= columns;
                     else if (key == SDLK_DOWN && selectedSystem + columns < static_cast<int>(systems.size())) selectedSystem += columns;
                     else if (key == SDLK_RETURN && !systems.empty()) {
-                        if (systems[selectedSystem].id == "apps") {
-                            launchAppManager(message);
+                        if (systems[selectedSystem].id == "resume") {
+                            if (!resumeLastGame(systems, message, window, renderer)) running = false;
+                        } else if (systems[selectedSystem].id == "apps") {
+                            if (!launchAppManager(message, window, renderer)) running = false;
                         } else if (systems[selectedSystem].id == "portmaster") {
-                            launchPortMaster(message);
+                            if (!launchPortMaster(message, window, renderer)) running = false;
                         } else {
                             scanRoms(systems[selectedSystem]);
                             selectedGame = 0;
@@ -337,36 +568,54 @@ int main() {
             if (event.type == SDL_CONTROLLERBUTTONDOWN) {
                 const auto button = event.cbutton.button;
                 if (powerConfirm) {
-                    if (button == SDL_CONTROLLER_BUTTON_A) std::system("poweroff");
+                    if (button == SDL_CONTROLLER_BUTTON_A) {
+                        std::system("sync");
+                        if (std::system("poweroff") != 0) message = "Nie udało się wyłączyć konsoli.";
+                    }
                     if (button == SDL_CONTROLLER_BUTTON_B) powerConfirm = false;
+                } else if (sleepConfirm) {
+                    if (button == SDL_CONTROLLER_BUTTON_A) {
+                        sleepConfirm = false;
+                        std::system("/usr/bin/nexus-suspend");
+                    }
+                    if (button == SDL_CONTROLLER_BUTTON_B) sleepConfirm = false;
+                } else if (button == SDL_CONTROLLER_BUTTON_GUIDE) {
+                    sleepConfirm = true;
                 } else if (button == SDL_CONTROLLER_BUTTON_START) {
                     powerConfirm = true;
                 } else if (inGames) {
                     auto &roms = systems[selectedSystem].roms;
                     if (button == SDL_CONTROLLER_BUTTON_B) inGames = false;
+                    else if (button == SDL_CONTROLLER_BUTTON_X) {
+                        refreshLibrary(systems, message);
+                        selectedGame = 0;
+                    }
                     else if (button == SDL_CONTROLLER_BUTTON_DPAD_UP && selectedGame > 0) --selectedGame;
                     else if (button == SDL_CONTROLLER_BUTTON_DPAD_DOWN && selectedGame + 1 < static_cast<int>(roms.size())) ++selectedGame;
                     else if (button == SDL_CONTROLLER_BUTTON_A && selectedGame < static_cast<int>(roms.size())) {
-                        launchGame(systems[selectedSystem], roms[selectedGame], message);
-                        scanRoms(systems[selectedSystem]);
+                        if (!launchGame(systems[selectedSystem], roms[selectedGame],
+                                        message, window, renderer)) running = false;
+                        if (running) scanRoms(systems[selectedSystem]);
                     }
                 } else if (!systems.empty()) {
-                    if (button == SDL_CONTROLLER_BUTTON_DPAD_LEFT && selectedSystem > 0) --selectedSystem;
+                    if (button == SDL_CONTROLLER_BUTTON_X) refreshLibrary(systems, message);
+                    else if (button == SDL_CONTROLLER_BUTTON_DPAD_LEFT && selectedSystem > 0) --selectedSystem;
                     else if (button == SDL_CONTROLLER_BUTTON_DPAD_RIGHT && selectedSystem + 1 < static_cast<int>(systems.size())) ++selectedSystem;
                     else if (button == SDL_CONTROLLER_BUTTON_DPAD_UP && selectedSystem >= columns) selectedSystem -= columns;
                     else if (button == SDL_CONTROLLER_BUTTON_DPAD_DOWN && selectedSystem + columns < static_cast<int>(systems.size())) selectedSystem += columns;
                     else if (button == SDL_CONTROLLER_BUTTON_A) {
-                        if (systems[selectedSystem].id == "apps") {
-                            launchAppManager(message);
+                        if (systems[selectedSystem].id == "resume") {
+                            if (!resumeLastGame(systems, message, window, renderer)) running = false;
+                        } else if (systems[selectedSystem].id == "apps") {
+                            if (!launchAppManager(message, window, renderer)) running = false;
                         } else if (systems[selectedSystem].id == "portmaster") {
-                            launchPortMaster(message);
+                            if (!launchPortMaster(message, window, renderer)) running = false;
                         } else {
                             scanRoms(systems[selectedSystem]);
                             selectedGame = 0;
                             inGames = true;
                         }
                     }
-                    else if (button == SDL_CONTROLLER_BUTTON_B) powerConfirm = true;
                 }
             }
         }
@@ -383,6 +632,11 @@ int main() {
             rect(renderer, 90, 150, 460, 160, C_PANEL);
             text(renderer, large, "Wyłączyć konsolę?", 135, 185, C_TEXT);
             text(renderer, font, "A / ENTER — wyłącz", 145, 235, C_ACCENT);
+            text(renderer, font, "B / ESC — wróć", 145, 270, C_MUTED);
+        } else if (sleepConfirm) {
+            rect(renderer, 90, 150, 460, 160, C_PANEL);
+            text(renderer, large, "Uśpić konsolę?", 135, 185, C_TEXT);
+            text(renderer, font, "A / ENTER — uśpij", 145, 235, C_ACCENT);
             text(renderer, font, "B / ESC — wróć", 145, 270, C_MUTED);
         } else if (inGames && selectedSystem < static_cast<int>(systems.size())) {
             auto &system = systems[selectedSystem];
@@ -412,19 +666,25 @@ int main() {
                 const int y = 145 + row * 92;
                 rect(renderer, x, y, 184, 76, i == selectedSystem ? C_SELECTED : C_CARD);
                 text(renderer, font, systems[i].name, x + 12, y + 12, C_TEXT);
-                const std::string subtitle = systems[i].id == "apps"
-                    ? "instaluj programy"
-                    : (systems[i].id == "portmaster" ? "porty i gry systemu Linux" : std::to_string(systems[i].roms.size()) + " gier");
+                const std::string subtitle = systems[i].id == "resume"
+                    ? "wróć do ostatniej gry"
+                    : (systems[i].id == "apps" ? "instaluj programy"
+                    : (systems[i].id == "portmaster" ? "porty i gry systemu Linux" : std::to_string(systems[i].roms.size()) + " gier"));
                 text(renderer, small, subtitle, x + 12, y + 43, C_MUTED);
             }
-            text(renderer, small, "A: wybierz   START: zasilanie   P: wyłącz", 24, 448, C_MUTED);
+            text(renderer, small, "A: wybierz   START: zasilanie   GUIDE / S: uśpij   P: wyłącz", 24, 448, C_MUTED);
         }
 
-        if (!message.empty() && !powerConfirm) {
+        if (!message.empty() && !powerConfirm && !sleepConfirm) {
             rect(renderer, 0, 416, 640, 24, C_PANEL);
             text(renderer, small, message, 18, 421, C_WARN);
         }
         SDL_RenderPresent(renderer);
+        if (!bootMarked) {
+            std::system("/usr/sbin/ppbootctl boot >/dev/null 2>&1");
+            std::system("/usr/bin/nexus-panel-swap >/dev/null 2>&1");
+            bootMarked = true;
+        }
         SDL_Delay(16);
     }
 

@@ -1,0 +1,9 @@
+diff --git a/runloop.c b/runloop.c
+index a4bc004..65dab4e 100644
+--- a/runloop.c
++++ b/runloop.c
+@@ -7683,1 +7683,3 @@
+-   snprintf(s + _len, len - _len, "%d.entry", slot);
++
++   if (slot > 0)
++      snprintf(s + _len, len - _len, "%d", slot);

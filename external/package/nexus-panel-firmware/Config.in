@@ -1,0 +1,6 @@
+config BR2_PACKAGE_NEXUS_PANEL_FIRMWARE
+	bool "NEXUS RG40XX H panel firmware"
+	depends on BR2_aarch64
+	help
+	  Generate and install the original and v2 RG40XX H LCD panel firmware
+	  tables used by the mainline panel-mipi-dpi-spi driver.

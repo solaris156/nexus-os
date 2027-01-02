@@ -58,8 +58,7 @@ panel is set in nexus-boot.conf.
 ## Validation status
 The CI build and image assembly must pass before any candidate is downloaded.
 Even after CI passes, the images remain experimental until tested on the
-physical RG40XX H. The repository does not yet claim working suspend/resume,
-audio, battery telemetry or emulator performance.
+physical RG40XX H. Host-side integration now includes both panel firmware tables, read-only second-SD discovery, configurable ROM folder aliases, a reversible CPU/GPU governor profile and a battery HUD. These are not yet hardware-validated. The repository still does not claim working suspend/resume, Bluetooth audio, HDMI audio or measured emulator performance.
 
 ## Upstream references
 - ROCKNIX RG40XX H: https://rocknix.org/devices/anbernic/rg40xx-h/
@@ -67,3 +66,18 @@ audio, battery telemetry or emulator performance.
 - Batocera H700 Buildroot board: https://github.com/batocera-linux/batocera.linux/blob/master/configs/batocera-h700.board
 - Batocera H700 U-Boot integration: https://github.com/batocera-linux/batocera.linux/tree/master/package/batocera/boot/uboot-anbernic-h700
 - Buildroot releases: https://buildroot.org/download.html
+
+
+## Upstream integration plan
+See [UPSTREAM_INTEGRATION.md](UPSTREAM_INTEGRATION.md) for the adoption matrix covering PaperPlane, ROCKNIX, Batocera, KNULLI and muOS, including features deliberately deferred until U-Boot, frontend or physical-device testing is available.
+
+
+## Nowe funkcje w gałęzi testowej
+
+- U-Boot 2026.01: automatyczne rozpoznawanie LPDDR3/LPDDR4 i rewizji panelu PE6.
+- Jeden obraz A/B: p1 BOOT, p2 SYSTEM-A, p3 USERDATA, p4 SYSTEM-B.
+- `ppbootctl` i `nexus-update`: aktualizacja pełnego slotu (kernel, DTB i rootfs) z próbą i rollbackiem.
+- Deep suspend przez TF-A SRAM stub; funkcja wymaga testów wybudzania.
+- Bluetooth RTL8821CS przez serdev/H5, BlueZ i PipeWire.
+- Wznowienie ostatniej gry i menu przełączania RetroArch.
+- Sterowanie dostępnymi LED; pełne RGB nie jest opisane w aktualnym DTS.
