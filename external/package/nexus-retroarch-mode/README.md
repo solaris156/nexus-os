@@ -18,3 +18,9 @@ settings. It never edits `retroarch.cfg`, BIOS files, save files or save states.
 The mode values are taken from Stock OS Mod's English labels:
 0 = Player, 1 = Expert, 2 = Open. Do not assume the numeric values mean
 Player=1 and Expert=2.
+
+
+The NEXUS launcher also exposes a dedicated **Ustawienia RetroArch** screen.
+Use D-pad Up/Down to select Player/Expert or the separate configuration-file
+policy; use Left/Right/A to change the selected option and B/Esc to return.
+The setting screen calls the mode helper and does not edit RetroArch's own cfg.

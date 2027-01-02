@@ -58,6 +58,10 @@ def main():
         "restoreDisplay(window, renderer, message)",
         "SDL_QuitSubSystem(SDL_INIT_VIDEO)",
         "SDL_InitSubSystem(SDL_INIT_VIDEO)",
+        "SystemEntry settings",
+        "Ustawienia RetroArch",
+        "toggleRetroArchSetting(selectedSetting, message)",
+        "/usr/bin/nexus-retroarch-mode ",
     ])
     require("external/package/nexus-retroarch-mode/Config.in", [
         "depends on BR2_PACKAGE_NEXUS_RETROARCH",

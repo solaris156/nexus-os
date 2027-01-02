@@ -6,6 +6,7 @@ on:
       - feature/retroarch-stockos-player-expert
     paths:
       - "external/package/nexus-retroarch-mode/**"
+      - "external/package/nexus-launcher/src/main.cpp"
       - "external/Config.in"
       - "external/configs/nexus_rg40xx_h_defconfig"
       - "scripts/**"
