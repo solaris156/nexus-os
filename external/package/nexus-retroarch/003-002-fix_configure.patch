@@ -1,0 +1,17 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] qb: preserve explicit pkg-config path for cross builds
+
+Buildroot passes PKG_CONF_PATH as the absolute path to its target-aware
+pkg-config wrapper. Preserve that value instead of replacing it with a
+lookup based on CROSS_COMPILE. Also retain PATH-based fallbacks for
+standalone cross-compilation environments.
+
+---
+diff --git a/qb/qb.comp.sh b/qb/qb.comp.sh
+--- a/qb/qb.comp.sh
++++ b/qb/qb.comp.sh
+@@ -101,3 +101,4 @@
+ PKG_CONF_PATH="${PKG_CONF_PATH:-$(exists "${CROSS_COMPILE}pkgconf" ||
+-	exists "${CROSS_COMPILE}pkg-config" || :)}"
++	exists "${CROSS_COMPILE}pkg-config" || exists pkgconf ||
++	exists pkg-config || :)}"
