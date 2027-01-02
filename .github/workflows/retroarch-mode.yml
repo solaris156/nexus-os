@@ -1,0 +1,42 @@
+name: RetroArch mode integration checks
+
+on:
+  push:
+    branches:
+      - feature/retroarch-stockos-player-expert
+    paths:
+      - "external/package/nexus-retroarch-mode/**"
+      - "external/Config.in"
+      - "external/configs/nexus_rg40xx_h_defconfig"
+      - "scripts/**"
+      - "docs/STOCKOS_RETROARCH_IMPORT.md"
+      - ".github/workflows/retroarch-mode.yml"
+  pull_request:
+    branches:
+      - test/nexus-os-build
+    paths:
+      - "external/package/nexus-retroarch-mode/**"
+      - "external/Config.in"
+      - "external/configs/nexus_rg40xx_h_defconfig"
+      - "scripts/**"
+      - "docs/STOCKOS_RETROARCH_IMPORT.md"
+
+permissions:
+  contents: read
+
+jobs:
+  retroarch-mode:
+    name: Validate Stock OS Mod RetroArch mode layer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout NEXUS OS
+        uses: actions/checkout@v4
+      - name: Validate shell syntax
+        run: |
+          sh -n external/package/nexus-retroarch-mode/src/nexus-retroarch-mode
+          sh -n scripts/import-stockos-retroarch.sh
+          sh -n scripts/test-nexus-retroarch-mode.sh
+      - name: Test Player and Expert persistence
+        run: sh scripts/test-nexus-retroarch-mode.sh
+      - name: Validate Buildroot package integration
+        run: python3 scripts/test-buildroot-package-install.py
