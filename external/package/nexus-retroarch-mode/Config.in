@@ -1,0 +1,8 @@
+config BR2_PACKAGE_NEXUS_RETROARCH_MODE
+	bool "nexus-retroarch-mode"
+	depends on BR2_PACKAGE_NEXUS_RETROARCH
+	default y
+	help
+	  Stock OS Mod-compatible Player/Expert mode selector for NEXUS RetroArch.
+	  It stores ra.mode and ra.cfg in persistent userdata without editing
+	  RetroArch's own configuration or game saves.

@@ -1,0 +1,84 @@
+#!/bin/sh
+# NEXUS RetroArch mode selector. Mirrors Stock OS Mod's ra.mode values.
+# 0 = Player, 1 = Expert, 2 = Open (kept for Stock OS Mod compatibility).
+set -eu
+
+CONFIG=${NEXUS_RETROARCH_SYSTEM_CONFIG:-/userdata/system/retroarch/system.cfg}
+
+usage() {
+    cat <<'EOF'
+Użycie: nexus-retroarch-mode [player|expert|open|config-modified|config-original|status]
+
+player           Tryb Gracz (ra.mode=0): automatyzacje NEXUS dla większości użytkowników.
+expert           Tryb Ekspert (ra.mode=1): większa kontrola nad ustawieniami emulatora.
+open             Tryb Otwarty (ra.mode=2): zgodność z trzecim trybem Stock OS Mod.
+config-modified  Oddzielny tryb konfiguracji zarządzanej (ra.cfg=0).
+config-original  Oryginalny sposób zapisu konfiguracji RetroArch (ra.cfg=1).
+status            Wyświetla aktualne ustawienia.
+
+Wybór trybu nie modyfikuje retroarch.cfg, BIOS-ów ani zapisów gier.
+EOF
+}
+
+read_value() {
+    key=$1
+    if [ ! -f "$CONFIG" ]; then
+        printf ''
+        return
+    fi
+    awk -F= -v key="$key" '$1 == key { value = substr($0, index($0, "=") + 1) } END { print value }' "$CONFIG"
+}
+
+write_value() {
+    key=$1
+    value=$2
+    dir=$(dirname "$CONFIG")
+    mkdir -p "$dir"
+    tmp="${CONFIG}.tmp.$$"
+    trap 'rm -f "$tmp"' EXIT HUP INT TERM
+    if [ -f "$CONFIG" ]; then
+        awk -F= -v key="$key" '$1 != key { print }' "$CONFIG" > "$tmp"
+    else
+        : > "$tmp"
+    fi
+    printf '%s=%s\n' "$key" "$value" >> "$tmp"
+    chmod 600 "$tmp"
+    mv -f "$tmp" "$CONFIG"
+    trap - EXIT HUP INT TERM
+    sync
+}
+
+show_status() {
+    mode=$(read_value ra.mode)
+    cfg=$(read_value ra.cfg)
+    [ -n "$mode" ] || mode=0
+    [ -n "$cfg" ] || cfg=0
+    case "$mode" in
+        0) mode_name="Gracz (Player)" ;;
+        1) mode_name="Ekspert (Expert)" ;;
+        2) mode_name="Otwarty (Open)" ;;
+        *) mode_name="Nieznany ($mode)" ;;
+    esac
+    case "$cfg" in
+        0) cfg_name="Zarządzany (Modification mode)" ;;
+        1) cfg_name="Oryginalny (Original mode)" ;;
+        *) cfg_name="Nieznany ($cfg)" ;;
+    esac
+    printf 'Tryb RetroArch: %s [ra.mode=%s]\n' "$mode_name" "$mode"
+    printf 'Tryb pliku konfiguracji: %s [ra.cfg=%s]\n' "$cfg_name" "$cfg"
+    printf 'Plik ustawień NEXUS: %s\n' "$CONFIG"
+}
+
+case "${1:-status}" in
+    player) write_value ra.mode 0 ;;
+    expert) write_value ra.mode 1 ;;
+    open) write_value ra.mode 2 ;;
+    config-modified) write_value ra.cfg 0 ;;
+    config-original) write_value ra.cfg 1 ;;
+    status) show_status ;;
+    -h|--help|help) usage ;;
+    *)
+        usage >&2
+        exit 2
+        ;;
+esac

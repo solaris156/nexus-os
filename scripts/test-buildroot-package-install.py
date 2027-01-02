@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static regression checks for Buildroot package installation and extraction."""
 from pathlib import Path
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -58,6 +59,21 @@ def main():
         "SDL_QuitSubSystem(SDL_INIT_VIDEO)",
         "SDL_InitSubSystem(SDL_INIT_VIDEO)",
     ])
+    require("external/package/nexus-retroarch-mode/Config.in", [
+        "depends on BR2_PACKAGE_NEXUS_RETROARCH",
+    ])
+    require("external/package/nexus-retroarch-mode/nexus-retroarch-mode.mk", [
+        "nexus-retroarch-mode",
+        "NEXUS_RETROARCH_MODE_SITE_METHOD = local",
+    ])
+    subprocess.run(
+        ["sh", str(ROOT / "scripts/test-nexus-retroarch-mode.sh")],
+        check=True,
+    )
+    subprocess.run(
+        ["sh", "-n", str(ROOT / "scripts/import-stockos-retroarch.sh")],
+        check=True,
+    )
     print("Buildroot package install/extract checks passed.")
 
 if __name__ == "__main__":
