@@ -92,6 +92,10 @@ static std::vector<SystemEntry> loadSystems() {
     portMaster.id = "portmaster";
     portMaster.name = "PortMaster";
     systems.push_back(std::move(portMaster));
+    SystemEntry settings;
+    settings.id = "settings";
+    settings.name = "Ustawienia";
+    systems.push_back(std::move(settings));
     return systems;
 }
 
@@ -142,7 +146,7 @@ static std::vector<std::string> folderAliases(const std::string &systemId) {
 
 static void scanRoms(SystemEntry &system) {
     system.roms.clear();
-    if (system.id == "resume" || system.id == "apps" || system.id == "portmaster") return;
+    if (system.id == "resume" || system.id == "apps" || system.id == "portmaster" || system.id == "settings") return;
     std::error_code ec;
     if (!fs::is_directory("/userdata/system")) return;
     const fs::path userDir = fs::path("/userdata/roms") / system.id;
@@ -185,7 +189,7 @@ static void refreshLibrary(std::vector<SystemEntry> &systems, std::string &messa
     std::system("/usr/bin/nexus-sd2 scan >/dev/null 2>&1");
     std::size_t total = 0;
     for (auto &system : systems) {
-        if (system.id == "apps" || system.id == "portmaster") continue;
+        if (system.id == "apps" || system.id == "portmaster" || system.id == "settings") continue;
         scanRoms(system);
         total += system.roms.size();
     }
@@ -249,6 +253,42 @@ static std::string batteryStatus() {
         return result;
     }
     return "Bateria: --";
+}
+
+static std::string readRetroArchSetting(const std::string &key, const std::string &fallback) {
+    std::ifstream config("/userdata/system/retroarch/system.cfg");
+    std::string line;
+    const std::string prefix = key + "=";
+    while (std::getline(config, line)) {
+        if (line.rfind(prefix, 0) == 0) return trim(line.substr(prefix.size()));
+    }
+    return fallback;
+}
+
+static std::string retroArchModeLabel() {
+    const std::string mode = readRetroArchSetting("ra.mode", "0");
+    if (mode == "1") return "Ekspert (Expert)";
+    if (mode == "2") return "Otwarty (Open)";
+    return "Gracz (Player)";
+}
+
+static std::string retroArchConfigLabel() {
+    return readRetroArchSetting("ra.cfg", "0") == "1"
+        ? "Oryginalny (Original)" : "Modyfikowany (Managed)";
+}
+
+static void toggleRetroArchSetting(int setting, std::string &message) {
+    const std::string command = setting == 0
+        ? (readRetroArchSetting("ra.mode", "0") == "0" ? "expert" : "player")
+        : (readRetroArchSetting("ra.cfg", "0") == "0" ? "config-original" : "config-modified");
+    const std::string invocation = "/usr/bin/nexus-retroarch-mode " + command;
+    if (std::system(invocation.c_str()) == 0) {
+        message = setting == 0
+            ? "Zmieniono tryb RetroArch: " + retroArchModeLabel()
+            : "Zmieniono sposób zapisu konfiguracji: " + retroArchConfigLabel();
+    } else {
+        message = "Nie udało się zmienić ustawień RetroArch.";
+    }
 }
 
 static void releaseDisplay(SDL_Window *&window, SDL_Renderer *&renderer) {
@@ -495,10 +535,12 @@ int main() {
 
     bool running = true;
     bool inGames = false;
+    bool inSettings = false;
     bool powerConfirm = false;
     bool sleepConfirm = false;
     int selectedSystem = 0;
     int selectedGame = 0;
+    int selectedSetting = 0;
     std::string message = "Witaj w NEXUS OS. Wybierz system.";
     const int columns = 3;
     std::string battery = batteryStatus();
@@ -529,6 +571,11 @@ int main() {
                     sleepConfirm = true;
                 } else if (key == SDLK_p) {
                     powerConfirm = true;
+                } else if (inSettings) {
+                    if (key == SDLK_ESCAPE || key == SDLK_BACKSPACE) inSettings = false;
+                    else if (key == SDLK_UP || key == SDLK_DOWN) selectedSetting = 1 - selectedSetting;
+                    else if (key == SDLK_LEFT || key == SDLK_RIGHT || key == SDLK_RETURN)
+                        toggleRetroArchSetting(selectedSetting, message);
                 } else if (inGames) {
                     if (key == SDLK_ESCAPE || key == SDLK_BACKSPACE) inGames = false;
                     else if (key == SDLK_r) {
@@ -557,6 +604,10 @@ int main() {
                             if (!launchAppManager(message, window, renderer)) running = false;
                         } else if (systems[selectedSystem].id == "portmaster") {
                             if (!launchPortMaster(message, window, renderer)) running = false;
+                        } else if (systems[selectedSystem].id == "settings") {
+                            inSettings = true;
+                            selectedSetting = 0;
+                            message = "Wybierz tryb RetroArch.";
                         } else {
                             scanRoms(systems[selectedSystem]);
                             selectedGame = 0;
@@ -583,6 +634,15 @@ int main() {
                     sleepConfirm = true;
                 } else if (button == SDL_CONTROLLER_BUTTON_START) {
                     powerConfirm = true;
+                } else if (inSettings) {
+                    if (button == SDL_CONTROLLER_BUTTON_B) inSettings = false;
+                    else if (button == SDL_CONTROLLER_BUTTON_DPAD_UP ||
+                             button == SDL_CONTROLLER_BUTTON_DPAD_DOWN)
+                        selectedSetting = 1 - selectedSetting;
+                    else if (button == SDL_CONTROLLER_BUTTON_DPAD_LEFT ||
+                             button == SDL_CONTROLLER_BUTTON_DPAD_RIGHT ||
+                             button == SDL_CONTROLLER_BUTTON_A)
+                        toggleRetroArchSetting(selectedSetting, message);
                 } else if (inGames) {
                     auto &roms = systems[selectedSystem].roms;
                     if (button == SDL_CONTROLLER_BUTTON_B) inGames = false;
@@ -610,6 +670,10 @@ int main() {
                             if (!launchAppManager(message, window, renderer)) running = false;
                         } else if (systems[selectedSystem].id == "portmaster") {
                             if (!launchPortMaster(message, window, renderer)) running = false;
+                        } else if (systems[selectedSystem].id == "settings") {
+                            inSettings = true;
+                            selectedSetting = 0;
+                            message = "Wybierz tryb RetroArch.";
                         } else {
                             scanRoms(systems[selectedSystem]);
                             selectedGame = 0;
@@ -638,6 +702,15 @@ int main() {
             text(renderer, large, "Uśpić konsolę?", 135, 185, C_TEXT);
             text(renderer, font, "A / ENTER — uśpij", 145, 235, C_ACCENT);
             text(renderer, font, "B / ESC — wróć", 145, 270, C_MUTED);
+        } else if (inSettings) {
+            text(renderer, large, "Ustawienia RetroArch", 24, 82, C_TEXT);
+            rect(renderer, 34, 145, 572, 70, selectedSetting == 0 ? C_SELECTED : C_CARD);
+            text(renderer, font, "Tryb pracy", 52, 158, C_TEXT);
+            text(renderer, font, retroArchModeLabel(), 52, 184, C_ACCENT);
+            rect(renderer, 34, 235, 572, 70, selectedSetting == 1 ? C_SELECTED : C_CARD);
+            text(renderer, font, "Sposób zapisu konfiguracji", 52, 248, C_TEXT);
+            text(renderer, font, retroArchConfigLabel(), 52, 274, C_ACCENT);
+            text(renderer, small, "GÓRA / DÓŁ: wybierz   LEWO / PRAWO / A: zmień   B / ESC: wróć", 24, 448, C_MUTED);
         } else if (inGames && selectedSystem < static_cast<int>(systems.size())) {
             auto &system = systems[selectedSystem];
             text(renderer, large, system.name, 24, 82, C_TEXT);
@@ -669,7 +742,8 @@ int main() {
                 const std::string subtitle = systems[i].id == "resume"
                     ? "wróć do ostatniej gry"
                     : (systems[i].id == "apps" ? "instaluj programy"
-                    : (systems[i].id == "portmaster" ? "porty i gry systemu Linux" : std::to_string(systems[i].roms.size()) + " gier"));
+                    : (systems[i].id == "portmaster" ? "porty i gry systemu Linux"
+                    : (systems[i].id == "settings" ? "Player / Expert" : std::to_string(systems[i].roms.size()) + " gier")));
                 text(renderer, small, subtitle, x + 12, y + 43, C_MUTED);
             }
             text(renderer, small, "A: wybierz   START: zasilanie   GUIDE / S: uśpij   P: wyłącz", 24, 448, C_MUTED);
