@@ -17,12 +17,15 @@ NEXUS_RETROARCH_CONF_OPTS = --prefix=/usr --disable-oss --disable-qt --disable-p
 	--enable-kms --enable-sdl2 --disable-wayland --disable-x11 --disable-vulkan \
 	--disable-opengl --enable-opengles --enable-opengles3 --enable-egl --enable-neon
 
-# RetroArch's qb check_header() tests headers with CFLAGS (not CPPFLAGS).
-# Pass Buildroot's target staging include path there so EGL headers are visible.
+# RetroArch's qb config adds /usr/lib64 as a native host search path unless
+# CROSS_COMPILE is set. Buildroot uses cross compilers without exporting that
+# variable, so mark this configure invocation explicitly as cross-compilation.
+# This prevents host library paths from contaminating target EGL header checks.
 NEXUS_RETROARCH_TARGET_CFLAGS = -DEGL_NO_X11 -I$(STAGING_DIR)/usr/include
 
 define NEXUS_RETROARCH_CONFIGURE_CMDS
 	(cd $(@D); rm -rf config.cache; \
+		CROSS_COMPILE=1 \
 		$(TARGET_CONFIGURE_ARGS) \
 		$(TARGET_CONFIGURE_OPTS) \
 		CPPFLAGS="$(TARGET_CPPFLAGS) -I$(STAGING_DIR)/usr/include" \
