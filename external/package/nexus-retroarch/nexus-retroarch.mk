@@ -23,8 +23,15 @@ NEXUS_RETROARCH_CONF_OPTS = --prefix=/usr --disable-oss --disable-qt --disable-p
 # This prevents host library paths from contaminating target EGL header checks.
 NEXUS_RETROARCH_TARGET_CFLAGS = -DEGL_NO_X11 -I$(STAGING_DIR)/usr/include
 
+# RetroArch's qb scripts do not consume Buildroot's PKG_CONFIG variable.
+# They use PKG_CONF_PATH; without it, optional package probes are skipped and
+# explicitly enabled ALSA is incorrectly reported as unavailable. Use
+# Buildroot's host wrapper, which already scopes pkgconf to the target sysroot.
+NEXUS_RETROARCH_PKG_CONF_PATH = $(HOST_DIR)/bin/pkg-config
+
 define NEXUS_RETROARCH_CONFIGURE_CMDS
 	(cd $(@D); rm -rf config.cache; \
+		PKG_CONF_PATH="$(NEXUS_RETROARCH_PKG_CONF_PATH)" \
 		CROSS_COMPILE=1 \
 		$(TARGET_CONFIGURE_ARGS) \
 		$(TARGET_CONFIGURE_OPTS) \
